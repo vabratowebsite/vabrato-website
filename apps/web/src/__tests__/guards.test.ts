@@ -115,6 +115,19 @@ describe("member and account guards", () => {
     expect(read("app/(account)/layout.tsx")).toMatch(/robots: \{ index: false, follow: false \}/);
   });
 
+  // Pre-launch: the site is public on vercel.app for review but must not be
+  // indexed. Three layers until S9 removes them together.
+  it("keeps the whole site out of search engines until launch", async () => {
+    expect(read("app/layout.tsx")).toMatch(/robots: \{ index: false, follow: false \}/);
+    expect(read("app/robots.ts")).toMatch(/disallow: "\/"/);
+    expect(read("app/robots.ts")).not.toMatch(/\ballow:/);
+    for (const f of files(join(SRC, "app"))) expect(readFileSync(f, "utf8"), relative(SRC, f)).not.toMatch(/index: true/);
+    const { default: config } = await import("../../next.config");
+    const rules = (await config.headers?.()) ?? [];
+    const all = rules.find((r) => r.source === "/:path*");
+    expect(all?.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" });
+  });
+
   it("never reads FULL data anywhere in the web app (MLS-7)", () => {
     const FULL = [/\bmls_listing_full\b/, /\bmls_members\b/, /\bmls_agent_access\b/, /@vabrato\/mls\/full/, /\bprojectFull\b/, /has_full_mls_access/];
     const hits: string[] = [];
