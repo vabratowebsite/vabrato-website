@@ -2627,6 +2627,17 @@ So the team can click through every part of the product before launch. Owner ans
   - **Next:** an admin presses Sync now (console Settings) to put the ordinary deals' dates and appointments on the team calendar.
 - **Before launch (S9):** run `seed-demo.ts --purge` on hosted, along with removing the preview listings and test accounts.
 
+### Website public for review, not indexed (2026-12-01)
+- **Owner request:** open the website without the Vercel login, but keep it out of search engines.
+- **Vercel (done 2026-12-01):** the `vabrato-website` project's Vercel Authentication changed from "all except custom domains" to **preview only**. https://vabrato-website.vercel.app (production, `main`) is now public; branch previews still need a Vercel login. vabrato-console is unchanged (it has its own staff login).
+- **Not indexed, three layers (remove all three together at launch, S9):**
+  - `<meta name="robots" content="noindex, nofollow">` on every page (root layout);
+  - `robots.txt` disallows everything;
+  - `X-Robots-Tag: noindex, nofollow, noarchive` on every response, including files and images (`apps/web/next.config.ts`).
+  - A guard test (`guards.test.ts`, "keeps the whole site out of search engines until launch") fails if any layer is removed or a page sets `index: true`.
+- **Checked live after the switch:** the home page returns 200 without a login with the noindex meta tag; `robots.txt` serves `Disallow: /`; `/my` redirects to sign-in. Turnstile, `LEAD_IP_SALT` and `REVALIDATE_SECRET` are set in production, so the public forms have their spam protection.
+- **Note:** the demo content (fictional deals, members, sample pages) and the mock listings are now visible to anyone with the link.
+
 ### Not started
 
 - Inbound email parsing for the buyer tracker (deterministic per-source per
