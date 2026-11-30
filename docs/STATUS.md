@@ -2649,7 +2649,14 @@ So the team can click through every part of the product before launch. Owner ans
   - Nothing else changes: the row is what `has_deal_access` already reads, so the deal, its tasks, Documents (0032: upload, tag, share to the seller) and Receipts open for the person added.
 - **Console (deal page):** "Seller access" lists sellers only. New "Team on this deal" panel: the deal's agent, the people added with their role, Remove, and an "Add to deal" picker of agents, VAs and TCs not yet on it. Only admins and the deal's agent see the picker and Remove. The bell links `deals` entries to the deal.
 - **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,583 tests), including 9 new PGlite tests (`deal-team.test.ts`: a VA not on the deal can't see or upload; once added they see it, upload, add and share documents, and the seller sees only the shared file; who may add and remove; refusals; audit and bell; removal; direct writes blocked; not callable signed out) and `apps/va` `deal-team.test.ts`.
-- **To apply to hosted:** on "merged, apply 0047": apply it, run the security advisor, and check the three functions aren't executable by anon.
+- **Applied to hosted 2026-12-01** (after PR #77 merged):
+  - Pre-checks: the replaced policy and the 13 bell kinds matched the migration.
+  - Privileges: anon can't execute the three functions; authenticated can. All three are security definer with `search_path=public`. `deal_members` has the four expected policies.
+  - Security advisor: nothing new. The three functions appear only under "signed-in users can execute a definer function", like every other console RPC (each checks permission inside).
+  - Live trial on the demo data, rolled back so nothing was kept:
+    - before being added, the VA can't see the deal, and the VA's direct insert is blocked;
+    - an admin adds the VA (as `va`), the VA sees the deal and gets 1 bell entry, and 2 audit rows are written;
+    - after removal, the VA no longer sees the deal.
 
 ### Not started
 
