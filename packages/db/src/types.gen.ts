@@ -2556,6 +2556,7 @@ export type Database = {
     }
     Functions: {
       accept_vow_terms: { Args: { p_version: string }; Returns: string }
+      add_deal_staff: { Args: { p_deal: string; p_profile: string }; Returns: Database["public"]["Enums"]["deal_member_role"] }
       ai_begin: { Args: { p_deal?: string; p_feature: string }; Returns: Json }
       ai_features_available: { Args: { p_deal?: string; p_features: string[] }; Returns: Json }
       ai_finish: { Args: { p_cache_read_tokens?: number; p_cost_micros?: number; p_duration_ms?: number; p_input_tokens?: number; p_model?: string; p_output_tokens?: number; p_run: string; p_status: string }; Returns: undefined }
@@ -2563,6 +2564,7 @@ export type Database = {
       ai_period_start: { Args: { p_unit: string }; Returns: string }
       ai_testers: { Args: never; Returns: { email: string; full_name: string; role: string }[] }
       ai_usage_today: { Args: never; Returns: Json }
+      can_manage_deal_team: { Args: { p_deal: string }; Returns: boolean }
       can_manage_settings: { Args: never; Returns: boolean }
       can_see_member: { Args: { p_profile: string }; Returns: boolean }
       can_work_draft_target: { Args: { p_deal: string; p_lead: string }; Returns: boolean }
@@ -2746,6 +2748,7 @@ export type Database = {
       record_listing_view: { Args: { p_key: string; p_listing_key: string; p_visitor: string }; Returns: boolean }
       reject_content: { Args: { p_note: string; p_revision: string }; Returns: undefined }
       release_notification: { Args: { p_id: string; p_permanent?: boolean; p_reason: string }; Returns: string }
+      remove_deal_staff: { Args: { p_deal: string; p_profile: string }; Returns: undefined }
       request_account_deletion: { Args: never; Returns: string }
       run_member_alerts: { Args: { p_now?: string }; Returns: Json }
       save_content_draft: { Args: { p_body: Json; p_key: string; p_revision: string; p_table: Database["public"]["Enums"]["content_table"] }; Returns: string }

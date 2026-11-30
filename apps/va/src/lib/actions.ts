@@ -17,6 +17,7 @@ import {
 } from "@vabrato/lib";
 import { syncTeamCalendar } from "@/lib/team-calendar";
 import { parseDealForm } from "@/lib/deal-schema";
+import { teamErrorMessage } from "@/lib/deal-team";
 import { EXTERNAL_REF, isOwnReceiptUpload } from "@/lib/documents";
 import { parseReceiptForm } from "@/lib/receipt-schema";
 import { supabaseServer } from "@/lib/supabase-server";
@@ -216,6 +217,29 @@ export async function removeMemberAction(dealId: string, profileId: string) {
     .eq("deal_id", dealId)
     .eq("profile_id", profileId);
   if (error) console.error("[removeMember]", error.message);
+  revalidatePath(`/deals/${dealId}`);
+}
+
+/**
+ * Deal team (0047): an admin or the deal's agent adds an agent, VA or TC to
+ * one deal, so they can open it and upload and share documents for the
+ * seller. The database checks who may do it, audits it and rings the bell
+ * for the person added.
+ */
+export async function addDealStaffAction(dealId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const profile = z.string().uuid().safeParse(form.get("profile"));
+  if (!profile.success) return { error: "Choose who to add." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("add_deal_staff", { p_deal: dealId, p_profile: profile.data });
+  if (error) return { error: teamErrorMessage(error.message) };
+  revalidatePath(`/deals/${dealId}`);
+  return { error: null, ok: true };
+}
+
+export async function removeDealStaffAction(dealId: string, profileId: string) {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("remove_deal_staff", { p_deal: dealId, p_profile: profileId });
+  if (error) console.error("[removeDealStaff]", error.message);
   revalidatePath(`/deals/${dealId}`);
 }
 

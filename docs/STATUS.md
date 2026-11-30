@@ -2627,6 +2627,19 @@ So the team can click through every part of the product before launch. Owner ans
   - **Next:** an admin presses Sync now (console Settings) to put the ordinary deals' dates and appointments on the team calendar.
 - **Before launch (S9):** run `seed-demo.ts --purge` on hosted, along with removing the preview listings and test accounts.
 
+### Deal team: add a VA, TC or agent to one deal (0047; built 2026-11-30)
+- **Why:** the owner wants the team and the VA to upload documents for the seller when needed. Until now only admins, the deal's agent and people in `deal_members` had a deal, and staff could only be added to `deal_members` with SQL.
+- **Owner answer (2026-11-30):** "add to deal": an admin or the deal's agent adds people one deal at a time; nobody else sees the deal.
+- **Migration 0047 (`0047_deal_team.sql`):**
+  - `can_manage_deal_team(deal)`: admins and the deal's agent;
+  - `add_deal_staff(deal, profile)`: agents, VAs and TCs only (admins already have every deal; the deal's agent already has it); the row's role follows the staff role (agent → agent). Audited (`deal_staff_added`), and the person gets a `deal_added` bell entry that opens the deal;
+  - `remove_deal_staff(deal, profile)`: never a seller's row. Audited (`deal_staff_removed`). Files they uploaded stay with the deal;
+  - `deal_members` policy: staff with deal access now write **seller rows only** (the "Give seller access" upsert); staff rows only through the two functions. A staff row can't be upserted into a seller row.
+  - Nothing else changes: the row is what `has_deal_access` already reads, so the deal, its tasks, Documents (0032: upload, tag, share to the seller) and Receipts open for the person added.
+- **Console (deal page):** "Seller access" lists sellers only. New "Team on this deal" panel: the deal's agent, the people added with their role, Remove, and an "Add to deal" picker of agents, VAs and TCs not yet on it. Only admins and the deal's agent see the picker and Remove. The bell links `deals` entries to the deal.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,583 tests), including 9 new PGlite tests (`deal-team.test.ts`: a VA not on the deal can't see or upload; once added they see it, upload, add and share documents, and the seller sees only the shared file; who may add and remove; refusals; audit and bell; removal; direct writes blocked; not callable signed out) and `apps/va` `deal-team.test.ts`.
+- **To apply to hosted:** on "merged, apply 0047": apply it, run the security advisor, and check the three functions aren't executable by anon.
+
 ### Not started
 
 - Inbound email parsing for the buyer tracker (deterministic per-source per

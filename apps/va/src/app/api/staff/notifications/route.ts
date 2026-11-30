@@ -16,6 +16,8 @@ const LINKS: Record<string, (refId: string | null) => string> = {
   notifications: () => "/",
   // A member's suggested to-dos (S5b PR 2): their page in the console.
   profiles: (id) => (id ? `/members/${id}` : "/members"),
+  // Added to a deal's team (0047).
+  deals: (id) => (id ? `/deals/${id}` : "/"),
 };
 
 async function staff() {

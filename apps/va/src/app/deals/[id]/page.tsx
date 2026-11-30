@@ -8,7 +8,8 @@ import { DealShell } from "@/components/deal-shell";
 import { AppointmentStarter, CallNotesPanel, TodoList } from "@/components/calls";
 import { DraftPanel } from "@/components/draft-panel";
 import { linkAction, linkDanger, mutedCls } from "@/components/ui";
-import { removeMemberAction, toggleTaskAction } from "@/lib/actions";
+import { removeDealStaffAction, removeMemberAction, toggleTaskAction } from "@/lib/actions";
+import { addableStaff, roleLabel } from "@/lib/deal-team";
 import { dueState, fmtShort } from "@/lib/dates";
 import { draftsFor } from "@/lib/draft-data";
 import { appointmentsFor, todosFor } from "@/lib/todos";
@@ -18,6 +19,7 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { InviteForm } from "./invite-form";
 import { ListingKeyForm } from "./listing-key-form";
+import { TeamForm } from "./team-form";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +49,18 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   const [todos, appointments] = await Promise.all([todosFor(supabase, { deal_id: id }), drafts.on.appointment ? appointmentsFor(supabase, profile.id, { deal_id: id }) : Promise.resolve([])]);
   const all = tasks ?? [];
   const sellers = (members ?? []).filter((m) => m.member_role === "seller");
+  const team = (members ?? []).filter((m) => m.member_role !== "seller");
+  // Deal team (0047): admins and the deal's agent add an agent, VA or TC.
+  const canManageTeam = profile.role === "admin" || deal.agent_id === profile.id;
+  const [{ data: dealAgent }, { data: staff }] = await Promise.all([
+    deal.agent_id
+      ? supabase.from("profiles").select("id, full_name, email").eq("id", deal.agent_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    canManageTeam
+      ? supabase.from("profiles").select("id, full_name, email, role").in("role", ["agent", "va", "tc"])
+      : Promise.resolve({ data: [] }),
+  ]);
+  const addable = addableStaff(staff ?? [], new Set([...team.map((m) => m.profile_id), ...(deal.agent_id ? [deal.agent_id] : [])]));
   const { data: vendors } = drafts.on.vendor_request
     ? await supabase.from("vendors").select("id, name, role, email").order("preferred", { ascending: false }).order("name")
     : { data: [] };
@@ -58,20 +72,18 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       <WiringBanner salePrice={deal.sale_price != null ? money(deal.sale_price) : undefined} />
 
       <Panel title="Seller access">
-        {members?.length ? (
+        {sellers.length ? (
           <ul className="mb-4 divide-y divide-line">
-            {members.map((m) => {
+            {sellers.map((m) => {
               const who = m.profiles?.full_name || m.profiles?.email || "Member";
               return (
                 <li key={m.profile_id} className="flex flex-wrap items-center gap-2 py-1 font-body text-body-sm">
                   <span className="min-w-0 flex-1 text-ink">
-                    {who} <span className="text-muted">· {m.member_role}</span>
+                    {who} <span className="text-muted">· seller</span>
                   </span>
-                  {m.member_role === "seller" && (
-                    <Link href={`/messages/${m.profile_id}`} className={linkAction}>
-                      Messages<span className="sr-only"> with {who}</span>
-                    </Link>
-                  )}
+                  <Link href={`/messages/${m.profile_id}`} className={linkAction}>
+                    Messages<span className="sr-only"> with {who}</span>
+                  </Link>
                   <form action={removeMemberAction.bind(null, deal.id, m.profile_id)}>
                     <button type="submit" className={linkDanger}>
                       Remove<span className="sr-only"> {who}</span>
@@ -85,6 +97,41 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           <p className={`${mutedCls} mb-4`}>No seller has portal access yet. Add their email. No invite email is sent; they sign in at vabrato.com/my with this address to see their sale.</p>
         )}
         <InviteForm dealId={deal.id} />
+      </Panel>
+
+      <Panel title="Team on this deal">
+        <p className={`${mutedCls} mb-3`}>
+          Everyone here can open this deal, its tasks and its documents, and upload and share files with the seller. Admins can open every deal.
+        </p>
+        <ul className="mb-4 divide-y divide-line">
+          <li className="flex flex-wrap items-center gap-2 py-1 font-body text-body-sm">
+            <span className="min-w-0 flex-1 text-ink">
+              {dealAgent ? dealAgent.full_name || dealAgent.email : "No agent set"} <span className="text-muted">· deal&apos;s agent</span>
+            </span>
+          </li>
+          {team.map((m) => {
+            const who = m.profiles?.full_name || m.profiles?.email || "Staff member";
+            return (
+              <li key={m.profile_id} className="flex flex-wrap items-center gap-2 py-1 font-body text-body-sm">
+                <span className="min-w-0 flex-1 text-ink">
+                  {who} <span className="text-muted">· {roleLabel(m.member_role)}</span>
+                </span>
+                {canManageTeam && (
+                  <form action={removeDealStaffAction.bind(null, deal.id, m.profile_id)}>
+                    <button type="submit" className={linkDanger}>
+                      Remove<span className="sr-only"> {who} from this deal</span>
+                    </button>
+                  </form>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {canManageTeam ? (
+          <TeamForm dealId={deal.id} options={addable} />
+        ) : (
+          <p className={mutedCls}>Only an admin or this deal&apos;s agent can add or remove people.</p>
+        )}
       </Panel>
 
       <Panel title="MLS listing">
