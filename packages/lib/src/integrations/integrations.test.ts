@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { appointmentEvent, eventHash, keyDateEvents, MAX_CHANGES_PER_SYNC, planSync, runSync, taskEvent, type EventSpec } from "./calendar-events";
+import { appointmentEvent, eventHash, keyDateEvents, matchesSpec, MAX_CHANGES_PER_SYNC, planSync, readGoogleEvent, runSync, taskEvent, type EventSpec } from "./calendar-events";
 import { decryptToken, encryptToken, tokenKey, TokenDecryptError, TokenKeyError } from "./crypto";
 import { createFakeGoogle, fakeFetch } from "./fake-google";
 import {
@@ -16,8 +16,12 @@ import {
   createCalendar,
   deleteCalendar,
   DONE_COLOR_ID,
+  listEventChanges,
   renameCalendar,
+  stopChannel,
+  SyncTokenGoneError,
   TEAM_CALENDAR_SCOPES,
+  watchEvents,
   DRIVE_SCOPE, exchangeCode, GoogleError, GoogleReconnectError, googleSetup, newPkce, newState, pkceChallenge, revokeToken, type GoogleSetup } from "./google";
 
 // Integrations PR 1: token encryption, the Google OAuth and Calendar client
@@ -404,5 +408,69 @@ describe("per-deal calendars (0049): sharing, renaming, deleting, task colors", 
   it("adds the acceptance date to a deal's own calendar only when asked", () => {
     expect(keyDateEvents(DEAL, [], CONSOLE).map((e) => e.sourceKey)).not.toContain(`deal:${DEAL.id}:accept`);
     expect(keyDateEvents(DEAL, [], CONSOLE, { acceptance: true })[0]).toMatchObject({ sourceKey: `deal:${DEAL.id}:accept`, body: { start: { date: DEAL.ratification_date } } });
+  });
+});
+
+describe("reading changes back from Google (PR 1c)", () => {
+  it("reads an all-day event, a timed one in California time, Graphite and a deleted one", () => {
+    expect(readGoogleEvent({ id: "e", start: { date: "2026-11-10" }, end: { date: "2026-11-11" }, colorId: DONE_COLOR_ID })).toEqual({ deleted: false, date: "2026-11-10", time: null, minutes: null, done: true });
+    // 03:30 UTC on Nov 21 is 7:30 pm on Nov 20 in California.
+    expect(readGoogleEvent({ id: "e", start: { dateTime: "2026-11-21T03:30:00Z" }, end: { dateTime: "2026-11-21T04:15:00Z" } })).toEqual({ deleted: false, date: "2026-11-20", time: "19:30", minutes: 45, done: false });
+    expect(readGoogleEvent({ id: "e", status: "cancelled" })).toMatchObject({ deleted: true, date: null });
+    expect(readGoogleEvent({ id: "e" })).toMatchObject({ deleted: false, date: null });
+  });
+
+  it("an event still matches what we wrote unless its title, times or color changed", () => {
+    const deal = { id: "d1000000-0000-4000-8000-000000000001", address: "1 Example Lane" };
+    const spec = taskEvent({ id: "71000000-0000-4000-8000-000000000001", title: "Order NHD report", owner: "VA", due_date: "2026-11-10", done: false }, deal, CONSOLE)!;
+    const g = { id: "e", summary: spec.body.summary, start: { date: "2026-11-10" }, end: { date: "2026-11-11" } };
+    expect(matchesSpec(g, spec.body)).toBe(true);
+    expect(matchesSpec({ ...g, summary: "Renamed" }, spec.body)).toBe(false);
+    expect(matchesSpec({ ...g, start: { date: "2026-11-12" } }, spec.body)).toBe(false);
+    expect(matchesSpec({ ...g, colorId: DONE_COLOR_ID }, spec.body)).toBe(false);
+    const appt = appointmentEvent({ id: "a1000000-0000-4000-8000-000000000001", consoleUrl: CONSOLE, fields: { title: "Showing", date: "2026-11-20", start: "10:00", minutes: 30, location: "", with: "" } })!;
+    const start = (appt.body.start as { dateTime: string }).dateTime;
+    const end = (appt.body.end as { dateTime: string }).dateTime;
+    expect(matchesSpec({ id: "e", summary: "Showing", start: { dateTime: start.replace(".000Z", "Z") }, end: { dateTime: end } }, appt.body)).toBe(true);
+  });
+
+  it("lists changes since a sync token, deleted ones included, and asks for a full read when the token expires", async () => {
+    const g = createFakeGoogle({ email: "owner@example.test" });
+    const f = fakeFetch(g);
+    const s = setupOf();
+    const { verifier, challenge } = newPkce();
+    const res = await g.handle(new Request(consentUrl(s, { redirectUri: REDIRECT, state: "st", challenge, scopes: TEAM_CALENDAR_SCOPES, includeGranted: false })));
+    const t = await exchangeCode(s, { code: new URL(res.headers.get("location")!).searchParams.get("code")!, verifier, redirectUri: REDIRECT }, f);
+    const cal = await createCalendar(s, t.accessToken, { name: "x", timeZone: "America/Los_Angeles", description: "x" }, f);
+    const api = calendarApi(s, t.accessToken, cal, f);
+    const ev = (title: string) => appointmentEvent({ id: "a1000000-0000-4000-8000-000000000009", consoleUrl: CONSOLE, fields: { title, date: "2026-11-17", start: "09:30", minutes: 60, location: "", with: "" } })!.body;
+    const a = await api.create(ev("A"));
+    const b = await api.create(ev("B"));
+    const first = await listEventChanges(s, t.accessToken, cal, null, f);
+    expect(first.events.map((e) => e.id).sort()).toEqual([a, b].sort());
+    expect(first.nextSyncToken).toBeTruthy();
+    g.editEvent(a, { summary: "Moved" });
+    await api.remove(b);
+    const next = await listEventChanges(s, t.accessToken, cal, first.nextSyncToken, f);
+    expect(next.events).toEqual([expect.objectContaining({ id: a, summary: "Moved" }), { id: b, status: "cancelled" }]);
+    g.expireSyncTokens();
+    await expect(listEventChanges(s, t.accessToken, cal, next.nextSyncToken, f)).rejects.toThrow(SyncTokenGoneError);
+  });
+
+  it("watches a calendar with a push channel and stops it", async () => {
+    const g = createFakeGoogle({ email: "owner@example.test" });
+    const f = fakeFetch(g);
+    const s = setupOf();
+    const { verifier, challenge } = newPkce();
+    const res = await g.handle(new Request(consentUrl(s, { redirectUri: REDIRECT, state: "st", challenge, scopes: TEAM_CALENDAR_SCOPES, includeGranted: false })));
+    const t = await exchangeCode(s, { code: new URL(res.headers.get("location")!).searchParams.get("code")!, verifier, redirectUri: REDIRECT }, f);
+    const cal = await createCalendar(s, t.accessToken, { name: "x", timeZone: "America/Los_Angeles", description: "x" }, f);
+    const w = await watchEvents(s, t.accessToken, cal, { id: "chan1", address: "https://console.example.test/api/integrations/google/calendar-push", token: "secret" }, f);
+    expect(w.resourceId).toBeTruthy();
+    expect(Date.parse(w.expiration!)).toBeGreaterThan(Date.now());
+    expect(g.channels()).toEqual([expect.objectContaining({ id: "chan1", token: "secret", calendarId: cal })]);
+    await stopChannel(s, t.accessToken, { id: "chan1", resourceId: w.resourceId }, f);
+    await stopChannel(s, t.accessToken, { id: "chan1", resourceId: w.resourceId }, f); // already stopped
+    expect(g.channels()).toEqual([]);
   });
 });

@@ -101,3 +101,35 @@ describe("deal calendars (0049)", () => {
     await expect(as("agent", (q) => q(`update profiles set google_calendar_email = 'x@example.test' where id = $1`, [U.agent]))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe("changes from Google (0050)", () => {
+  let t: TestDb;
+  beforeAll(async () => {
+    t = await createTestDb();
+    await createUser(t, U.agent, { role: "agent" });
+  });
+  afterAll(() => t.close());
+
+  it("the backstop poke does nothing without pg_net and the vault, and no API role can call it", async () => {
+    expect(await t.query(`select public.poke_calendar_pull() as ok`)).toEqual([{ ok: false }]);
+    for (const role of ["anon", "authenticated"]) {
+      expect(await t.query(`select has_function_privilege($1, 'public.poke_calendar_pull()', 'execute') as ok`, [role])).toEqual([{ ok: false }]);
+    }
+  });
+
+  it("stores each calendar's sync token and push channel; a channel id belongs to one calendar", async () => {
+    await t.query(`insert into deal_calendars (deal_id, google_calendar_id, name, sync_token, channel_id, channel_resource_id, channel_token_hash, channel_expires_at) values ($1, 'c1', 'x', 'fake-sync-1', 'chan1', 'res1', repeat('a', 64), now())`, [
+      "d1000000-0000-4000-8000-00000000500a",
+    ]);
+    await expect(
+      t.query(`insert into deal_calendars (deal_id, google_calendar_id, name, channel_id) values ($1, 'c2', 'y', 'chan1')`, ["d1000000-0000-4000-8000-00000000500b"]),
+    ).rejects.toThrow(/duplicate|unique/);
+    await expect(t.query(`update deal_calendars set channel_token_hash = 'not-a-hash'`)).rejects.toThrow(/check/);
+    await expect(t.query(`update deal_calendars set channel_id = 'bad id!'`)).rejects.toThrow(/check/);
+  });
+
+  it("the bell takes the new kinds", async () => {
+    await t.query(`insert into staff_notifications (recipient_id, kind, title) values ($1, 'appointment_moved', 'x'), ($1, 'calendar_event_restored', 'y'), ($1, 'deal_dates_changed', 'z')`, [U.agent]);
+    await expect(t.query(`insert into staff_notifications (recipient_id, kind, title) values ($1, 'something_else', 'x')`, [U.agent])).rejects.toThrow(/check/);
+  });
+});

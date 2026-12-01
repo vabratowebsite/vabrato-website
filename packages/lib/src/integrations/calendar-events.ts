@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { pacificToUtc } from "../ics";
 import { addDays } from "../holidays";
 import { computeCoe, contingencyTitle } from "../schedule";
-import { CalendarGoneError, DONE_COLOR_ID, GoogleReconnectError, type CalendarApi, type GoogleEventBody } from "./google";
+import { CalendarGoneError, DONE_COLOR_ID, GoogleReconnectError, type CalendarApi, type GoogleEventBody, type GoogleEventRead } from "./google";
 
 // What the console puts on the team Google Calendar (Integrations PR 1; one
 // team calendar since 0045, owner answers 2026-11-16/17): approved
@@ -227,4 +227,64 @@ export async function runSync(plan: SyncPlan, api: CalendarApi, max = MAX_CHANGE
     }
   }
   return out;
+}
+
+// Reading Google's changes back (per-deal calendars PR 1c) --------------------------------------------
+
+export interface InboundEvent {
+  /** Deleted in Google. */
+  deleted: boolean;
+  /** The day it's on, California time. */
+  date: string | null;
+  /** Its start time (HH:MM, California time) for a timed event; null for all day. */
+  time: string | null;
+  /** Its length in minutes for a timed event. */
+  minutes: number | null;
+  /** Colored Graphite (dark grey) in Google: a task marked Done. */
+  done: boolean;
+}
+
+const pacificParts = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: PACIFIC, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(d)
+      .map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+};
+
+/** What an event in Google now says, in the terms the console stores. */
+export function readGoogleEvent(e: GoogleEventRead): InboundEvent {
+  if (e.status === "cancelled") return { deleted: true, date: null, time: null, minutes: null, done: false };
+  const done = e.colorId === DONE_COLOR_ID;
+  if (e.start?.date && DATE.test(e.start.date)) return { deleted: false, date: e.start.date, time: null, minutes: null, done };
+  if (e.start?.dateTime) {
+    const start = pacificParts(e.start.dateTime);
+    const ms = e.end?.dateTime ? Date.parse(e.end.dateTime) - Date.parse(e.start.dateTime) : NaN;
+    return { deleted: false, date: start?.date ?? null, time: start?.time ?? null, minutes: Number.isFinite(ms) && ms > 0 ? Math.round(ms / 60_000) : null, done };
+  }
+  return { deleted: false, date: null, time: null, minutes: null, done };
+}
+
+const sameMoment = (a?: { date?: string; dateTime?: string }, b?: { date?: string } | { dateTime: string }) => {
+  if (!a || !b) return false;
+  if ("date" in b && b.date) return a.date === b.date;
+  if ("dateTime" in b) return Boolean(a.dateTime) && Date.parse(a.dateTime!) === Date.parse(b.dateTime);
+  return false;
+};
+
+/**
+ * Whether an event in Google still says what the console would write: same
+ * title, same start and end, same color. Our own writes always match, so
+ * they never count as changes (no echo); anything else is put back.
+ */
+export function matchesSpec(e: GoogleEventRead, body: GoogleEventBody): boolean {
+  return (
+    (e.summary ?? "") === body.summary &&
+    sameMoment(e.start, body.start) &&
+    sameMoment(e.end, body.end) &&
+    (e.colorId ?? null) === (body.colorId ?? null)
+  );
 }
