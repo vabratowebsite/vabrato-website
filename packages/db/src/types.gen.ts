@@ -2745,6 +2745,7 @@ export type Database = {
       purge_member_drafts: { Args: never; Returns: number }
       purge_old_leads: { Args: { p_months?: number }; Returns: number }
       reassign_lead: { Args: { p_agent: string; p_lead: string }; Returns: undefined }
+      record_deal_change: { Args: { p_action: string; p_deal: string; p_detail: Json }; Returns: undefined }
       record_listing_view: { Args: { p_key: string; p_listing_key: string; p_visitor: string }; Returns: boolean }
       reject_content: { Args: { p_note: string; p_revision: string }; Returns: undefined }
       release_notification: { Args: { p_id: string; p_permanent?: boolean; p_reason: string }; Returns: string }

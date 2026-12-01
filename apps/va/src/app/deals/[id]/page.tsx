@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Task, TaskPhase } from "@vabrato/db";
+import { addDays, computeCoe, contingencyTitle } from "@vabrato/lib";
 import { OwnerChip, Panel, WiringBanner, cx, focusLight } from "@vabrato/ui/web";
 import { AccessDenied } from "@/components/access-denied";
 import { ApprovedDrafts } from "@/components/approved-drafts";
@@ -17,8 +18,10 @@ import { DRAFT_KINDS } from "@/lib/draft-kinds";
 import { getDealWithProgress } from "@/lib/queries";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
+import { DatesForm, type KeyDates } from "./dates-form";
 import { InviteForm } from "./invite-form";
 import { ListingKeyForm } from "./listing-key-form";
+import { TaskDate } from "./task-date";
 import { TeamForm } from "./team-form";
 
 export const dynamic = "force-dynamic";
@@ -41,11 +44,21 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   const { deal, done, total } = result;
 
   const supabase = await supabaseServer();
-  const [{ data: tasks }, { data: members }, drafts] = await Promise.all([
+  const [{ data: tasks }, { data: members }, drafts, { data: contingencies }] = await Promise.all([
     supabase.from("tasks").select("*").eq("deal_id", id).order("due_date").order("offset_days"),
     supabase.from("deal_members").select("profile_id, member_role, profiles(email, full_name)").eq("deal_id", id),
     draftsFor(supabase, profile.id, { deal_id: id }, ["escrow_update", "vendor_request", "call_followup", "appointment"]),
+    supabase.from("deal_contingencies").select("kind, due_date").eq("deal_id", id).order("due_date"),
   ]);
+  // Key dates, editable (0048). A new close of escrow is stored as days to close.
+  const coe = computeCoe(deal.ratification_date, deal.days_to_close);
+  const keyDates: KeyDates = {
+    acceptance: deal.ratification_date,
+    coe,
+    rentBackEnd: deal.rent_back_days > 0 ? addDays(coe, deal.rent_back_days) : null,
+    contingencies: (contingencies ?? []).map((c) => ({ kind: c.kind, label: contingencyTitle(c.kind), due: c.due_date })),
+  };
+  const datesKey = [keyDates.acceptance, keyDates.coe, keyDates.rentBackEnd, ...keyDates.contingencies.map((c) => c.due)].join("|");
   const [todos, appointments] = await Promise.all([todosFor(supabase, { deal_id: id }), drafts.on.appointment ? appointmentsFor(supabase, profile.id, { deal_id: id }) : Promise.resolve([])]);
   const all = tasks ?? [];
   const sellers = (members ?? []).filter((m) => m.member_role === "seller");
@@ -134,6 +147,14 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
         )}
       </Panel>
 
+      <Panel title="Key dates">
+        {deal.status === "cancelled" ? (
+          <p className={mutedCls}>This deal is cancelled, so its dates can&apos;t change.</p>
+        ) : (
+          <DatesForm key={datesKey} dealId={deal.id} dates={keyDates} />
+        )}
+      </Panel>
+
       <Panel title="MLS listing">
         <p className={`${mutedCls} mb-4`}>Link this sale to its listing to show the seller weekly views, saves, tour requests and open-house visitors in their portal.</p>
         <ListingKeyForm dealId={deal.id} current={deal.listing_key} />
@@ -219,6 +240,7 @@ function TaskRow({ task, dealId }: { task: Task; dealId: string }) {
       <OwnerChip owner={task.owner} />
       <span className={cx("w-20 text-right font-body text-caption font-medium", STATE_TEXT[st.tone] ?? "text-muted")}>{st.label}</span>
       <span className="hidden w-24 text-right font-body text-caption text-muted sm:block">{fmtShort(task.due_date)}</span>
+      {!task.done && <TaskDate taskId={task.id} dealId={dealId} title={task.title} due={task.due_date} />}
     </li>
   );
 }
