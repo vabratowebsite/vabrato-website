@@ -24,3 +24,4 @@ export * from "./member-ai";
 export * from "./text-pdf";
 export * from "./draft-text";
 export * from "./plan-schedule";
+export * from "./deal-dates";
