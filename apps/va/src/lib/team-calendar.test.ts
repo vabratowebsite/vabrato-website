@@ -16,6 +16,7 @@ function query(table: string) {
     eq: (c: string, v: unknown) => (filters.push((r) => field(r, c) === v), q),
     neq: (c: string, v: unknown) => (filters.push((r) => field(r, c) !== v), q),
     gte: (c: string, v: string) => (filters.push((r) => String(field(r, c)) >= v), q),
+    is: (c: string, v: unknown) => (filters.push((r) => (field(r, c) ?? null) === v), q),
     in: (c: string, v: unknown[]) => (filters.push((r) => v.includes(field(r, c))), q),
     limit: () => q,
     then: (ok: (x: { data: Row[] }) => unknown) => Promise.resolve({ data: (db[table] ?? []).filter((r) => filters.every((f) => f(r))) }).then(ok),
@@ -68,20 +69,17 @@ beforeEach(() => {
 });
 
 describe("what goes on the team calendar", () => {
-  it("every approved appointment and every real deal's key dates, titled with who they're for", async () => {
+  it("approved appointments that aren't on a deal, titled with who they're for; deals have their own calendars (0049)", async () => {
     const events = await desiredTeamEvents();
     const byKey = new Map(events.map((e) => [e.sourceKey, e.body.summary]));
-    expect([...byKey.keys()].sort()).toEqual([`appt:${A(1)}`, `appt:${A(6)}`, `deal:${D(1)}:coe`, `deal:${D(1)}:cr:inspection`].sort());
+    expect([...byKey.keys()].sort()).toEqual([`appt:${A(1)}`]);
     expect(byKey.get(`appt:${A(1)}`)).toBe("Showing · Blake Example");
-    expect(byKey.get(`deal:${D(1)}:coe`)).toMatch(/^Close of escrow · 1 Example Lane · Avery Example$/);
-    // No name on file: just the title.
-    expect(byKey.get(`appt:${A(6)}`)).toBe("Showing");
   });
 
-  it("never test deals or their appointments, cancelled deals, drafts, long-closed deals or old appointments", async () => {
+  it("never deals' dates or their appointments, drafts or old appointments", async () => {
     const keys = (await desiredTeamEvents()).map((e) => e.sourceKey).join(" ");
-    for (const n of [2, 3, 4, 5]) expect(keys).not.toContain(D(n));
-    for (const n of [2, 3, 4, 5]) expect(keys).not.toContain(A(n));
+    for (const n of [1, 2, 3, 4, 5]) expect(keys).not.toContain(D(n));
+    for (const n of [2, 3, 4, 5, 6]) expect(keys).not.toContain(A(n));
   });
 
   it("visible to everyone it's shared with, and nothing about the seller or money", async () => {
@@ -94,8 +92,11 @@ describe("what goes on the team calendar", () => {
 
 describe("what people read after a sync", () => {
   it("says what happened, and what to do next", () => {
-    expect(syncMessage({ status: "synced", changes: 0, failed: 0, capped: false, recreated: false })).toEqual({ error: null, ok: "The team calendar is up to date." });
-    expect(syncMessage({ status: "synced", changes: 3, failed: 0, capped: true, recreated: false }).ok).toBe("Team calendar updated (3 changes; more on the next sync).");
+    expect(syncMessage({ status: "synced", changes: 0, failed: 0, capped: false, recreated: false })).toEqual({ error: null, ok: "The calendars are up to date." });
+    expect(syncMessage({ status: "synced", changes: 3, failed: 0, capped: true, recreated: false }).ok).toBe("Calendars updated (3 changes; more on the next sync).");
+    // Made before the sharing permission: say so, as a problem to fix.
+    const old = { status: "synced" as const, changes: 0, failed: 0, capped: false, recreated: false, deals: { calendars: 2, created: 0, deleted: 0, sharingNeedsReconnect: true } };
+    expect(syncMessage(old).error).toMatch(/aren't shared with the team until an admin reconnects/);
     expect(syncMessage({ status: "synced", changes: 3, failed: 1, capped: false, recreated: false }).error).toMatch(/partly updated: 1 change didn't/);
     expect(syncMessage({ status: "synced", changes: 9, failed: 0, capped: false, recreated: true }).error).toMatch(/new one was made: share it with the team again/);
     expect(syncMessage({ status: "busy" }).error).toMatch(/being updated right now/);

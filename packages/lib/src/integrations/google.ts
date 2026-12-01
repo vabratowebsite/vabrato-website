@@ -13,6 +13,17 @@ import { tokenKey, TokenKeyError } from "./crypto";
  * calendar in the account.
  */
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+/**
+ * Sharing calendars (per-deal calendars, 2026-12-01): each deal's calendar is
+ * shared with the team. Google lets an app share only with this scope (or full
+ * calendar access); the console uses it on the deal calendars it made, by
+ * their stored ids, and nothing else.
+ */
+export const CALENDAR_ACL_SCOPE = "https://www.googleapis.com/auth/calendar.acls";
+/** What the team calendar connection asks for. */
+export const TEAM_CALENDAR_SCOPES = [CALENDAR_SCOPE, CALENDAR_ACL_SCOPE] as const;
+/** Google's "Graphite" event color: a task marked Done (owner answer 2026-12-01). */
+export const DONE_COLOR_ID = "8";
 /** Drive access to the files the person picks in Google's picker only (Integrations PR 2). */
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
@@ -71,7 +82,7 @@ export const newState = () => randomBytes(24).toString("base64url");
  * team calendar's own token isn't mixed with the admin's Drive access).
  */
 export function consentUrl(s: GoogleSetup, o: { redirectUri: string; state: string; challenge: string; loginHint?: string; scopes?: readonly string[]; includeGranted?: boolean }): string {
-  const scopes = ["openid", "email", ...(o.scopes ?? [CALENDAR_SCOPE]).filter((x) => x === CALENDAR_SCOPE || x === DRIVE_SCOPE)];
+  const scopes = ["openid", "email", ...(o.scopes ?? [CALENDAR_SCOPE]).filter((x) => x === CALENDAR_SCOPE || x === CALENDAR_ACL_SCOPE || x === DRIVE_SCOPE)];
   const q = new URLSearchParams({
     client_id: s.clientId,
     redirect_uri: o.redirectUri,
@@ -185,6 +196,8 @@ export interface GoogleEventBody {
   transparency: "opaque" | "transparent";
   reminders: { useDefault: true };
   extendedProperties: { private: { vabratoKey: string } };
+  /** Tasks: DONE_COLOR_ID when done; null puts the calendar's own color back. Other events leave it out. */
+  colorId?: string | null;
 }
 
 export interface CalendarApi {
@@ -227,6 +240,57 @@ export async function calendarExists(s: GoogleSetup, accessToken: string, calend
   if (res.status === 404 || res.status === 410) return false;
   check(res);
   return true;
+}
+
+/** Renames a calendar this app made (a deal's address was corrected). */
+export async function renameCalendar(s: GoogleSetup, accessToken: string, calendarId: string, name: string, f: Fetch = fetch): Promise<void> {
+  const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}`, {
+    method: "PATCH",
+    headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ summary: name }),
+  });
+  if (res.status === 404 || res.status === 410) throw new CalendarGoneError();
+  check(res);
+}
+
+/** Deletes a calendar this app made, with its events. Already gone counts as done. */
+export async function deleteCalendar(s: GoogleSetup, accessToken: string, calendarId: string, f: Fetch = fetch): Promise<void> {
+  const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}`, { method: "DELETE", headers: { authorization: `Bearer ${accessToken}` } });
+  if (res.status === 404 || res.status === 410) return;
+  check(res);
+}
+
+export interface CalendarSharing {
+  /**
+   * Lets this person (a Google account's email) change events. Google emails
+   * them a link to add the calendar: a shared calendar only shows in their
+   * list once they've added it (from that email).
+   */
+  share(email: string): Promise<void>;
+  /** Takes it away again. Already gone counts as done. */
+  unshare(email: string): Promise<void>;
+}
+
+/** Sharing for one calendar this app made. Needs CALENDAR_ACL_SCOPE. */
+export function calendarSharing(s: GoogleSetup, accessToken: string, calendarId: string, f: Fetch = fetch): CalendarSharing {
+  const headers = { authorization: `Bearer ${accessToken}`, "content-type": "application/json" };
+  const ACL = `${calendarPath(calendarId)}/acl`;
+  return {
+    async share(email) {
+      const res = await call(f, `${s.apiBase}${ACL}?sendNotifications=true`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ role: "writer", scope: { type: "user", value: email } }),
+      });
+      if (res.status === 404 || res.status === 410) throw new CalendarGoneError();
+      check(res);
+    },
+    async unshare(email) {
+      const res = await call(f, `${s.apiBase}${ACL}/${encodeURIComponent(`user:${email}`)}`, { method: "DELETE", headers });
+      if (res.status === 404 || res.status === 410) return;
+      check(res);
+    },
+  };
 }
 
 /** The team calendar's events, with an access token. Only events we made are touched. */

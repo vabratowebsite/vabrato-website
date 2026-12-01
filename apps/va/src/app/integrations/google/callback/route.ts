@@ -69,7 +69,12 @@ export async function GET(req: NextRequest) {
       const { data: before } = await service.from("team_calendar").select("token_ciphertext, account_email, calendar_id").maybeSingle();
       const sameAccount = before?.account_email?.toLowerCase() === who.email.toLowerCase();
       // Another Google account can't reach the old calendar: the sync makes a new one there.
-      if (before && !sameAccount) await service.from("team_calendar_events").delete().neq("source_key", "");
+      if (before && !sameAccount) {
+        await service.from("team_calendar_events").delete().neq("source_key", "");
+        // The deals' calendars were in the old account too: new ones are made in this one (0049).
+        await service.from("deal_calendar_events").delete().neq("source_key", "");
+        await service.from("deal_calendars").delete().neq("deal_id", "00000000-0000-0000-0000-000000000000");
+      }
       const { error } = await service.from("team_calendar").upsert(
         {
           singleton: true,

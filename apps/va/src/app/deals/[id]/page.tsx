@@ -50,6 +50,8 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
     draftsFor(supabase, profile.id, { deal_id: id }, ["escrow_update", "vendor_request", "call_followup", "appointment"]),
     supabase.from("deal_contingencies").select("kind, due_date").eq("deal_id", id).order("due_date"),
   ]);
+  // This deal's own Google calendar (0049), once the sync has made it.
+  const { data: calendarName } = await supabase.rpc("deal_calendar_name", { p_deal: id });
   // Key dates, editable (0048). A new close of escrow is stored as days to close.
   const coe = computeCoe(deal.ratification_date, deal.days_to_close);
   const keyDates: KeyDates = {
@@ -148,6 +150,11 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       </Panel>
 
       <Panel title="Key dates">
+        {calendarName && (
+          <p className={`${mutedCls} mb-4`}>
+            On Google Calendar as &ldquo;{calendarName}&rdquo;, with every task (dark grey once done). Shared with everyone on staff.
+          </p>
+        )}
         {deal.status === "cancelled" ? (
           <p className={mutedCls}>This deal is cancelled, so its dates can&apos;t change.</p>
         ) : (

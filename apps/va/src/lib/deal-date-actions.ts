@@ -157,6 +157,7 @@ export async function setTaskDueDateAction(taskId: string, dealId: string, date:
     p_detail: { source: "console", task: taskId, title: task.title.slice(0, 120), from: task.due_date, to: next.due_date },
   });
   if (logError) console.error("[setTaskDueDate] log:", logError.message);
+  after(() => syncTeamCalendar({ wait: true }));
   revalidatePath(`/deals/${dealId}`);
   return { error: null, ok: true, message: next.note ?? "Moved." };
 }
