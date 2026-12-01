@@ -1,8 +1,7 @@
 import type { Deal } from "@vabrato/db";
-import { buildSellerNotificationRows, fmtLong, todayISO, type Schedule } from "@vabrato/lib";
-import type { supabaseServer } from "@/lib/supabase-server";
+import { buildSellerNotificationRows, fmtLong, todayISO, type Schedule, type SupabaseDb } from "@vabrato/lib";
 
-type Client = Awaited<ReturnType<typeof supabaseServer>>;
+type Client = SupabaseDb;
 
 /**
  * Replaces a seller's still-scheduled emails for a deal with ones dated from

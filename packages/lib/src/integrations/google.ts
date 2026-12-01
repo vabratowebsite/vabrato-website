@@ -293,6 +293,98 @@ export function calendarSharing(s: GoogleSetup, accessToken: string, calendarId:
   };
 }
 
+/** An event as Google lists it (per-deal calendars PR 1c): only the fields we read back. */
+export interface GoogleEventRead {
+  id: string;
+  /** "cancelled" for an event deleted in Google. */
+  status?: string;
+  summary?: string;
+  colorId?: string;
+  start?: { date?: string; dateTime?: string; timeZone?: string };
+  end?: { date?: string; dateTime?: string; timeZone?: string };
+  extendedProperties?: { private?: Record<string, string> };
+}
+
+/** The stored sync token is too old: Google wants a full list again. */
+export class SyncTokenGoneError extends Error {
+  constructor() {
+    super("The calendar's sync token expired");
+    this.name = "SyncTokenGoneError";
+  }
+}
+
+const MAX_CHANGE_PAGES = 20;
+
+/**
+ * What changed on a calendar since `syncToken` (every event, deleted ones
+ * included, when there's none), and the token for next time. Throws
+ * SyncTokenGoneError when Google asks for a full list.
+ */
+export async function listEventChanges(
+  s: GoogleSetup,
+  accessToken: string,
+  calendarId: string,
+  syncToken: string | null,
+  f: Fetch = fetch,
+): Promise<{ events: GoogleEventRead[]; nextSyncToken: string | null }> {
+  const events: GoogleEventRead[] = [];
+  let pageToken: string | undefined;
+  for (let page = 0; page < MAX_CHANGE_PAGES; page++) {
+    const q = new URLSearchParams({ showDeleted: "true", maxResults: "250" });
+    if (syncToken) q.set("syncToken", syncToken);
+    if (pageToken) q.set("pageToken", pageToken);
+    const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}/events?${q}`, { headers: { authorization: `Bearer ${accessToken}` } });
+    if (res.status === 410) throw new SyncTokenGoneError();
+    if (res.status === 404) throw new CalendarGoneError();
+    check(res);
+    const body = await json<{ items?: GoogleEventRead[]; nextPageToken?: string; nextSyncToken?: string }>(res);
+    for (const e of body.items ?? []) if (typeof e?.id === "string") events.push(e);
+    if (body.nextPageToken) {
+      pageToken = body.nextPageToken;
+      continue;
+    }
+    return { events, nextSyncToken: body.nextSyncToken ?? null };
+  }
+  // Too many pages for one run: take what we have and list everything again next time.
+  return { events, nextSyncToken: null };
+}
+
+/**
+ * Asks Google to tell `address` whenever a calendar's events change (a push
+ * channel). Google calls it with the channel id and our `token`; the console
+ * checks both. Channels last about a week and are renewed before they end.
+ */
+export async function watchEvents(
+  s: GoogleSetup,
+  accessToken: string,
+  calendarId: string,
+  o: { id: string; address: string; token: string; ttlSeconds?: number },
+  f: Fetch = fetch,
+): Promise<{ resourceId: string; expiration: string | null }> {
+  const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}/events/watch`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ id: o.id, type: "web_hook", address: o.address, token: o.token, params: { ttl: String(o.ttlSeconds ?? 7 * 24 * 3600) } }),
+  });
+  if (res.status === 404 || res.status === 410) throw new CalendarGoneError();
+  check(res);
+  const body = await json<{ resourceId?: string; expiration?: string | number }>(res);
+  if (!body.resourceId) throw new GoogleError(res.status);
+  const ms = Number(body.expiration);
+  return { resourceId: body.resourceId, expiration: Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString() : null };
+}
+
+/** Stops a push channel. One Google no longer knows counts as stopped. */
+export async function stopChannel(s: GoogleSetup, accessToken: string, o: { id: string; resourceId: string }, f: Fetch = fetch): Promise<void> {
+  const res = await call(f, `${s.apiBase}/calendar/v3/channels/stop`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ id: o.id, resourceId: o.resourceId }),
+  });
+  if (res.status === 404 || res.status === 410) return;
+  check(res);
+}
+
 /** The team calendar's events, with an access token. Only events we made are touched. */
 export function calendarApi(s: GoogleSetup, accessToken: string, calendarId: string, f: Fetch = fetch): CalendarApi {
   const headers = { authorization: `Bearer ${accessToken}`, "content-type": "application/json" };

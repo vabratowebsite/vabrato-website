@@ -2305,6 +2305,7 @@ export type Database = {
           connected_by: string | null
           last_error: string | null
           last_synced_at: string | null
+          pull_requested_at: string | null
           scopes: string[]
           singleton: boolean
           sync_lock_until: string | null
@@ -2318,6 +2319,7 @@ export type Database = {
           connected_by?: string | null
           last_error?: string | null
           last_synced_at?: string | null
+          pull_requested_at?: string | null
           scopes?: string[]
           singleton?: boolean
           sync_lock_until?: string | null
@@ -2331,6 +2333,7 @@ export type Database = {
           connected_by?: string | null
           last_error?: string | null
           last_synced_at?: string | null
+          pull_requested_at?: string | null
           scopes?: string[]
           singleton?: boolean
           sync_lock_until?: string | null
@@ -2364,28 +2367,43 @@ export type Database = {
       }
       deal_calendars: {
         Row: {
+          channel_expires_at: string | null
+          channel_id: string | null
+          channel_resource_id: string | null
+          channel_token_hash: string | null
           created_at: string
           deal_id: string
           google_calendar_id: string
           last_synced_at: string | null
           name: string
           shared_with: string[]
+          sync_token: string | null
         }
         Insert: {
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          channel_resource_id?: string | null
+          channel_token_hash?: string | null
           created_at?: string
           deal_id: string
           google_calendar_id: string
           last_synced_at?: string | null
           name: string
           shared_with?: string[]
+          sync_token?: string | null
         }
         Update: {
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          channel_resource_id?: string | null
+          channel_token_hash?: string | null
           created_at?: string
           deal_id?: string
           google_calendar_id?: string
           last_synced_at?: string | null
           name?: string
           shared_with?: string[]
+          sync_token?: string | null
         }
         Relationships: []
       }
@@ -2801,6 +2819,7 @@ export type Database = {
       reassign_lead: { Args: { p_agent: string; p_lead: string }; Returns: undefined }
       deal_calendar_name: { Args: { p_deal: string }; Returns: string }
       deal_calendars_status: { Args: never; Returns: { calendars: number; sharing_ready: boolean }[] }
+      poke_calendar_pull: { Args: never; Returns: boolean }
       record_deal_change: { Args: { p_action: string; p_deal: string; p_detail: Json }; Returns: undefined }
       record_listing_view: { Args: { p_key: string; p_listing_key: string; p_visitor: string }; Returns: boolean }
       reject_content: { Args: { p_note: string; p_revision: string }; Returns: undefined }

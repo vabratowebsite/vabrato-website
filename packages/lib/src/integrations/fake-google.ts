@@ -26,6 +26,17 @@ interface FakeEvent {
   account: string;
   calendarId: string;
   body: Record<string, unknown>;
+  /** When it last changed, for the change feed (sync tokens). */
+  seq?: number;
+}
+
+interface FakeChannel {
+  id: string;
+  resourceId: string;
+  calendarId: string;
+  address: string;
+  token: string;
+  expiration: number;
 }
 
 interface FakeCalendar {
@@ -43,6 +54,14 @@ export interface FakeGoogle {
   deleteCalendar(id: string): void;
   /** Who a calendar is shared with (email → role). */
   sharing(calendarId: string): Record<string, string>;
+  /** Simulates someone changing an event in Google Calendar (it shows in the change feed). */
+  editEvent(id: string, patch: Record<string, unknown>): void;
+  /** Simulates someone deleting an event in Google Calendar. */
+  deleteEventInGoogle(id: string): void;
+  /** Makes every sync token issued so far expire (Google answers 410). */
+  expireSyncTokens(): void;
+  /** Push channels being watched. */
+  channels(): FakeChannel[];
   log: { method: string; path: string; status: number }[];
   setAccount(email: string, verified?: boolean): void;
   /** Simulates the person removing our access in their Google account. */
@@ -73,6 +92,18 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
   const events = new Map<string, FakeEvent>();
   const calendars = new Map<string, FakeCalendar>();
   const acls = new Map<string, Map<string, string>>(); // calendar id → email → role
+  // The change feed: every write bumps seq; deleted events leave a tombstone.
+  let seq = 0;
+  let minSync = 0;
+  const tombstones: { id: string; calendarId: string; seq: number }[] = [];
+  const channels = new Map<string, FakeChannel>();
+  const touch = (e: FakeEvent) => {
+    e.seq = ++seq;
+  };
+  const tombstone = (e: FakeEvent) => {
+    events.delete(e.id);
+    tombstones.push({ id: e.id, calendarId: e.calendarId, seq: ++seq });
+  };
   const dropCalendar = (cid: string) => {
     calendars.delete(cid);
     acls.delete(cid);
@@ -202,22 +233,58 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
         return json(failures.status, { error: { code: failures.status } });
       }
       const eventId = cal[3] ? decodeURIComponent(cal[3]) : null;
+      if (req.method === "GET" && !eventId) {
+        // The change feed: everything (with tombstones) or what changed since a sync token.
+        const token = url.searchParams.get("syncToken");
+        let since = -1;
+        if (token) {
+          const n = Number(token.replace(/^fake-sync-/, ""));
+          if (!Number.isInteger(n) || n < minSync) return json(410, { error: { code: 410, message: "fullSyncRequired" } });
+          since = n;
+        }
+        const live = [...events.values()].filter((e) => e.calendarId === c.id && (e.seq ?? 0) > since).map((e) => ({ id: e.id, status: "confirmed", ...e.body }));
+        const gone = url.searchParams.get("showDeleted") === "true" ? tombstones.filter((t) => t.calendarId === c.id && t.seq > since).map((t) => ({ id: t.id, status: "cancelled" })) : [];
+        return json(200, { items: [...live, ...gone], nextSyncToken: `fake-sync-${seq}` });
+      }
+      if (req.method === "POST" && eventId === "watch") {
+        const body = (await req.json()) as { id?: string; type?: string; address?: string; token?: string; params?: { ttl?: string } };
+        if (!body.id || body.type !== "web_hook" || !body.address?.startsWith("https://")) return json(400, { error: { code: 400 } });
+        const ch = { id: body.id, resourceId: id("res"), calendarId: c.id, address: body.address, token: body.token ?? "", expiration: Date.now() + Number(body.params?.ttl ?? 604800) * 1000 };
+        channels.set(ch.id, ch);
+        return json(200, { kind: "api#channel", id: ch.id, resourceId: ch.resourceId, expiration: String(ch.expiration) });
+      }
       if (req.method === "POST" && !eventId) {
-        const e = { id: id("evt"), account: who.email, calendarId: c.id, body: (await req.json()) as Record<string, unknown> };
+        const e: FakeEvent = { id: id("evt"), account: who.email, calendarId: c.id, body: (await req.json()) as Record<string, unknown> };
         events.set(e.id, e);
+        touch(e);
         return json(200, { id: e.id });
       }
       const e = eventId ? events.get(eventId) : undefined;
       if (!e || e.calendarId !== c.id) return json(404, { error: { code: 404 } });
       if (req.method === "PATCH") {
         e.body = { ...e.body, ...((await req.json()) as Record<string, unknown>) };
+        touch(e);
         return json(200, { id: e.id });
       }
       if (req.method === "DELETE") {
-        events.delete(e.id);
+        tombstone(e);
         return new Response(null, { status: 204 });
       }
     }
+    if (p === "/calendar/v3/channels/stop" && req.method === "POST") {
+      const who = bearer(req);
+      if (!who) return json(401, { error: { code: 401 } });
+      const body = (await req.json()) as { id?: string; resourceId?: string };
+      const ch = body.id ? channels.get(body.id) : undefined;
+      if (!ch || ch.resourceId !== body.resourceId) return json(404, { error: { code: 404 } });
+      channels.delete(ch.id);
+      return new Response(null, { status: 204 });
+    }
+    if (p === "/__fake/edit-event" && req.method === "POST") {
+      editEvent(url.searchParams.get("id") ?? "", (await req.json()) as Record<string, unknown>);
+      return json(200, {});
+    }
+    if (p === "/__fake/channels") return json(200, [...channels.values()]);
     const dv = p.match(/^\/drive\/v3\/files\/([A-Za-z0-9_-]+)$/);
     if (dv && req.method === "GET") {
       const who = bearer(req);
@@ -253,7 +320,8 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
       return json(200, {});
     }
     if (p === "/__fake/delete-event" && req.method === "POST") {
-      events.delete(url.searchParams.get("id") ?? "");
+      const e = events.get(url.searchParams.get("id") ?? "");
+      if (e) tombstone(e);
       return json(200, {});
     }
     if (p === "/__fake/account" && req.method === "POST") {
@@ -261,6 +329,13 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
       return json(200, {});
     }
     return json(404, { error: "not_found" });
+  }
+
+  function editEvent(eventId: string, patch: Record<string, unknown>) {
+    const e = events.get(eventId);
+    if (!e) return;
+    e.body = { ...e.body, ...patch };
+    touch(e);
   }
 
   function addDriveFile(acct: string, name: string, kind: FakeKind): string {
@@ -282,6 +357,15 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
     calendars: (who) => [...calendars.values()].filter((c) => !who || c.account === who),
     deleteCalendar: dropCalendar,
     sharing: (cid) => Object.fromEntries(acls.get(cid) ?? []),
+    editEvent,
+    deleteEventInGoogle(eventId) {
+      const e = events.get(eventId);
+      if (e) tombstone(e);
+    },
+    expireSyncTokens() {
+      minSync = seq + 1;
+    },
+    channels: () => [...channels.values()],
     log,
     setAccount(email, verified = true) {
       account = { email, verified };
