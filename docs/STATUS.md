@@ -2684,6 +2684,7 @@ So the team can click through every part of the product before launch. Owner ans
 - **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,605 tests), including 15 library tests (`deal-dates.test.ts`: COE to days to close, holiday and weekend rolls, refusals, contingency moves, hand-moved and done tasks left alone, acceptance moves, rent-back added, kept and removed) and 6 PGlite tests (`deal-dates.test.ts`: who may change dates and record them, the bell only for someone else's change, refusals for staff without access, members and signed-out visitors, bad actions and detail).
 - **Not yet:** browser QA on the local stack. Next: PR 1b (a Google calendar per deal, shared with the team, tasks on it, Graphite when done), then PR 1c (changes made in Google come back).
 - **Needs you:** apply 0048 to hosted after this PR merges.
+
 ### Website matched to the live www.vabrato.com (built 2026-12-01)
 - **Why:** the owner asked for the new site's pages to look like today's vabrato.com, with the live pages recreated and no new page removed.
 - **Site-wide:** header, slide-out menu, footer, buttons, headings, form fields and inner-page banner in the live design (`apps/web/src/components/live/`). Broker disclosure and Equal Housing stay in the footer (guard test points at `LiveFooter`). Newsletter forms are built on `LeadForm` (new `contactFields={false}` and `appearance="inline"`).
