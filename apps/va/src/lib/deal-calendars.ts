@@ -192,7 +192,7 @@ export async function syncDealCalendars(setup: GoogleSetup, access: string, o: {
         cal = await newCalendar(spec);
       }
 
-      // Sharing with the team, without Google's emails.
+      // Sharing with the team: Google emails each person a link to add the calendar.
       if (canShare) {
         const { add, remove } = sharingPlan(cal.shared_with ?? [], team);
         if (add.length || remove.length) {

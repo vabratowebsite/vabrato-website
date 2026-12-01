@@ -261,7 +261,11 @@ export async function deleteCalendar(s: GoogleSetup, accessToken: string, calend
 }
 
 export interface CalendarSharing {
-  /** Lets this person (a Google account's email) change events; Google sends no email about it. */
+  /**
+   * Lets this person (a Google account's email) change events. Google emails
+   * them a link to add the calendar: a shared calendar only shows in their
+   * list once they've added it (from that email).
+   */
   share(email: string): Promise<void>;
   /** Takes it away again. Already gone counts as done. */
   unshare(email: string): Promise<void>;
@@ -273,7 +277,7 @@ export function calendarSharing(s: GoogleSetup, accessToken: string, calendarId:
   const ACL = `${calendarPath(calendarId)}/acl`;
   return {
     async share(email) {
-      const res = await call(f, `${s.apiBase}${ACL}?sendNotifications=false`, {
+      const res = await call(f, `${s.apiBase}${ACL}?sendNotifications=true`, {
         method: "POST",
         headers,
         body: JSON.stringify({ role: "writer", scope: { type: "user", value: email } }),

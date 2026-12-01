@@ -169,7 +169,7 @@ describe("what goes on each deal's calendar", () => {
 });
 
 describe("syncing deal calendars against the fake Google", () => {
-  it("makes the calendar, fills it, shares it with the team without emails, and a second run changes nothing", async () => {
+  it("makes the calendar, fills it, shares it with the team (Google emails each an Add link), and a second run changes nothing", async () => {
     const access = await tokenFor(TEAM_CALENDAR_SCOPES);
     const first = await sync(access);
     expect(first).toMatchObject({ calendars: 1, created: 1, deleted: 0, failed: 0, sharingNeedsReconnect: false });
