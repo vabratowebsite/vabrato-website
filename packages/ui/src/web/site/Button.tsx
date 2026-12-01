@@ -4,8 +4,13 @@ import { cx, focusDark, focusLight } from "../cx";
 export type ButtonVariant = "outline" | "navy" | "gold" | "ghost-dark";
 export type ButtonSize = "sm" | "md";
 
+// "outline" is the www.vabrato.com button: a light grey hairline box, dark
+// Roboto caps and a short dark bar sitting on the bottom edge.
 const variants: Record<ButtonVariant, string> = {
-  outline: cx("border border-navy bg-white text-navy hover:bg-navy hover:text-white", focusLight),
+  outline: cx(
+    "group border border-[#a7a7a7]/60 bg-white text-[#282828] hover:bg-navy hover:text-white",
+    focusLight,
+  ),
   navy: cx("border border-navy bg-navy text-white hover:bg-navy-deep", focusLight),
   gold: cx("border border-gold bg-gold text-navy hover:brightness-95", focusLight),
   "ghost-dark": cx(
@@ -15,8 +20,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "min-h-[32px] px-4 py-1.5 text-[11px]",
-  md: "min-h-[44px] px-6 py-3 text-[12px]",
+  sm: "min-h-[44px] min-w-[130px] px-5 py-2 text-[12px]",
+  md: "min-h-[60px] min-w-[180px] px-8 py-3 text-[14px] md:min-h-[70px]",
 };
 
 interface Common {
@@ -34,7 +39,7 @@ export type ButtonProps = AsButton | AsLink;
 
 export function buttonClasses(variant: ButtonVariant = "outline", size: ButtonSize = "md") {
   return cx(
-    "relative inline-flex items-center justify-center gap-2 font-body font-medium uppercase tracking-label transition-colors",
+    "relative inline-flex items-center justify-center gap-2 font-body font-normal uppercase tracking-[0.1em] transition-colors",
     variants[variant],
     sizes[size],
   );
@@ -52,8 +57,8 @@ export function Button(props: ButtonProps) {
         <span
           aria-hidden="true"
           className={cx(
-            "absolute -bottom-[7px] left-1/2 h-px w-10 -translate-x-1/2",
-            variant === "ghost-dark" ? "bg-white/70" : "bg-navy",
+            "absolute bottom-0 left-1/2 h-[2px] w-[62%] -translate-x-1/2",
+            variant === "ghost-dark" ? "bg-white/80" : "bg-[#282828] group-hover:bg-white",
           )}
         />
       )}

@@ -96,11 +96,12 @@ describe("public site guards", () => {
     for (const file of ["app/(site)/layout.tsx", "app/not-found.tsx"]) {
       expect(readFileSync(join(SRC, file), "utf8")).toMatch(/<SiteChrome>/);
     }
+    // The www.vabrato.com-style footer (components/live/LiveFooter.tsx).
     const chrome = readFileSync(join(SRC, "components/SiteChrome.tsx"), "utf8");
-    expect(chrome).toMatch(/dre=\{BROKER_DISCLOSURE\}/);
-    const footer = readFileSync(fileURLToPath(new URL("../../../../packages/ui/src/web/site/Footer.tsx", import.meta.url)), "utf8");
+    expect(chrome).toMatch(/<LiveFooter \/>/);
+    const footer = readFileSync(join(SRC, "components/live/LiveFooter.tsx"), "utf8");
     expect(footer).toMatch(/<EqualHousingIcon/);
-    expect(footer).toMatch(/\{dre\}/);
+    expect(footer).toMatch(/\{BROKER_DISCLOSURE\}/);
   });
 });
 

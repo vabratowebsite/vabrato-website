@@ -2713,6 +2713,16 @@ So the team can click through every part of the product before launch. Owner ans
   3. Each person: Settings → **Your Google Calendar** → their Google account's email, if it isn't their console email.
   4. Press **Sync now**.
 - **Next:** PR 1c, changes made in Google come back (a moved date or task, Graphite marks a task Done).
+### Website matched to the live www.vabrato.com (built 2026-12-01)
+- **Why:** the owner asked for the new site's pages to look like today's vabrato.com, with the live pages recreated and no new page removed.
+- **Site-wide:** header, slide-out menu, footer, buttons, headings, form fields and inner-page banner in the live design (`apps/web/src/components/live/`). Broker disclosure and Equal Housing stay in the footer (guard test points at `LiveFooter`). Newsletter forms are built on `LeadForm` (new `contactFields={false}` and `appearance="inline"`).
+- **Pages:** home in the live section order (new sections kept); About, `/team/[slug]`, Testimonials, Transform (14 before/after pairs), Contact and Insights restyled; Buyers / Sellers / Financing + 18 step pages, Home Valuation, What Is My Home Worth?, Find My Dream Home!, Help Me Relocate!, Explore, Latest Videos, VLOGS, Call Us and Sitemap recreated at their live paths. `/explore` is a page again (no longer redirects to /neighborhoods).
+- **Content:** live copy in `apps/web/src/lib/live/` and `home-content.ts`; the 46 old blog posts ship as an archive (`legacy-posts.ts`, cleaned when copied) merged with console posts. Real phones (650.346.1595, 650.291.7241) and Mark's GC license 1088685 replace placeholders. Contact and valuation leads accept the home-detail fields of the live forms.
+- **Redirects:** every other old address (about-us, agents/*, contact-us, blog, post slugs, privacy-policy, testimonials/*, iHomefinder pages, categories, tags, test pages) in `next.config.ts`.
+- **Images:** loaded from `NEXT_PUBLIC_MEDIA_BASE_URL` (R2 bucket `vabrato-web`, keys = WordPress paths), falling back to www.vabrato.com until it is set. No MLS photos.
+- **Content import:** `packages/db/import/2026-12-01-live-site-content.sql` (97 testimonials, 26 videos, 6 agent profiles; unpublishes placeholders). Tested in `packages/db/test/live-import.test.ts`.
+- **Checked:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (1,591 tests), production build, every old address, axe WCAG 2.2 AA on 26 pages at 1440 and 390 px (0 violations).
+- **Needs you:** upload the images to R2, connect media.vabrato.com, set `NEXT_PUBLIC_MEDIA_BASE_URL`. Open questions: office address (935 Chestnut vs 251 Winding Way), privacy policy text, GC license for Transform, old posts in code vs database.
 
 ### Changes made in Google come back (0050; per-deal calendars PR 1c; built 2026-12-01)
 - **What it does** (owner answers 2026-12-01: apply immediately; Graphite in Google marks a task Done):

@@ -1,3 +1,72 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* www.vabrato.com content styles: pages and posts copied from the WordPress
+   site render inside .live-prose. Roboto Light 15/24 in #666, Roboto caps
+   subheads, navy links. */
+@layer components {
+  .live-prose {
+    @apply font-body text-[15px] font-light leading-6 tracking-[0.02em] text-[#666];
+  }
+  .live-prose p,
+  .live-prose ul,
+  .live-prose ol,
+  .live-prose table,
+  .live-prose blockquote {
+    @apply mb-5;
+  }
+  /* Post subheads on www.vabrato.com: Georgia bold with a navy rule under them. */
+  .live-prose h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    @apply mb-4 mt-10 border-b-2 border-navy pb-2 text-[19px] font-bold leading-snug text-[#181818];
+  }
+  .live-prose h3,
+  .live-prose h4 {
+    @apply mb-3 mt-8 font-body text-[17px] font-medium leading-snug tracking-[0.02em] text-[#282828];
+  }
+  .live-prose h5,
+  .live-prose h6 {
+    @apply mb-2 mt-6 font-body text-[15px] font-medium uppercase tracking-[0.08em] text-[#282828];
+  }
+  .live-prose a {
+    @apply text-navy underline decoration-1 underline-offset-2 hover:text-gold-ink;
+  }
+  .live-prose strong,
+  .live-prose b {
+    @apply font-medium text-[#444];
+  }
+  .live-prose ul {
+    @apply list-disc pl-6;
+  }
+  .live-prose ol {
+    @apply list-decimal pl-6;
+  }
+  .live-prose li {
+    @apply mb-1.5;
+  }
+  .live-prose img {
+    @apply my-6 h-auto max-w-full;
+  }
+  .live-prose blockquote {
+    @apply border-l-2 border-gold pl-5 italic;
+  }
+  .live-prose table {
+    @apply w-full border-collapse text-[14px];
+  }
+  .live-prose td,
+  .live-prose th {
+    @apply border border-[#e1e1e1] px-3 py-2 align-top;
+  }
+  .live-prose iframe {
+    @apply my-6 aspect-video h-auto w-full max-w-full;
+  }
+  /* Live body copy outside prose blocks. */
+  .live-copy {
+    @apply font-body text-[15px] font-light leading-6 tracking-[0.02em] text-[#666];
+  }
+  .live-subtitle {
+    font-family: Georgia, "Times New Roman", serif;
+    @apply text-[20px] leading-[1.15] tracking-[0.02em] text-[#282828] md:text-[24px];
+  }
+}
