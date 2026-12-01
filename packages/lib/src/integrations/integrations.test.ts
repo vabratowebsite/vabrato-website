@@ -1,9 +1,24 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { appointmentEvent, eventHash, keyDateEvents, MAX_CHANGES_PER_SYNC, planSync, runSync, type EventSpec } from "./calendar-events";
+import { appointmentEvent, eventHash, keyDateEvents, MAX_CHANGES_PER_SYNC, planSync, runSync, taskEvent, type EventSpec } from "./calendar-events";
 import { decryptToken, encryptToken, tokenKey, TokenDecryptError, TokenKeyError } from "./crypto";
 import { createFakeGoogle, fakeFetch } from "./fake-google";
-import { accessTokenFor, accountEmail, calendarApi, calendarExists, CalendarGoneError, consentUrl, createCalendar, DRIVE_SCOPE, exchangeCode, GoogleError, GoogleReconnectError, googleSetup, newPkce, newState, pkceChallenge, revokeToken, type GoogleSetup } from "./google";
+import {
+  accessTokenFor,
+  accountEmail,
+  CALENDAR_ACL_SCOPE,
+  CALENDAR_SCOPE,
+  calendarApi,
+  calendarExists,
+  calendarSharing,
+  CalendarGoneError,
+  consentUrl,
+  createCalendar,
+  deleteCalendar,
+  DONE_COLOR_ID,
+  renameCalendar,
+  TEAM_CALENDAR_SCOPES,
+  DRIVE_SCOPE, exchangeCode, GoogleError, GoogleReconnectError, googleSetup, newPkce, newState, pkceChallenge, revokeToken, type GoogleSetup } from "./google";
 
 // Integrations PR 1: token encryption, the Google OAuth and Calendar client
 // against the fake, the events we build and the sync. Fictional data only.
@@ -318,5 +333,76 @@ describe("the sync", () => {
     const other = calendarApi(setupOf(), t.accessToken, a.calendarId, a.f);
     expect(await other.update(first.saved[0]!.google_event_id, appt("Hijack").body)).toBe("gone");
     expect(a.g.events("one@example.test")[0]!.body.summary).toBe("A");
+  });
+});
+
+describe("per-deal calendars (0049): sharing, renaming, deleting, task colors", () => {
+  async function owner(scopes: readonly string[]) {
+    const g = createFakeGoogle({ email: "owner@example.test" });
+    const f = fakeFetch(g);
+    const s = setupOf();
+    const { verifier, challenge } = newPkce();
+    const res = await g.handle(new Request(consentUrl(s, { redirectUri: REDIRECT, state: "st", challenge, scopes, includeGranted: false })));
+    const code = new URL(res.headers.get("location")!).searchParams.get("code")!;
+    const t = await exchangeCode(s, { code, verifier, redirectUri: REDIRECT }, f);
+    const calendarId = await createCalendar(s, t.accessToken, { name: "1 Example Lane", timeZone: "America/Los_Angeles", description: "x" }, f);
+    return { g, f, s, access: t.accessToken, calendarId, scopes: t.scopes };
+  }
+
+  it("asks for the sharing permission only when told to, and never for anything wider", () => {
+    const { challenge } = newPkce();
+    const scope = (scopes?: readonly string[]) => new URL(consentUrl(setupOf(), { redirectUri: REDIRECT, state: "st", challenge, scopes })).searchParams.get("scope")!.split(" ");
+    expect(scope(TEAM_CALENDAR_SCOPES)).toEqual(["openid", "email", CALENDAR_SCOPE, CALENDAR_ACL_SCOPE]);
+    expect(scope()).not.toContain(CALENDAR_ACL_SCOPE);
+    expect(scope(["https://www.googleapis.com/auth/calendar", CALENDAR_SCOPE])).toEqual(["openid", "email", CALENDAR_SCOPE]);
+  });
+
+  it("shares with the team as writers, without Google's emails, and takes it away again", async () => {
+    const { g, f, s, access, calendarId } = await owner(TEAM_CALENDAR_SCOPES);
+    const share = calendarSharing(s, access, calendarId, f);
+    await share.share("agent@example.test");
+    await share.share("va@example.test");
+    expect(g.sharing(calendarId)).toEqual({ "agent@example.test": "writer", "va@example.test": "writer" });
+    await share.unshare("va@example.test");
+    await share.unshare("nobody@example.test"); // already gone counts as done
+    expect(g.sharing(calendarId)).toEqual({ "agent@example.test": "writer" });
+  });
+
+  it("can't share without the sharing permission", async () => {
+    const { f, s, access, calendarId } = await owner([CALENDAR_SCOPE]);
+    await expect(calendarSharing(s, access, calendarId, f).share("agent@example.test")).rejects.toThrow(GoogleError);
+  });
+
+  it("renames and deletes only calendars it made; a deleted one counts as gone", async () => {
+    const { g, f, s, access, calendarId } = await owner(TEAM_CALENDAR_SCOPES);
+    await renameCalendar(s, access, calendarId, "1 Example Lane (corrected)", f);
+    expect(g.calendars()[0]!.summary).toBe("1 Example Lane (corrected)");
+    await deleteCalendar(s, access, calendarId, f);
+    expect(g.calendars()).toEqual([]);
+    await deleteCalendar(s, access, calendarId, f); // already gone
+    await expect(renameCalendar(s, access, calendarId, "x", f)).rejects.toThrow(CalendarGoneError);
+    await deleteCalendar(s, access, "primary", f); // not ours: nothing happens
+  });
+
+  it("puts a task on its due date, Graphite when done, and back to the calendar's color when not", async () => {
+    const { g, f, s, access, calendarId } = await owner(TEAM_CALENDAR_SCOPES);
+    const deal = { id: "d1000000-0000-4000-8000-000000000001", address: "1 Example Lane" };
+    const open = taskEvent({ id: "71000000-0000-4000-8000-000000000001", title: "Order NHD report", owner: "VA", due_date: "2026-11-10", done: false }, deal, CONSOLE)!;
+    expect(open.body).toMatchObject({ summary: "Order NHD report · VA", start: { date: "2026-11-10" }, end: { date: "2026-11-11" }, colorId: null });
+    const api = calendarApi(s, access, calendarId, f);
+    const id = await api.create(open.body);
+    const done = taskEvent({ id: "71000000-0000-4000-8000-000000000001", title: "Order NHD report", owner: "VA", due_date: "2026-11-10", done: true }, deal, CONSOLE)!;
+    expect(eventHash(done.body)).not.toBe(eventHash(open.body));
+    await api.update(id, done.body);
+    expect(g.events()[0]!.body.colorId).toBe(DONE_COLOR_ID);
+    await api.update(id, open.body);
+    expect(g.events()[0]!.body.colorId).toBeNull();
+    expect(taskEvent({ id: "x", title: "", owner: "VA", due_date: "2026-11-10", done: false }, deal, CONSOLE)).toBeNull();
+    expect(JSON.stringify(done.body)).not.toMatch(/seller|wire|price|\$/i);
+  });
+
+  it("adds the acceptance date to a deal's own calendar only when asked", () => {
+    expect(keyDateEvents(DEAL, [], CONSOLE).map((e) => e.sourceKey)).not.toContain(`deal:${DEAL.id}:accept`);
+    expect(keyDateEvents(DEAL, [], CONSOLE, { acceptance: true })[0]).toMatchObject({ sourceKey: `deal:${DEAL.id}:accept`, body: { start: { date: DEAL.ratification_date } } });
   });
 });

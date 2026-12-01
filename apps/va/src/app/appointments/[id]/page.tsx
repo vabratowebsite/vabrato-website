@@ -44,12 +44,15 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
   // The team Google Calendar (0045): every approved appointment goes on it.
   let calendarNote: { text: string; link?: string } | null = null;
   if (a.status === "approved") {
-    const [{ data: flag }, { data: team }, { data: onCal }] = await Promise.all([
+    const [{ data: flag }, { data: team }, { data: onCal }, { data: onDealCal }] = await Promise.all([
       supabase.from("feature_flags").select("enabled").eq("key", CALENDAR_FLAG).maybeSingle(),
       supabase.rpc("team_calendar_status"),
       supabase.from("team_calendar_events").select("source_key").eq("source_key", `appt:${a.id}`).maybeSingle(),
+      // A deal's appointments are on that deal's own calendar (0049).
+      supabase.from("deal_calendar_events").select("source_key").eq("source_key", `appt:${a.id}`).maybeSingle(),
     ]);
-    if (onCal) calendarNote = { text: "On the team calendar." };
+    if (onDealCal) calendarNote = { text: "On this deal's Google calendar." };
+    else if (onCal) calendarNote = { text: "On the team calendar." };
     else if (flag?.enabled && team?.[0]?.connected) calendarNote = { text: "Not on the team calendar yet.", link: "See the team calendar in Settings" };
   }
   const summary = fields.date && fields.start ? `${whenText(fields.date, fields.start)}${fields.minutes ? `, ${lengthText(fields.minutes)}` : ""}` : "Date and time to be set";

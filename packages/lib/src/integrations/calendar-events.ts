@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { pacificToUtc } from "../ics";
 import { addDays } from "../holidays";
 import { computeCoe, contingencyTitle } from "../schedule";
-import { CalendarGoneError, GoogleReconnectError, type CalendarApi, type GoogleEventBody } from "./google";
+import { CalendarGoneError, DONE_COLOR_ID, GoogleReconnectError, type CalendarApi, type GoogleEventBody } from "./google";
 
 // What the console puts on the team Google Calendar (Integrations PR 1; one
 // team calendar since 0045, owner answers 2026-11-16/17): approved
@@ -88,11 +88,13 @@ function allDay(sourceKey: string, title: string, date: string, url: string): Ev
  * due date), close of escrow and the end of a rent-back. A cancelled deal has
  * none, so a sync removes them; a closed deal keeps its past dates.
  */
-export function keyDateEvents(d: DealInput, contingencies: { kind: string; due_date: string | null }[], consoleUrl: string): EventSpec[] {
+export function keyDateEvents(d: DealInput, contingencies: { kind: string; due_date: string | null }[], consoleUrl: string, o: { acceptance?: boolean } = {}): EventSpec[] {
   if (d.status === "cancelled" || !DATE.test(d.ratification_date) || !(d.days_to_close >= 1)) return [];
   const url = `${consoleUrl}/deals/${d.id}`;
   const place = clip(d.address.trim(), 120);
   const out: EventSpec[] = [];
+  // A deal's own calendar also shows the acceptance date (per-deal calendars, 2026-12-01).
+  if (o.acceptance) out.push(allDay(`deal:${d.id}:accept`, withWho(`Acceptance · ${place}`, d.who), d.ratification_date, url));
   for (const c of contingencies) {
     if (!c.due_date || !DATE.test(c.due_date) || !/^[a-z_]{1,40}$/.test(c.kind)) continue;
     out.push(allDay(`deal:${d.id}:cr:${c.kind}`, withWho(`${contingencyTitle(c.kind)} · ${place}`, d.who), c.due_date, url));
@@ -101,6 +103,39 @@ export function keyDateEvents(d: DealInput, contingencies: { kind: string; due_d
   out.push(allDay(`deal:${d.id}:coe`, withWho(`Close of escrow · ${place}`, d.who), coe, url));
   if (d.rent_back_days > 0) out.push(allDay(`deal:${d.id}:rentback`, withWho(`Rent-back ends · ${place}`, d.who), addDays(coe, d.rent_back_days), url));
   return out;
+}
+
+export interface TaskInput {
+  id: string;
+  title: string;
+  owner: string;
+  due_date: string;
+  done: boolean;
+}
+
+/**
+ * One task on its deal's calendar (per-deal calendars, owner answers
+ * 2026-12-01): all day on its due date, titled with who does it. A done task
+ * is Graphite (dark grey); an open one has the calendar's own color.
+ */
+export function taskEvent(t: TaskInput, d: { id: string; address: string }, consoleUrl: string): EventSpec | null {
+  if (!DATE.test(t.due_date) || !t.title.trim()) return null;
+  const key = `task:${t.id}`;
+  const owner = t.owner.trim();
+  return {
+    sourceKey: key,
+    body: {
+      summary: clip(owner ? `${t.title.trim()} · ${owner}` : t.title.trim(), 200),
+      description: `${t.done ? "Done. " : ""}A task on ${clip(d.address.trim(), 120)}.\nOpen the deal in the console: ${consoleUrl}/deals/${d.id}\n${FOOTER}`,
+      start: { date: t.due_date },
+      end: { date: addDays(t.due_date, 1) },
+      visibility: "default",
+      transparency: "transparent",
+      reminders: { useDefault: true },
+      extendedProperties: { private: { vabratoKey: key } },
+      colorId: t.done ? DONE_COLOR_ID : null,
+    },
+  };
 }
 
 /** A stable hash of what we send, to know when an event needs updating. */

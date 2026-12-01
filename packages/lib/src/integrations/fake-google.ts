@@ -41,6 +41,8 @@ export interface FakeGoogle {
   calendars(account?: string): FakeCalendar[];
   /** Simulates the owner deleting a calendar (and its events) in Google Calendar. */
   deleteCalendar(id: string): void;
+  /** Who a calendar is shared with (email → role). */
+  sharing(calendarId: string): Record<string, string>;
   log: { method: string; path: string; status: number }[];
   setAccount(email: string, verified?: boolean): void;
   /** Simulates the person removing our access in their Google account. */
@@ -57,6 +59,7 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 const DRIVE = "https://www.googleapis.com/auth/drive.file";
 const CALENDAR = "https://www.googleapis.com/auth/calendar.app.created";
+const ACLS = "https://www.googleapis.com/auth/calendar.acls";
 const id = (prefix: string) => `${prefix}-${randomBytes(9).toString("base64url")}`;
 
 export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
@@ -69,8 +72,10 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
   const issued: string[][] = [];
   const events = new Map<string, FakeEvent>();
   const calendars = new Map<string, FakeCalendar>();
+  const acls = new Map<string, Map<string, string>>(); // calendar id → email → role
   const dropCalendar = (cid: string) => {
     calendars.delete(cid);
+    acls.delete(cid);
     for (const [eid, e] of events) if (e.calendarId === cid) events.delete(eid);
   };
   const log: FakeGoogle["log"] = [];
@@ -146,6 +151,31 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
       calendars.set(c.id, c);
       return json(200, { id: c.id, summary: c.summary, timeZone: c.timeZone });
     }
+    // Sharing (per-deal calendars): only with the acls scope, only on the account's own calendars.
+    const acl = p.match(/^\/calendar\/v3\/calendars\/([^/]+)\/acl(?:\/([^/]+))?$/);
+    if (acl) {
+      const who = bearer(req);
+      if (!who) return json(401, { error: { code: 401 } });
+      if (!who.scopes.includes(ACLS)) return json(403, { error: { code: 403, message: "insufficientPermissions" } });
+      const c = calendars.get(decodeURIComponent(acl[1]!));
+      if (!c || c.account !== who.email) return json(404, { error: { code: 404 } });
+      const rules = acls.get(c.id) ?? new Map<string, string>();
+      acls.set(c.id, rules);
+      if (req.method === "POST" && !acl[2]) {
+        const body = (await req.json()) as { role?: string; scope?: { type?: string; value?: string } };
+        if (body.scope?.type !== "user" || !body.scope.value || !body.role) return json(400, { error: { code: 400 } });
+        rules.set(body.scope.value.toLowerCase(), body.role);
+        return json(200, { id: `user:${body.scope.value}`, role: body.role, scope: body.scope });
+      }
+      if (req.method === "DELETE" && acl[2]) {
+        const rule = decodeURIComponent(acl[2]);
+        const email = rule.startsWith("user:") ? rule.slice(5).toLowerCase() : "";
+        if (!rules.has(email)) return json(404, { error: { code: 404 } });
+        rules.delete(email);
+        return new Response(null, { status: 204 });
+      }
+      return json(405, {});
+    }
     const cal = p.match(/^\/calendar\/v3\/calendars\/([^/]+)(\/events(?:\/([^/]+))?)?$/);
     if (cal) {
       const who = bearer(req);
@@ -154,7 +184,19 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
       // Only calendars this account made with this app; "primary" and anyone else's are out of reach.
       const c = calendars.get(decodeURIComponent(cal[1]!));
       if (!c || c.account !== who.email) return json(404, { error: { code: 404 } });
-      if (!cal[2]) return req.method === "GET" ? json(200, { id: c.id, summary: c.summary, timeZone: c.timeZone }) : json(405, {});
+      if (!cal[2]) {
+        if (req.method === "GET") return json(200, { id: c.id, summary: c.summary, timeZone: c.timeZone });
+        if (req.method === "PATCH") {
+          const body = (await req.json()) as { summary?: string };
+          if (typeof body.summary === "string") c.summary = body.summary;
+          return json(200, { id: c.id, summary: c.summary, timeZone: c.timeZone });
+        }
+        if (req.method === "DELETE") {
+          dropCalendar(c.id);
+          return new Response(null, { status: 204 });
+        }
+        return json(405, {});
+      }
       if (failures.n > 0) {
         failures.n--;
         return json(failures.status, { error: { code: failures.status } });
@@ -200,7 +242,7 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
     }
     if (p === "/__fake/scopes") return json(200, issued);
     if (p === "/__fake/events") return json(200, [...events.values()]);
-    if (p === "/__fake/calendars") return json(200, [...calendars.values()]);
+    if (p === "/__fake/calendars") return json(200, [...calendars.values()].map((c) => ({ ...c, sharing: Object.fromEntries(acls.get(c.id) ?? []) })));
     if (p === "/__fake/delete-calendar" && req.method === "POST") {
       dropCalendar(url.searchParams.get("id") ?? "");
       return json(200, {});
@@ -233,12 +275,13 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
     async handle(req) {
       const url = new URL(req.url);
       const res = await route(req, url);
-      log.push({ method: req.method, path: url.pathname.replace(/\/events\/[^/]+$/, "/events/:id").replace(/\/calendars\/[^/]+/, "/calendars/:id"), status: res.status });
+      log.push({ method: req.method, path: url.pathname.replace(/\/events\/[^/]+$/, "/events/:id").replace(/\/acl\/[^/]+$/, "/acl/:id").replace(/\/calendars\/[^/]+/, "/calendars/:id"), status: res.status });
       return res;
     },
     events: (who) => [...events.values()].filter((e) => !who || e.account === who),
     calendars: (who) => [...calendars.values()].filter((c) => !who || c.account === who),
     deleteCalendar: dropCalendar,
+    sharing: (cid) => Object.fromEntries(acls.get(cid) ?? []),
     log,
     setAccount(email, verified = true) {
       account = { email, verified };

@@ -276,7 +276,11 @@ export async function approveAppointmentAction(id: string, fields: AppointmentFi
   // if another sync is running, this one follows it after the response.
   const cal = await syncTeamCalendar();
   if (cal.status === "busy") after(() => syncTeamCalendar({ wait: true }));
-  const onCalendar = cal.status === "synced" && Boolean((await supabase.from("team_calendar_events").select("source_key").eq("source_key", `appt:${data.id}`).maybeSingle()).data);
+  const onCalendar =
+    cal.status === "synced" &&
+    Boolean(
+      (await supabase.from(data.deal_id ? "deal_calendar_events" : "team_calendar_events").select("source_key").eq("source_key", `appt:${data.id}`).maybeSingle()).data,
+    );
   const calendarText = onCalendar
     ? "Approved and added to the team calendar. Send the confirmation yourself."
     : cal.status === "busy"
