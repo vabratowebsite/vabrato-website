@@ -2,8 +2,9 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 
 // Labeled form fields with visible labels and linked error text (WCAG 2.2 AA).
 
+// www.vabrato.com fields: a single grey underline, Roboto 14px; navy when focused.
 const control =
-  "mt-1 block w-full min-h-[44px] border border-muted bg-white px-3 py-2 font-body text-body text-ink focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy";
+  "mt-1 block w-full min-h-[44px] border-0 border-b border-[#a9a9a9] bg-transparent px-0 py-2 font-body text-[14px] tracking-[0.02em] text-ink focus:border-b-2 focus:border-navy focus:outline-none focus:ring-0";
 
 interface FieldShell {
   label: string;
@@ -17,7 +18,7 @@ function Shell({ label, name, error, hint, tone = "light", children }: FieldShel
   const labelColor = tone === "dark" ? "text-white" : "text-ink";
   return (
     <div className="font-body">
-      <label htmlFor={`f-${name}`} className={`block text-body-sm font-medium ${labelColor}`}>
+      <label htmlFor={`f-${name}`} className={`block text-[12px] font-normal uppercase tracking-[0.08em] ${tone === "dark" ? labelColor : "text-[#666]"}`}>
         {label}
       </label>
       {children}

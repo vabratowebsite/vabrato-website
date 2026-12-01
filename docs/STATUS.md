@@ -2684,6 +2684,16 @@ So the team can click through every part of the product before launch. Owner ans
 - **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,605 tests), including 15 library tests (`deal-dates.test.ts`: COE to days to close, holiday and weekend rolls, refusals, contingency moves, hand-moved and done tasks left alone, acceptance moves, rent-back added, kept and removed) and 6 PGlite tests (`deal-dates.test.ts`: who may change dates and record them, the bell only for someone else's change, refusals for staff without access, members and signed-out visitors, bad actions and detail).
 - **Not yet:** browser QA on the local stack. Next: PR 1b (a Google calendar per deal, shared with the team, tasks on it, Graphite when done), then PR 1c (changes made in Google come back).
 - **Needs you:** apply 0048 to hosted after this PR merges.
+### Website matched to the live www.vabrato.com (built 2026-12-01)
+- **Why:** the owner asked for the new site's pages to look like today's vabrato.com, with the live pages recreated and no new page removed.
+- **Site-wide:** header, slide-out menu, footer, buttons, headings, form fields and inner-page banner in the live design (`apps/web/src/components/live/`). Broker disclosure and Equal Housing stay in the footer (guard test points at `LiveFooter`). Newsletter forms are built on `LeadForm` (new `contactFields={false}` and `appearance="inline"`).
+- **Pages:** home in the live section order (new sections kept); About, `/team/[slug]`, Testimonials, Transform (14 before/after pairs), Contact and Insights restyled; Buyers / Sellers / Financing + 18 step pages, Home Valuation, What Is My Home Worth?, Find My Dream Home!, Help Me Relocate!, Explore, Latest Videos, VLOGS, Call Us and Sitemap recreated at their live paths. `/explore` is a page again (no longer redirects to /neighborhoods).
+- **Content:** live copy in `apps/web/src/lib/live/` and `home-content.ts`; the 46 old blog posts ship as an archive (`legacy-posts.ts`, cleaned when copied) merged with console posts. Real phones (650.346.1595, 650.291.7241) and Mark's GC license 1088685 replace placeholders. Contact and valuation leads accept the home-detail fields of the live forms.
+- **Redirects:** every other old address (about-us, agents/*, contact-us, blog, post slugs, privacy-policy, testimonials/*, iHomefinder pages, categories, tags, test pages) in `next.config.ts`.
+- **Images:** loaded from `NEXT_PUBLIC_MEDIA_BASE_URL` (R2 bucket `vabrato-web`, keys = WordPress paths), falling back to www.vabrato.com until it is set. No MLS photos.
+- **Content import:** `packages/db/import/2026-12-01-live-site-content.sql` (97 testimonials, 26 videos, 6 agent profiles; unpublishes placeholders). Tested in `packages/db/test/live-import.test.ts`.
+- **Checked:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (1,591 tests), production build, every old address, axe WCAG 2.2 AA on 26 pages at 1440 and 390 px (0 violations).
+- **Needs you:** upload the images to R2, connect media.vabrato.com, set `NEXT_PUBLIC_MEDIA_BASE_URL`. Open questions: office address (935 Chestnut vs 251 Winding Way), privacy policy text, GC license for Transform, old posts in code vs database.
 
 ### Not started
 

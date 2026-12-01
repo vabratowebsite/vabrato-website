@@ -37,9 +37,12 @@ export const LeadSchema = z.object({
 export type LeadInput = z.infer<typeof LeadSchema>;
 
 /** Field names in the form that go into `payload`, per kind. */
+// The www.vabrato.com inquiry pages (Home Valuation, Find My Dream Home,
+// Help Me Relocate) ask for the home's details too.
+const HOME_DETAILS = ["preferredContact", "propertyType", "beds", "baths", "sqft", "moveDate", "city", "state", "zip"];
 const PAYLOAD_FIELDS: Record<LeadKind, string[]> = {
-  contact: ["topic", "agent"],
-  valuation: ["address", "timeline"],
+  contact: ["topic", "agent", "address", ...HOME_DETAILS],
+  valuation: ["address", "timeline", ...HOME_DETAILS],
   tour: ["tourDate", "tourMode"],
   transform: ["address", "projectType", "budget"],
   newsletter: [],
