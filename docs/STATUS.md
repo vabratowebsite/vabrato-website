@@ -2713,6 +2713,7 @@ So the team can click through every part of the product before launch. Owner ans
   3. Each person: Settings → **Your Google Calendar** → their Google account's email, if it isn't their console email.
   4. Press **Sync now**.
 - **Next:** PR 1c, changes made in Google come back (a moved date or task, Graphite marks a task Done).
+
 ### Website matched to the live www.vabrato.com (built 2026-12-01)
 - **Why:** the owner asked for the new site's pages to look like today's vabrato.com, with the live pages recreated and no new page removed.
 - **Site-wide:** header, slide-out menu, footer, buttons, headings, form fields and inner-page banner in the live design (`apps/web/src/components/live/`). Broker disclosure and Equal Housing stay in the footer (guard test points at `LiveFooter`). Newsletter forms are built on `LeadForm` (new `contactFields={false}` and `appearance="inline"`).
