@@ -1,3 +1,6 @@
+import { PageBanner } from "@/components/live/PageBanner";
+import { Roadmap } from "@/components/live/Roadmap";
+import { GUIDES } from "@/lib/live/guides";
 import { Button, SectionTitle } from "@vabrato/ui/web";
 import { pageMetadata } from "@/lib/seo";
 
@@ -9,12 +12,16 @@ export const metadata = pageMetadata({
 
 export default function BuyPage() {
   return (
-    <div className="mx-auto max-w-site space-y-10 px-4 py-12 md:px-6">
+    <>
+      <PageBanner title="Buying with Vabrato" crumbs={[{ name: "Buy" }]} showTitle={false} />
+      <div className="mx-auto max-w-[1140px] space-y-10 px-5 pb-16">
       <SectionTitle as="h1" title="Buying with Vabrato" eyebrow="San Mateo and Santa Clara Counties" />
-      <p className="max-w-prose font-body text-body-lg text-ink">
-        PLACEHOLDER: buyer services copy (content checklist). Search every home for sale in both counties, see open houses, and request a private tour
-        from any listing.
+      <p className="live-copy max-w-prose">
+        Purchasing a property is most likely the biggest financial decision you will ever make. Whether this is your first purchase or you are an experienced
+        buyer, this decision must be made carefully. Search every home for sale in both counties, see open houses, and request a private tour from any
+        listing.
       </p>
+      <Roadmap label="Buyers steps" base="/buyers" steps={GUIDES.buyers.steps} />
       <div className="flex flex-wrap gap-4">
         <Button href="/search" variant="navy" underline={false}>
           Search homes
@@ -22,6 +29,7 @@ export default function BuyPage() {
         <Button href="/open-houses">See open houses</Button>
         <Button href="/join">Create a free account</Button>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
