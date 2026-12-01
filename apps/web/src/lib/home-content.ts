@@ -1,6 +1,6 @@
-// Home page copy (mockup 01). PLACEHOLDER text is listed on the S4 content
-// checklist and replaced with Vabrato's own copy before launch. No MLS data
-// here; MLS-derived sections read the database and are flag-gated.
+// Home page copy. Welcome, Meet Vabrato, Latest Videos and Latest News copy
+// is today's www.vabrato.com text (copied 2026-12-01). No MLS data here;
+// MLS-derived sections read the database and are flag-gated.
 
 export const HERO = {
   eyebrow: "San Carlos · Peninsula · Silicon Valley",
@@ -11,20 +11,35 @@ export const HERO = {
 export const WELCOME = {
   eyebrow: "Vabrato Real Estate Services",
   title: "Welcome",
-  subtitle: "We're thrilled you're visiting us!",
-  body: "PLACEHOLDER: welcome copy from today's vabrato.com (content checklist).",
+  subtitle: "We're Thrilled you're Visiting Us!",
+  body: [
+    "You’re probably here because you’re thinking about buying or selling a home and need to decide who to trust with one of the most personal and largest financial events of your life? Understandably, you’re seeking people that will put their full effort into representing your interests, that will treat you like a person and not a transaction, plus are experts and well-respected in their profession.",
+    "You’re in the right place! Prepare to be impressed!",
+  ],
 };
 
 export const MEET = {
-  eyebrow: "Our story · 2 min video",
+  eyebrow: "Our story",
   title: "Meet Vabrato",
-  subtitle: "Friendly, professional, experts.",
-  body: "PLACEHOLDER: Meet Vabrato copy from today's vabrato.com (content checklist).",
+  subtitle: "Friendly, Professional, Experts.",
+  body: "Mark Martinho and Vivienne Kelvin are the co-owners of Vabrato, a local real estate brokerage. Our team takes great pride and joy in exceeding our client's expectations. We achieve this by carefully listening to each client's unique needs and then creating custom solutions to achieve those goals.",
+  youtubeId: "IYLONiahfYs",
+  videoTitle: "About Vabrato Real Estate Client Services",
 };
 
 export const TRANSFORM = {
   title: "We can transform your home",
-  body: "PLACEHOLDER: pre-sale renovation copy. Vabrato's general contractor team scopes, manages and finishes the work before you list.",
+  body: "Vabrato's general contractor team scopes, manages and finishes the work before you list.",
+};
+
+export const LATEST_VIDEOS = {
+  subtitle: "VabratoTainment",
+  body: "At Vabrato we LOVE video! Whether it's professionally filmed and creatively edited property videos or just fun social media postings that become one more method of getting the attention of buyers & sellers - we do it all!",
+};
+
+export const LATEST_NEWS = {
+  subtitle: "Exclusive Market Trends",
+  body: "It is with great pleasure that Vabrato welcomes you to California, and to our website. With years of experience in the market, we know how crucial it is for you to find relevant, up-to- date information. The search is over. Our website is designed to be your one-stop shop for real estate in California.",
 };
 
 export const PORTAL_POINTS = [
