@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { PageBanner } from "@/components/live/PageBanner";
 import { SectionTitle } from "@vabrato/ui/web";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { SelectField, TextArea, TextField } from "@/components/forms/fields";
@@ -13,14 +15,26 @@ export const metadata = pageMetadata({
 
 export default function SellPage() {
   return (
-    <div className="mx-auto grid max-w-site gap-12 px-4 py-12 md:grid-cols-[1fr_1.3fr] md:px-6">
+    <>
+      <PageBanner title="What's my home worth?" crumbs={[{ name: "Sell" }]} showTitle={false} />
+      <div className="mx-auto grid max-w-[1140px] gap-12 px-5 pb-16 md:grid-cols-[1fr_1.3fr]">
       <div className="space-y-6">
         <SectionTitle as="h1" title="What's my home worth?" eyebrow="Selling with Vabrato" hairline={false} />
         <p className="font-body text-body-lg text-ink">
           A Vabrato broker reviews recent sales near you and sends a written valuation, usually within two business days. It&apos;s free and there&apos;s no obligation.
         </p>
         <p className="font-body text-body-sm text-muted">This is a broker&apos;s opinion of value for marketing purposes, not an appraisal.</p>
-        <p className="font-body text-body-sm text-ink">PLACEHOLDER: seller services copy (content checklist).</p>
+        <p className="live-copy">
+          We are also General Contractors [licensed, bonded and insured] and Designers with our own crew, and we finance most of the upgrades we perform for
+          clients, so our Sellers obtain the highest net proceeds from selling their home.{" "}
+          <a href="/transform" className="text-navy underline">
+            See before &amp; after
+          </a>{" "}
+          ·{" "}
+          <Link href="/sellers" className="text-navy underline">
+            The selling process, step by step
+          </Link>
+        </p>
       </div>
       <section aria-labelledby="valuation-form">
         <h2 id="valuation-form" className="mb-4 font-subhead text-subhead-lg text-ink">
@@ -37,6 +51,7 @@ export default function SellPage() {
           <TextArea label="Anything we should know? (updates, condition)" name="message" />
         </LeadForm>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

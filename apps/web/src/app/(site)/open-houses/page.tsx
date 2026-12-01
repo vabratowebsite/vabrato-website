@@ -1,3 +1,4 @@
+import { PageBanner } from "@/components/live/PageBanner";
 import { ListingCard, SectionTitle } from "@vabrato/ui/web";
 import { JsonLd } from "@/components/JsonLd";
 import { MlsAttribution } from "@/components/MlsAttribution";
@@ -28,7 +29,9 @@ export default async function OpenHousesPage() {
     days.set(day, [...(days.get(day) ?? []), r]);
   }
   return (
-    <div className="mx-auto max-w-site space-y-10 px-4 py-10 md:px-6">
+    <>
+      <PageBanner title="Open houses" crumbs={[{ name: "Open Houses" }]} showTitle={false} />
+      <div className="mx-auto max-w-[1140px] space-y-10 px-5 pb-16">
       <SectionTitle as="h1" title="Open houses" eyebrow="This week and beyond" action={{ label: "Search all homes", href: "/search" }} />
       {days.size === 0 && <p className="font-body text-body text-ink">No public open houses are scheduled right now. Check back soon, or request a private tour from any listing.</p>}
       {[...days.entries()].map(([day, list]) => (
@@ -48,6 +51,7 @@ export default async function OpenHousesPage() {
         </section>
       ))}
       <MlsAttribution lastUpdated={lastUpdated} />
-    </div>
+      </div>
+    </>
   );
 }

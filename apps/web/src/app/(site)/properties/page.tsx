@@ -1,3 +1,4 @@
+import { PageBanner } from "@/components/live/PageBanner";
 import { SectionTitle, SoldTile } from "@vabrato/ui/web";
 import { MlsAttribution } from "@/components/MlsAttribution";
 import { ResultsGrid } from "@/components/search/results";
@@ -24,7 +25,9 @@ export default async function PropertiesPage() {
   ]);
   const sold = showSold ? await ownSoldListings(12) : [];
   return (
-    <div className="mx-auto max-w-site space-y-12 px-4 py-10 md:px-6">
+    <>
+      <PageBanner title="Our listings" crumbs={[{ name: "Properties" }]} showTitle={false} />
+      <div className="mx-auto max-w-[1140px] space-y-12 px-5 pb-16">
       <section aria-label="For sale">
         <SectionTitle as="h1" title="Our listings" eyebrow="Vabrato Real Estate Services" action={{ label: "Search all homes", href: "/search" }} />
         <ResultsGrid rows={forSale.rows} headingLevel="h2" />
@@ -46,6 +49,7 @@ export default async function PropertiesPage() {
         </section>
       )}
       <MlsAttribution lastUpdated={lastUpdated} />
-    </div>
+      </div>
+    </>
   );
 }

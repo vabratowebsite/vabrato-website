@@ -23,6 +23,12 @@ export interface BeforeAfterSliderProps {
   step?: number;
   bigStep?: number;
   onChange?: (value: number) => void;
+  /** Box aspect ratio class (default 16:9). */
+  aspectClassName?: string;
+  /** Show the Before / After tags on the image (default true). */
+  showLabels?: boolean;
+  /** "light": the www.vabrato.com white round handle. */
+  handle?: "navy" | "light";
 }
 
 export const clampPct = (v: number) => Math.min(100, Math.max(0, Math.round(v)));
@@ -38,6 +44,9 @@ export function BeforeAfterSlider({
   beforeLabel = "Before",
   afterLabel = "After",
   label = "Before and after comparison",
+  aspectClassName = "aspect-[16/9]",
+  showLabels = true,
+  handle = "navy",
   initial = 50,
   step = 5,
   bigStep = 10,
@@ -82,7 +91,7 @@ export function BeforeAfterSlider({
   return (
     <div
       ref={box}
-      className="relative aspect-[16/9] select-none overflow-hidden bg-soft"
+      className={cx("relative select-none overflow-hidden bg-soft", aspectClassName)}
       onPointerDown={(e) => {
         dragging.current = true;
         (e.target as Element).setPointerCapture?.(e.pointerId);
@@ -100,12 +109,16 @@ export function BeforeAfterSlider({
       >
         {before}
       </div>
-      <span className="absolute bottom-3 left-3 bg-white px-2 py-0.5 font-subhead text-caption text-ink">
-        {beforeLabel}
-      </span>
-      <span className="absolute bottom-3 right-3 bg-white px-2 py-0.5 font-subhead text-caption text-ink">
-        {afterLabel}
-      </span>
+      {showLabels && (
+        <>
+          <span className="absolute bottom-3 left-3 bg-white px-2 py-0.5 font-subhead text-caption text-ink">
+            {beforeLabel}
+          </span>
+          <span className="absolute bottom-3 right-3 bg-white px-2 py-0.5 font-subhead text-caption text-ink">
+            {afterLabel}
+          </span>
+        </>
+      )}
       <div
         aria-hidden="true"
         className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white"
@@ -121,7 +134,8 @@ export function BeforeAfterSlider({
         aria-valuetext={`${value}% ${beforeLabel.toLowerCase()}`}
         onKeyDown={onKeyDown}
         className={cx(
-          "absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-white bg-navy text-white shadow-pop",
+          "absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-white shadow-pop",
+          handle === "light" ? "bg-white text-ink" : "bg-navy text-white",
           focusDark,
         )}
         style={{ left: `${value}%` }}

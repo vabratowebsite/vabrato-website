@@ -1,10 +1,11 @@
+import { PageBanner } from "@/components/live/PageBanner";
 import { SectionTitle } from "@vabrato/ui/web";
 import { JsonLd } from "@/components/JsonLd";
 import { listCities } from "@/lib/public/listings";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 // Neighborhoods hub: every city in both counties (SPEC <service_area>).
-// /explore redirects here (next.config.ts).
+// The live Explore page (/explore) links here.
 export const revalidate = 900;
 
 export const metadata = pageMetadata({
@@ -16,7 +17,9 @@ export const metadata = pageMetadata({
 export default async function NeighborhoodsPage() {
   const cities = await listCities();
   return (
-    <div className="mx-auto max-w-site space-y-12 px-4 py-12 md:px-6">
+    <>
+      <PageBanner title="Neighborhoods" crumbs={[{ name: "Neighborhoods" }]} showTitle={false} />
+      <div className="mx-auto max-w-[1140px] space-y-12 px-5 pb-16">
       <SectionTitle as="h1" title="Neighborhoods" eyebrow="San Mateo and Santa Clara Counties" action={{ label: "Search all homes", href: "/search" }} />
       {["San Mateo", "Santa Clara"].map((county) => (
         <section key={county} aria-labelledby={`c-${county}`}>
@@ -38,6 +41,7 @@ export default async function NeighborhoodsPage() {
         </section>
       ))}
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Neighborhoods", path: "/neighborhoods" }])} />
-    </div>
+      </div>
+    </>
   );
 }

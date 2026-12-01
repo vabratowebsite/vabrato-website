@@ -13,9 +13,12 @@ export const ORG = {
     region: "CA",
     postalCode: "94070",
   },
-  // PLACEHOLDER (content checklist): the office phone. 555-01xx numbers are
-  // reserved for fiction, so nothing real is implied until it's replaced.
-  phones: [{ label: "Office", number: "(650) 555-0100", placeholder: true }],
+  // The two numbers published on www.vabrato.com (footer and Contact Us).
+  phones: [
+    { label: "Mark Martinho", number: "650.346.1595", placeholder: false },
+    { label: "Viv Kelvin", number: "650.291.7241", placeholder: false },
+  ],
+  emails: ["mark@vabrato.com", "viv@vabrato.com"],
 } as const;
 
 export const ORG_ADDRESS_LINE = `${ORG.address.street}, ${ORG.address.city}, ${ORG.address.region} ${ORG.address.postalCode}`;
@@ -25,6 +28,7 @@ export const BROKER_DISCLOSURE = `${ORG.name} · DRE #${ORG.corporateDre} · ${O
 
 /**
  * CSLB contractor license for the "Transform your home" service (review
- * item 3). PLACEHOLDER until Vabrato confirms whose license applies.
+ * item 3). www.vabrato.com shows Mark Martinho's "GC Lic. # 1088685" on his
+ * profile; to be confirmed as the license for this service.
  */
-export const CSLB_LICENSE = { number: "PLACEHOLDER", placeholder: true } as const;
+export const CSLB_LICENSE = { number: "1088685", holder: "Mark Martinho", placeholder: false } as const;

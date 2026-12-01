@@ -20,6 +20,8 @@ export function LeadForm({
   successMessage = "Thanks. An agent will reply within one business day.",
   tone = "light",
   askPhone = true,
+  contactFields = true,
+  appearance = "default",
   signinToken,
   nextHref,
   children,
@@ -32,6 +34,14 @@ export function LeadForm({
   successMessage?: string;
   tone?: "light" | "dark";
   askPhone?: boolean;
+  /**
+   * false: the caller places the name / email / phone fields itself (same
+   * field names), as on the live inquiry pages. Field errors then show in
+   * the message under the form.
+   */
+  contactFields?: boolean;
+  /** "inline": the live footer / Connect-with-us look (small centered notes, JOIN-style submit). */
+  appearance?: "default" | "inline";
   /** Open-house sign-in: the event's link token (kind "open_house_signin"). */
   signinToken?: string;
   /** Shown after sending, e.g. "Next visitor" on the open-house tablet. */
@@ -75,12 +85,16 @@ export function LeadForm({
 
       {children}
 
-      <TextField label="Name" name="name" autoComplete="name" error={err.name} tone={tone} />
-      <TextField label="Email (required)" name="email" type="email" autoComplete="email" required error={err.email} tone={tone} />
-      {askPhone && <TextField label="Phone" name="phone" type="tel" autoComplete="tel" error={err.phone} tone={tone} />}
+      {contactFields && (
+        <>
+          <TextField label="Name" name="name" autoComplete="name" error={err.name} tone={tone} />
+          <TextField label="Email (required)" name="email" type="email" autoComplete="email" required error={err.email} tone={tone} />
+          {askPhone && <TextField label="Phone" name="phone" type="tel" autoComplete="tel" error={err.phone} tone={tone} />}
+        </>
+      )}
 
       {askPhone && (
-        <label className={`flex items-start gap-3 font-body text-body-sm ${text}`}>
+        <label className={`flex items-start gap-3 font-body ${appearance === "inline" ? "text-[11px] text-[#666]" : `text-body-sm ${text}`}`}>
           <input type="checkbox" name="consentContact" className="mt-1 h-5 w-5 shrink-0 accent-navy" />
           <span>Vabrato agents may call or text me about this request. Message and data rates may apply. Not required.</span>
         </label>
@@ -88,7 +102,7 @@ export function LeadForm({
 
       <Turnstile />
 
-      <p className={`font-body text-caption ${muted}`}>
+      <p className={`font-body ${appearance === "inline" ? "text-center text-[11px] text-[#666]" : `text-caption ${muted}`}`}>
         We use your details only to answer this request. See our{" "}
         <a href={`${site === "sancarloslife" ? SITE_URL : ""}/privacy`} className="underline">
           privacy notice
@@ -99,15 +113,24 @@ export function LeadForm({
       {state.status === "error" && state.message && (
         <p role="alert" className={`font-body text-body-sm font-medium ${tone === "dark" ? "text-white" : "text-red"}`}>
           {state.message}
+          {!contactFields && Object.values(err).length > 0 && ` ${Object.values(err).join(" ")}`}
         </p>
       )}
 
+      {/* www.vabrato.com submit: outlined caps box with the short dark bar. */}
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-[44px] w-full items-center justify-center bg-gold px-6 py-3 font-body text-[12px] font-medium uppercase tracking-label text-navy hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-navy disabled:opacity-60"
+        className={`group relative min-h-[60px] items-center justify-center border px-6 py-3 font-body text-[14px] uppercase tracking-[0.1em] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 ${
+          appearance === "inline" ? "mx-auto flex min-w-[150px]" : "inline-flex w-full"
+        } ${
+          tone === "dark"
+            ? "border-white/70 text-white hover:bg-white hover:text-navy focus-visible:ring-white focus-visible:ring-offset-navy"
+            : "border-[#a7a7a7]/60 bg-white text-[#282828] hover:bg-navy hover:text-white focus-visible:ring-navy"
+        }`}
       >
         {pending ? "Sending…" : submitLabel}
+        <span aria-hidden="true" className={`absolute bottom-0 left-1/2 h-[2px] w-[40%] -translate-x-1/2 ${tone === "dark" ? "bg-white group-hover:bg-navy" : "bg-[#282828] group-hover:bg-white"}`} />
       </button>
     </form>
   );
