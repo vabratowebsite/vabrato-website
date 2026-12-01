@@ -156,8 +156,8 @@ export async function ConnectedAccounts({ isAdmin, me, notice }: { isAdmin: bool
           <>
             <h3 className="mt-8 font-body text-body-md font-medium text-ink">Your Google Calendar</h3>
             <p className={`${mutedCls} mt-1 mb-4`}>
-              Deal calendars are shared with this Google account, so they show under &ldquo;Other calendars&rdquo; in your Google Calendar. Our email is on Microsoft 365, so use the address
-              you sign in to Google with if it&apos;s different. Leave it empty to use {me.email}.
+              Each deal&apos;s calendar is shared with this Google account: Google emails it a link for each one, and the calendar shows under &ldquo;Other calendars&rdquo; once you
+              add it from that email. Our email is on Microsoft 365, so use the address you sign in to Google with if it&apos;s different. Leave it empty to use {me.email}.
             </p>
             <ActionForm action={setGoogleCalendarEmailAction} submitLabel="Save" pendingLabel="Saving…" secondary className="space-y-3">
               <label htmlFor="google-calendar-email" className={labelCls}>

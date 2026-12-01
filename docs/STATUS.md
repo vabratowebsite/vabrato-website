@@ -2690,7 +2690,7 @@ So the team can click through every part of the product before launch. Owner ans
   - each real deal (not test, not cancelled, not closed more than 120 days after the lookback) gets its own calendar in the team calendar's Google account, **named after the property address**;
   - it holds the key dates (acceptance, contingency removals, close of escrow, rent-back end), **every task** as an all-day event titled "Task · Owner", and the deal's approved appointments;
   - a task marked Done is **Graphite** (`colorId` 8, dark grey); un-ticking it puts the calendar's color back;
-  - it's **shared with every staff member** (admin, agent, VA, TC) as "Make changes to events", without Google's sharing emails, and unshared when someone leaves staff;
+  - it's **shared with every staff member** (admin, agent, VA, TC) as "Make changes to events", and unshared when someone leaves staff. Google emails each person a link to add the calendar (a shared calendar only appears in their list once they add it from that email), so each person gets one email per new deal;
   - a renamed address renames the calendar; a cancelled, test or long-closed deal's calendar is deleted in Google; one deleted in Google is made again;
   - the "Vabrato" calendar now holds only appointments that aren't on a deal (lead calls, showings);
   - at most 20 new calendars per sync (Google limits bursts), within the existing 200-change cap.

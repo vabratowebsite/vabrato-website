@@ -361,12 +361,16 @@ describe("per-deal calendars (0049): sharing, renaming, deleting, task colors", 
     expect(scope(["https://www.googleapis.com/auth/calendar", CALENDAR_SCOPE])).toEqual(["openid", "email", CALENDAR_SCOPE]);
   });
 
-  it("shares with the team as writers, without Google's emails, and takes it away again", async () => {
-    const { g, f, s, access, calendarId } = await owner(TEAM_CALENDAR_SCOPES);
+  it("shares with the team as writers, with Google's email to add the calendar, and takes it away again", async () => {
+    const { g, f: base, s, access, calendarId } = await owner(TEAM_CALENDAR_SCOPES);
+    const urls: string[] = [];
+    const f: typeof base = (input, init) => (urls.push(String(input instanceof Request ? input.url : input)), base(input, init));
     const share = calendarSharing(s, access, calendarId, f);
     await share.share("agent@example.test");
     await share.share("va@example.test");
     expect(g.sharing(calendarId)).toEqual({ "agent@example.test": "writer", "va@example.test": "writer" });
+    // Google's email carries the link that adds the calendar to their list.
+    expect(urls.filter((u) => u.includes("/acl?")).every((u) => u.includes("sendNotifications=true"))).toBe(true);
     await share.unshare("va@example.test");
     await share.unshare("nobody@example.test"); // already gone counts as done
     expect(g.sharing(calendarId)).toEqual({ "agent@example.test": "writer" });
