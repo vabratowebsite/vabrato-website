@@ -12,9 +12,11 @@ export interface AppointmentFields {
   location: string;
   /** Who it's with (first names), as the person wants it shown. */
   with: string;
+  /** Staff notes, shown on the Google Calendar event (0051). Not in the confirmation. */
+  notes?: string;
 }
 
-export const APPT_LIMITS = { title: 120, location: 200, with: 120, sentence: 500, minMinutes: 15, maxMinutes: 480, firstTime: "07:00", lastTime: "21:00" } as const;
+export const APPT_LIMITS = { title: 120, location: 200, with: 120, notes: 1000, sentence: 500, minMinutes: 15, maxMinutes: 480, firstTime: "07:00", lastTime: "21:00" } as const;
 export const CALL_LIMITS = { notes: 2000, todos: 8, todoTitle: 120, maxDays: 60 } as const;
 
 export const LENGTH_CHOICES = [15, 30, 45, 60, 90, 120, 180, 240] as const;

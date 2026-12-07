@@ -97,7 +97,14 @@ export function checkFields(f: Partial<Record<keyof AppointmentFields, unknown>>
     minutes,
     location: ACCESS_DETAILS.test(String(f.location ?? "")) ? "" : clean(typeof f.location === "string" ? f.location : "", APPT_LIMITS.location),
     with: clean(typeof f.with === "string" ? f.with : "", APPT_LIMITS.with),
+    notes: cleanNotes(f.notes),
   };
+}
+
+/** Staff notes (0051): line breaks kept; lockbox and door codes never kept. */
+export function cleanNotes(v: unknown): string {
+  const s = typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, APPT_LIMITS.notes) : "";
+  return ACCESS_DETAILS.test(s) ? "" : s;
 }
 
 export interface AppointmentDraft {

@@ -109,3 +109,33 @@ export async function setTaskDueDateAction(taskId: string, dealId: string, date:
   revalidatePath(`/deals/${dealId}`);
   return { error: null, ok: true, message: next.note ?? "Moved." };
 }
+
+const TASK_NAME_MAX = 200;
+
+/**
+ * Renames one task (0051). The checklist name stays, because the schedule
+ * matches tasks to the checklist by it; an empty name goes back to it.
+ */
+export async function renameTaskAction(taskId: string, dealId: string, name: string): Promise<DatesFormState & { name?: string }> {
+  if (!Id.safeParse(taskId).success || !Id.safeParse(dealId).success || typeof name !== "string") return { error: "That task wasn't found." };
+  const typed = name.replace(/\s+/g, " ").trim();
+  if (typed.length > TASK_NAME_MAX) return { error: `Keep the name under ${TASK_NAME_MAX} characters.` };
+  const supabase = await staffClient();
+  if (!supabase) return { error: "Staff only." };
+  const { data: task } = await supabase.from("tasks").select("id, title, display_title").eq("id", taskId).eq("deal_id", dealId).maybeSingle();
+  if (!task) return { error: "That task wasn't found." };
+  const next = !typed || typed === task.title.trim() ? null : typed;
+  if (next === (task.display_title ?? null)) return { error: null, ok: true, message: "Nothing changed.", name: next ?? task.title };
+  const { data, error } = await supabase.from("tasks").update({ display_title: next }).eq("id", taskId).select("id");
+  if (error || !data?.length) return { error: "Couldn't rename the task. Please try again." };
+  const { error: logError } = await supabase.rpc("record_deal_change", {
+    p_deal: dealId,
+    p_action: "task_renamed",
+    p_detail: { source: "console", task: taskId, from: (task.display_title ?? task.title).slice(0, 200), to: (next ?? task.title).slice(0, 200) },
+  });
+  if (logError) console.error("[renameTask] log:", logError.message);
+  after(() => syncTeamCalendar({ wait: true }));
+  revalidatePath(`/deals/${dealId}`);
+  revalidatePath(`/deals/${dealId}/calendar`);
+  return { error: null, ok: true, message: next ? "Renamed." : "Back to the checklist name.", name: next ?? task.title };
+}

@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { APPT_LIMITS, APPT_LINES, LENGTH_CHOICES, lengthText, validDate, validTime, whenText, type AppointmentFields } from "@/lib/appointment-kinds";
-import { approveAppointmentAction, markAppointmentUsedAction, saveAppointmentAction, type AppointmentResult, type AppointmentView } from "@/lib/call-actions";
+import { approveAppointmentAction, editApprovedAppointmentAction, markAppointmentUsedAction, saveAppointmentAction, type AppointmentResult, type AppointmentView } from "@/lib/call-actions";
 import { discardDraftAction } from "@/lib/draft-actions";
 import { MAX_BODY, MAX_SUBJECT, mailtoHref } from "@/lib/draft-kinds";
 import { btnDanger, btnPrimary, btnSecondary, errorCls, inputCls, labelCls, mutedCls } from "./ui";
@@ -11,7 +11,9 @@ import { btnDanger, btnPrimary, btnSecondary, errorCls, inputCls, labelCls, mute
 // One appointment draft (S6b PR 8): the fields the assistant proposed (our
 // code checked them; blanks are for the person to fill), and the
 // confirmation. Approving checks it all again; then the calendar file and
-// the confirmation are ready. The console books and sends nothing.
+// the confirmation are ready. The console books and sends nothing. Once
+// approved, staff who work the lead or deal can still change the appointment
+// and its notes (0051); the confirmation stays as approved.
 
 const MAILTO_MAX = 1800;
 /** A date and time as whenText writes it: "Tuesday, November 17 at 3:00 PM". */
@@ -28,6 +30,7 @@ export function AppointmentEditor({ initial, emailTo, backHref }: { initial: App
   const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
   const draft = appt.status === "draft";
+  const approved = appt.status === "approved";
   const newWhen = validDate(fields.date) && validTime(fields.start) ? whenText(fields.date, fields.start) : null;
 
   const set = <K extends keyof AppointmentFields>(k: K, v: AppointmentFields[K]) => setFields((f) => ({ ...f, [k]: v }));
@@ -86,7 +89,12 @@ export function AppointmentEditor({ initial, emailTo, backHref }: { initial: App
         <p className="mt-1">{draft ? "The assistant proposed this from your sentence. Check every field; blanks are ones it couldn't tell or that weren't possible. " : ""}{APPT_LINES.noBooking}</p>
       </div>
 
-      <fieldset className="grid gap-4 border border-line p-4 sm:grid-cols-2" disabled={!draft || Boolean(busy)}>
+      {approved && (
+        <p className={`${mutedCls} print:hidden`}>
+          You can still change the appointment; the Google calendar follows. The confirmation stays as approved, so if you change the date or time, tell them yourself.
+        </p>
+      )}
+      <fieldset className="grid gap-4 border border-line p-4 sm:grid-cols-2" disabled={!(draft || approved) || Boolean(busy)}>
         <legend className="px-1 font-body text-body-sm font-medium text-ink">Appointment</legend>
         <div className="sm:col-span-2">
           <label htmlFor={id("title")} className={labelCls}>
@@ -132,6 +140,23 @@ export function AppointmentEditor({ initial, emailTo, backHref }: { initial: App
             Where
           </label>
           <input id={id("loc")} value={fields.location} onChange={(e) => set("location", e.target.value)} maxLength={APPT_LIMITS.location} className={`${inputCls} mt-1`} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor={id("notes")} className={labelCls}>
+            Notes for the team
+          </label>
+          <p id={id("notes-hint")} className={mutedCls}>
+            Shown on the Google Calendar event, not in the confirmation. No lockbox or door codes.
+          </p>
+          <textarea
+            id={id("notes")}
+            aria-describedby={id("notes-hint")}
+            value={fields.notes ?? ""}
+            onChange={(e) => set("notes", e.target.value)}
+            maxLength={APPT_LIMITS.notes}
+            rows={3}
+            className={`${inputCls} mt-1`}
+          />
         </div>
       </fieldset>
 
@@ -182,6 +207,9 @@ export function AppointmentEditor({ initial, emailTo, backHref }: { initial: App
           </>
         ) : appt.status === "approved" ? (
           <>
+            <button type="button" onClick={() => void run("edit", () => editApprovedAppointmentAction(appt.id, fields))} disabled={Boolean(busy)} className={btnSecondary}>
+              {busy === "edit" ? "Saving…" : "Save changes"}
+            </button>
             <a href={`/appointments/${appt.id}/ics`} download className={btnPrimary}>
               Add to calendar (.ics)
             </a>

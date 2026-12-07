@@ -66,7 +66,7 @@ export async function desiredDealCalendars(consoleUrl: string): Promise<DealCale
   const ids = live.map((d) => d.id);
   const [{ data: cons }, { data: tasks }, { data: appts }] = await Promise.all([
     service.from("deal_contingencies").select("deal_id, kind, due_date").in("deal_id", ids),
-    service.from("tasks").select("id, deal_id, title, owner, due_date, done").in("deal_id", ids).limit(20000),
+    service.from("tasks").select("id, deal_id, title, display_title, owner, due_date, done").in("deal_id", ids).limit(20000),
     service
       .from("ai_drafts")
       .select("id, content, deal_id, owner:profiles!ai_drafts_owner_id_fkey(full_name)")

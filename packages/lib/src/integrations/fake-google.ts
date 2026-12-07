@@ -28,6 +28,8 @@ interface FakeEvent {
   body: Record<string, unknown>;
   /** When it last changed, for the change feed (sync tokens). */
   seq?: number;
+  /** Google's "updated" time. */
+  updated?: string;
 }
 
 interface FakeChannel {
@@ -97,8 +99,9 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
   let minSync = 0;
   const tombstones: { id: string; calendarId: string; seq: number }[] = [];
   const channels = new Map<string, FakeChannel>();
-  const touch = (e: FakeEvent) => {
+  const touch = (e: FakeEvent, at?: string) => {
     e.seq = ++seq;
+    e.updated = at ?? new Date().toISOString();
   };
   const tombstone = (e: FakeEvent) => {
     events.delete(e.id);
@@ -242,7 +245,7 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
           if (!Number.isInteger(n) || n < minSync) return json(410, { error: { code: 410, message: "fullSyncRequired" } });
           since = n;
         }
-        const live = [...events.values()].filter((e) => e.calendarId === c.id && (e.seq ?? 0) > since).map((e) => ({ id: e.id, status: "confirmed", ...e.body }));
+        const live = [...events.values()].filter((e) => e.calendarId === c.id && (e.seq ?? 0) > since).map((e) => ({ id: e.id, status: "confirmed", updated: e.updated, ...e.body }));
         const gone = url.searchParams.get("showDeleted") === "true" ? tombstones.filter((t) => t.calendarId === c.id && t.seq > since).map((t) => ({ id: t.id, status: "cancelled" })) : [];
         return json(200, { items: [...live, ...gone], nextSyncToken: `fake-sync-${seq}` });
       }
@@ -335,7 +338,8 @@ export function createFakeGoogle(opts: FakeGoogleOptions = {}): FakeGoogle {
     const e = events.get(eventId);
     if (!e) return;
     e.body = { ...e.body, ...patch };
-    touch(e);
+    // A person's edit: a moment after anything the console wrote.
+    touch(e, new Date(Date.now() + 1000).toISOString());
   }
 
   function addDriveFile(acct: string, name: string, kind: FakeKind): string {

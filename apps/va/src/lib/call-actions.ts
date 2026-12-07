@@ -6,8 +6,9 @@ import { z } from "zod";
 import { runAi } from "@vabrato/ai";
 import { STAFF_ROLES, computeCoe, getProfile } from "@vabrato/lib";
 import { aiDeps, aiKeyConfigured } from "@/lib/ai";
-import { APPT_LIMITS, CALL_LIMITS, pacificToday, validDate, type AppointmentFields } from "@/lib/appointment-kinds";
+import { APPT_LIMITS, CALL_LIMITS, pacificToday, validDate, whenText, type AppointmentFields } from "@/lib/appointment-kinds";
 import { APPOINTMENT, appointmentInput, appointmentProblems, checkFields, toAppointment, type AppointmentTarget } from "@/lib/appointments";
+import { ACCESS_DETAILS, redactContacts } from "@/lib/drafts";
 import { CALL_NOTES, callNotesInput, cleanTodoTitle, toCallResult, type CallTarget, type SuggestedTodo } from "@/lib/calls";
 import type { DraftView } from "@/lib/draft-actions";
 import { prepareNote } from "@/lib/drafts";
@@ -222,6 +223,7 @@ const FieldsInput = z.object({
   minutes: z.number().int().nullable(),
   location: z.string().max(1000),
   with: z.string().max(1000),
+  notes: z.string().max(5000).optional(),
 });
 const TextInput = z.object({ subject: z.string().max(1000), body: z.string().max(20000) });
 
@@ -247,7 +249,7 @@ export async function saveAppointmentAction(id: string, fields: AppointmentField
   const { supabase } = await staffClient();
   const current = await loadAppointment(supabase, id);
   if (!current) return { ok: false, error: "That appointment draft isn't yours." };
-  if (current.status !== "draft") return { ok: false, error: current.status === "approved" ? "This appointment is approved and can't be changed. Draft a new one." : "This draft was discarded.", appointment: view(current) };
+  if (current.status !== "draft") return { ok: false, error: current.status === "approved" ? "This appointment is approved. Use Save changes on the appointment to change it." : "This draft was discarded.", appointment: view(current) };
   // A past date is kept while editing (so the person sees what they typed); approval refuses it.
   const kept = checkFields(f.data, pacificToday(), { allowPast: true });
   const { data, error } = await supabase
@@ -289,6 +291,39 @@ export async function approveAppointmentAction(id: string, fields: AppointmentFi
         ? "Approved. Add it to your calendar with the file below, and send the confirmation yourself."
         : "Approved, but the team calendar wasn't updated: an admin can use Sync now in Settings, or use the file below. Send the confirmation yourself.";
   return { ok: true, appointment: view(data), message: calendarText };
+}
+
+/**
+ * Changes an approved appointment (0051; owner answer 2026-12-07: anyone on
+ * staff who works its lead or deal). The confirmation stays as approved:
+ * if the date or time changed, the person tells the other side themselves.
+ * The Google calendar follows.
+ */
+export async function editApprovedAppointmentAction(id: string, fields: AppointmentFields): Promise<AppointmentResult> {
+  const f = FieldsInput.safeParse(fields);
+  if (!Id.safeParse(id).success || !f.success) return { ok: false, error: "Something's missing. Reload the page and try again." };
+  const { supabase } = await staffClient();
+  const current = await loadAppointment(supabase, id);
+  if (!current || current.status !== "approved") return { ok: false, error: "That appointment wasn't found." };
+  const raw = `${f.data.title}\n${f.data.location}\n${f.data.with}\n${f.data.notes ?? ""}`;
+  if (ACCESS_DETAILS.test(raw)) return { ok: false, error: "Leave lockbox, gate or door codes and access details out of the appointment.", appointment: view(current) };
+  if (redactContacts(`${f.data.title}\n${f.data.location}\n${f.data.with}`) !== `${f.data.title}\n${f.data.location}\n${f.data.with}`) return { ok: false, error: "Keep phone numbers and email addresses out of the name, place and who it's with. Notes can have them.", appointment: view(current) };
+  const kept = checkFields(f.data, pacificToday(), { allowPast: true });
+  const missing = [!kept.date && "a date (up to a year ahead)", !kept.start && "a start time between 7:00 AM and 9:00 PM, in 5-minute steps", kept.minutes === null && `a length (${APPT_LIMITS.minMinutes} minutes to ${APPT_LIMITS.maxMinutes / 60} hours)`].filter(Boolean);
+  if (missing.length) return { ok: false, error: `Add ${missing.join(", ")}.`, appointment: view(current) };
+  const { error } = await supabase.rpc("set_appointment_content", { p_id: id, p_content: kept as never });
+  if (error) return { ok: false, error: error.message.includes("not_allowed") ? "Only staff who work this lead or deal can change it." : "Couldn't save your changes. Please try again.", appointment: view(current) };
+  const saved = await loadAppointment(supabase, id);
+  if (!saved) return { ok: false, error: "Couldn't save your changes. Please try again." };
+  const before = current.content as unknown as AppointmentFields;
+  const moved = before.date !== kept.date || before.start !== kept.start;
+  revalidatePath(current.lead_id ? `/leads/${current.lead_id}` : `/deals/${current.deal_id}`);
+  revalidatePath(`/appointments/${id}`);
+  after(() => syncTeamCalendar({ wait: true }));
+  const message = moved
+    ? `Saved. The confirmation you approved still says ${before.date && before.start ? whenText(before.date, before.start) : "the old time"}: tell them the new time (${whenText(kept.date, kept.start)}) yourself.`
+    : "Saved. The calendar follows in a moment.";
+  return { ok: true, appointment: view(saved), message };
 }
 
 /** Records that the confirmation was copied, opened in email or printed (once). */

@@ -39,7 +39,7 @@ export const CAPS = { deals: 50, tasks: 120, leads: 200, threads: 50 } as const;
 export interface WorkRows {
   today: string;
   deals: { id: string; address: string; ratification_date: string; days_to_close: number; rent_back_days: number; agent_id: string | null }[];
-  tasks: { deal_id: string; title: string; owner: string; due_date: string; done: boolean }[];
+  tasks: { deal_id: string; title: string; display_title?: string | null; owner: string; due_date: string; done: boolean }[];
   contingencies: { deal_id: string; kind: string; due_date: string | null; removed_at: string | null }[];
   leads: { id: string; kind: string; name: string | null; status: string; created_at: string; first_reply_at: string | null; assigned_to: string | null; tour_status: string | null; listing_key: string | null }[];
   threads: { member_id: string; name: string | null; waiting_since: string; unread: number }[];
@@ -98,7 +98,7 @@ export function buildSnapshot(rows: WorkRows): WorkSnapshot {
       items.push({
         ref,
         kind: "T",
-        line: `${ref} | task | ${clean(t.title)} | for ${dealRef.get(t.deal_id)} | who: ${clean(t.owner, 30)} | due ${t.due_date} (${when(today, t.due_date)})`,
+        line: `${ref} | task | ${clean(t.display_title?.trim() || t.title)} | for ${dealRef.get(t.deal_id)} | who: ${clean(t.owner, 30)} | due ${t.due_date} (${when(today, t.due_date)})`,
         href: `/deals/${t.deal_id}`,
         soon: days(today, t.due_date) <= 7,
       });
@@ -198,7 +198,7 @@ export async function loadWork(supabase: SupabaseDb, today: string): Promise<Wor
   const ids = (deals ?? []).slice(0, CAPS.deals).map((d) => d.id);
   const [{ data: tasks }, { data: conts }] = ids.length
     ? await Promise.all([
-        supabase.from("tasks").select("deal_id, title, owner, due_date, done").in("deal_id", ids).eq("done", false).lte("due_date", horizon).order("due_date").limit(CAPS.tasks),
+        supabase.from("tasks").select("deal_id, title, display_title, owner, due_date, done").in("deal_id", ids).eq("done", false).lte("due_date", horizon).order("due_date").limit(CAPS.tasks),
         supabase.from("deal_contingencies").select("deal_id, kind, due_date, removed_at").in("deal_id", ids).is("removed_at", null),
       ])
     : [{ data: [] }, { data: [] }];

@@ -22,6 +22,7 @@ import { DatesForm, type KeyDates } from "./dates-form";
 import { InviteForm } from "./invite-form";
 import { ListingKeyForm } from "./listing-key-form";
 import { TaskDate } from "./task-date";
+import { TaskRename } from "./task-rename";
 import { TeamForm } from "./team-form";
 
 export const dynamic = "force-dynamic";
@@ -229,12 +230,14 @@ const STATE_TEXT: Record<string, string> = { green: "text-green", red: "text-red
 
 function TaskRow({ task, dealId }: { task: Task; dealId: string }) {
   const st = dueState(task.due_date, task.done);
+  // Its own name if someone renamed it (0051), else the checklist name.
+  const name = task.display_title?.trim() || task.title;
   return (
     <li className="flex flex-wrap items-center gap-3 py-1">
       <form action={toggleTaskAction.bind(null, task.id, dealId, !task.done)}>
         <button
           type="submit"
-          aria-label={`${task.done ? "Mark not done" : "Mark done"}: ${task.title}`}
+          aria-label={`${task.done ? "Mark not done" : "Mark done"}: ${name}`}
           aria-pressed={task.done}
           className={cx("flex h-11 w-11 items-center justify-center", focusLight)}
         >
@@ -243,11 +246,12 @@ function TaskRow({ task, dealId }: { task: Task; dealId: string }) {
           </span>
         </button>
       </form>
-      <span className={cx("min-w-0 flex-1 font-body text-body-sm", task.done ? "text-muted line-through" : "text-ink")}>{task.title}</span>
+      <span className={cx("min-w-0 flex-1 font-body text-body-sm", task.done ? "text-muted line-through" : "text-ink")}>{name}</span>
       <OwnerChip owner={task.owner} />
       <span className={cx("w-20 text-right font-body text-caption font-medium", STATE_TEXT[st.tone] ?? "text-muted")}>{st.label}</span>
       <span className="hidden w-24 text-right font-body text-caption text-muted sm:block">{fmtShort(task.due_date)}</span>
-      {!task.done && <TaskDate taskId={task.id} dealId={dealId} title={task.title} due={task.due_date} />}
+      {!task.done && <TaskDate taskId={task.id} dealId={dealId} title={name} due={task.due_date} />}
+      <TaskRename taskId={task.id} dealId={dealId} name={name} checklist={task.title} />
     </li>
   );
 }

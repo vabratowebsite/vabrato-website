@@ -123,7 +123,7 @@ describe("appointment drafts", () => {
 
   it("fills [when] from checked fields and keeps the times the model gave only when they're possible", () => {
     const a = toAppointment(ANSWER(), TODAY);
-    expect(a.fields).toEqual({ title: "Final walkthrough", date: "2026-11-17", start: "15:00", minutes: 45, location: "1 Fixture Way, Belmont", with: "Dana" });
+    expect(a.fields).toEqual({ title: "Final walkthrough", date: "2026-11-17", start: "15:00", minutes: 45, location: "1 Fixture Way, Belmont", with: "Dana", notes: "" });
     expect(a.subject).toBe("Walkthrough on Tuesday, November 17 at 3:00 PM");
     expect(a.body).toContain("on Tuesday, November 17 at 3:00 PM at 1 Fixture Way");
     const bad = toAppointment(ANSWER({ date: "2026-11-10", start: "15:07", minutes: 5 }), TODAY);
@@ -137,7 +137,7 @@ describe("appointment drafts", () => {
 
   it("strips contacts, links and access details from the fields", () => {
     const f = checkFields({ title: "Visit, call 650-555-0123", location: "Lockbox on the side gate, code 1234", with: "Dana (dana@example.com)", date: "2026-11-17", start: "09:30", minutes: 60 }, TODAY);
-    expect(f).toEqual({ title: "Visit, call [phone]", date: "2026-11-17", start: "09:30", minutes: 60, location: "", with: "Dana ([email])" });
+    expect(f).toEqual({ title: "Visit, call [phone]", date: "2026-11-17", start: "09:30", minutes: 60, location: "", with: "Dana ([email])", notes: "" });
     expect(checkFields({ title: "", location: "See www.example.com" }, TODAY)).toMatchObject({ title: "Appointment", location: "See" });
   });
 
