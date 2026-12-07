@@ -17,6 +17,7 @@ import {
   type GoogleSetup,
 } from "@vabrato/lib/integrations";
 import { addDaysISO, pacificToday, type AppointmentFields } from "@/lib/appointment-kinds";
+import { ensureDealWatches, pullDealCalendars } from "@/lib/calendar-inbound";
 import { syncDealCalendars } from "@/lib/deal-calendars";
 
 // The team Google Calendar (0045; replaces the per-person calendars of
@@ -95,7 +96,14 @@ export async function desiredTeamEvents(): Promise<EventSpec[]> {
   return out;
 }
 
-type Mark = { last_error?: "reconnect" | "sync_failed" | "calendar_gone" | null; last_synced_at?: string; calendar_id?: string | null; calendar_name?: string | null; sync_lock_until?: string | null };
+type Mark = {
+  last_error?: "reconnect" | "sync_failed" | "calendar_gone" | null;
+  last_synced_at?: string;
+  calendar_id?: string | null;
+  calendar_name?: string | null;
+  sync_lock_until?: string | null;
+  pull_requested_at?: string | null;
+};
 const mark = (patch: Mark) => createServiceSupabase().from("team_calendar").update(patch).eq("singleton", true);
 
 /** Takes the sync lease if it's free (or its holder ran out of time). */
@@ -141,7 +149,18 @@ export async function syncTeamCalendar(o: { wait?: boolean } = {}): Promise<Sync
   try {
     for (let i = 0; i < (o.wait ? 15 : 1) && !(leased = await takeLease()); i++) if (o.wait) await sleep(2000);
     if (!leased) return { status: "busy" };
-    return await syncHoldingLease(r.setup);
+    // Google may say something changed while this runs (often our own writes): then run once
+    // more, at most twice, so nothing it reported is left unread.
+    let result: SyncResult = { status: "failed" };
+    for (let round = 0; round < 3; round++) {
+      const started = new Date().toISOString();
+      result = await syncHoldingLease(r.setup);
+      if (result.status !== "synced") break;
+      const { data: req } = await createServiceSupabase().from("team_calendar").select("pull_requested_at").maybeSingle();
+      if (!req?.pull_requested_at || req.pull_requested_at < started) break;
+      await mark({ sync_lock_until: new Date(Date.now() + LEASE_MS).toISOString() });
+    }
+    return result;
   } catch {
     return { status: "failed" };
   } finally {
@@ -192,8 +211,15 @@ async function syncHoldingLease(setup: GoogleSetup): Promise<SyncResult> {
       recreated = true;
       stage = "events";
     }
-    // Each deal's own calendar (0049), in the same account and under the same lease.
+    // Each deal's own calendar (0049), in the same account and under the same lease: first what
+    // people changed there in Google (PR 1c), then the console's state written back.
+    const pulled = await pullDealCalendars(setup, access, consoleOrigin());
     const deals = await syncDealCalendars(setup, access, { scopes: conn.scopes ?? [], ownerEmail: conn.account_email, consoleUrl: consoleOrigin() });
+    await ensureDealWatches(setup, access, consoleOrigin()).catch((e: unknown) => {
+      if (e instanceof GoogleReconnectError) throw e;
+    });
+    changes += pulled.applied;
+    failed += pulled.failed;
     changes += deals.changes + deals.created + deals.deleted;
     failed += deals.failed;
     capped = capped || deals.capped;
@@ -222,6 +248,18 @@ async function syncHoldingLease(setup: GoogleSetup): Promise<SyncResult> {
 }
 
 class CalendarStillGone extends Error {}
+
+/**
+ * Google said a calendar changed (a push, PR 1c): note it, and sync now if no
+ * sync is running. One that is running sees the note and runs once more.
+ */
+export async function requestCalendarPull(): Promise<SyncResult> {
+  await mark({ pull_requested_at: new Date().toISOString() }).then(
+    () => {},
+    () => {},
+  );
+  return syncTeamCalendar();
+}
 
 /**
  * Whether a Google account is also used by another stored connection. Google

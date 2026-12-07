@@ -10,6 +10,7 @@ import {
   createCalendar,
   deleteCalendar,
   keyDateEvents,
+  stopChannel,
   planSync,
   renameCalendar,
   runSync,
@@ -132,7 +133,7 @@ export async function syncDealCalendars(setup: GoogleSetup, access: string, o: {
   const canShare = o.scopes.includes(CALENDAR_ACL_SCOPE);
   const [desired, { data: storedCals }, { data: storedEvents }, team] = await Promise.all([
     desiredDealCalendars(o.consoleUrl),
-    service.from("deal_calendars").select("deal_id, google_calendar_id, name, shared_with"),
+    service.from("deal_calendars").select("deal_id, google_calendar_id, name, shared_with, channel_id, channel_resource_id"),
     service.from("deal_calendar_events").select("deal_id, source_key, google_event_id, content_hash"),
     canShare ? teamGoogleAccounts(o.ownerEmail) : Promise.resolve([] as string[]),
   ]);
@@ -142,7 +143,18 @@ export async function syncDealCalendars(setup: GoogleSetup, access: string, o: {
 
   const newCalendar = async (spec: DealCalendarSpec) => {
     const id = await createCalendar(setup, access, { name: spec.name, timeZone: TIME_ZONE, description: DESCRIPTION });
-    const row = { deal_id: spec.dealId, google_calendar_id: id, name: spec.name, shared_with: [] as string[] };
+    // A new calendar starts a new change feed and needs its own push channel (PR 1c).
+    const row = {
+      deal_id: spec.dealId,
+      google_calendar_id: id,
+      name: spec.name,
+      shared_with: [] as string[],
+      sync_token: null,
+      channel_id: null as string | null,
+      channel_resource_id: null as string | null,
+      channel_token_hash: null,
+      channel_expires_at: null,
+    };
     await service.from("deal_calendar_events").delete().eq("deal_id", spec.dealId);
     const { error } = await service.from("deal_calendars").upsert(row, { onConflict: "deal_id" });
     if (error) throw new Error("deal_calendars write failed");
@@ -232,6 +244,7 @@ export async function syncDealCalendars(setup: GoogleSetup, access: string, o: {
   for (const [dealId, cal] of cals) {
     if (keep.has(dealId)) continue;
     try {
+      if (cal.channel_id && cal.channel_resource_id) await stopChannel(setup, access, { id: cal.channel_id, resourceId: cal.channel_resource_id }).catch(() => {});
       await deleteCalendar(setup, access, cal.google_calendar_id);
       await service.from("deal_calendar_events").delete().eq("deal_id", dealId);
       await service.from("deal_calendars").delete().eq("deal_id", dealId);
