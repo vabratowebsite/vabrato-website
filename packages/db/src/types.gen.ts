@@ -2253,6 +2253,7 @@ export type Database = {
         Row: {
           created_at: string
           deal_id: string
+          display_title: string | null
           done: boolean
           done_at: string | null
           due_date: string
@@ -2265,6 +2266,7 @@ export type Database = {
         Insert: {
           created_at?: string
           deal_id: string
+          display_title?: string | null
           done?: boolean
           done_at?: string | null
           due_date: string
@@ -2277,6 +2279,7 @@ export type Database = {
         Update: {
           created_at?: string
           deal_id?: string
+          display_title?: string | null
           done?: boolean
           done_at?: string | null
           due_date?: string
@@ -2298,6 +2301,10 @@ export type Database = {
       }
       team_calendar: {
         Row: {
+          channel_expires_at: string | null
+          channel_id: string | null
+          channel_resource_id: string | null
+          channel_token_hash: string | null
           account_email: string | null
           calendar_id: string | null
           calendar_name: string | null
@@ -2308,10 +2315,15 @@ export type Database = {
           pull_requested_at: string | null
           scopes: string[]
           singleton: boolean
+          sync_token: string | null
           sync_lock_until: string | null
           token_ciphertext: string
         }
         Insert: {
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          channel_resource_id?: string | null
+          channel_token_hash?: string | null
           account_email?: string | null
           calendar_id?: string | null
           calendar_name?: string | null
@@ -2322,10 +2334,15 @@ export type Database = {
           pull_requested_at?: string | null
           scopes?: string[]
           singleton?: boolean
+          sync_token?: string | null
           sync_lock_until?: string | null
           token_ciphertext: string
         }
         Update: {
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          channel_resource_id?: string | null
+          channel_token_hash?: string | null
           account_email?: string | null
           calendar_id?: string | null
           calendar_name?: string | null
@@ -2336,6 +2353,7 @@ export type Database = {
           pull_requested_at?: string | null
           scopes?: string[]
           singleton?: boolean
+          sync_token?: string | null
           sync_lock_until?: string | null
           token_ciphertext?: string
         }
@@ -2912,6 +2930,7 @@ export type Database = {
       set_alert_emails: { Args: { p_on: boolean }; Returns: undefined }
       set_buyer_agreement: { Args: { p_member: string; p_on_file: boolean }; Returns: undefined }
       set_lead_admin_away: { Args: { p_away: boolean; p_until?: string }; Returns: undefined }
+      set_appointment_content: { Args: { p_content: Json; p_id: string }; Returns: Json }
       set_google_calendar_email: { Args: { p_email: string; p_profile: string }; Returns: undefined }
       set_integration_flag: { Args: { p_key: string; p_on: boolean }; Returns: undefined }
       set_lead_routing: {

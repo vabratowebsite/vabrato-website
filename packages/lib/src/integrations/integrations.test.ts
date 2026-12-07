@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { appointmentEvent, eventHash, keyDateEvents, matchesSpec, MAX_CHANGES_PER_SYNC, planSync, readGoogleEvent, runSync, taskEvent, type EventSpec } from "./calendar-events";
+import { appointmentEvent, eventHash, keyDateEvents, matchesSpec, MAX_CHANGES_PER_SYNC, notesFromDescription, planSync, plainText, readGoogleEvent, runSync, taskEvent, taskName, titleFromSummary, type EventSpec } from "./calendar-events";
 import { decryptToken, encryptToken, tokenKey, TokenDecryptError, TokenKeyError } from "./crypto";
 import { createFakeGoogle, fakeFetch } from "./fake-google";
 import {
@@ -424,18 +424,50 @@ describe("reading changes back from Google (PR 1c)", () => {
     expect(readGoogleEvent({ id: "e" })).toMatchObject({ deleted: false, date: null });
   });
 
-  it("an event still matches what we wrote unless its title, times or color changed", () => {
+  it("an event still matches what we wrote unless its title, place, description, times or color changed", () => {
     const deal = { id: "d1000000-0000-4000-8000-000000000001", address: "1 Example Lane" };
     const spec = taskEvent({ id: "71000000-0000-4000-8000-000000000001", title: "Order NHD report", owner: "VA", due_date: "2026-11-10", done: false }, deal, CONSOLE)!;
-    const g = { id: "e", summary: spec.body.summary, start: { date: "2026-11-10" }, end: { date: "2026-11-11" } };
+    const g = { id: "e", summary: spec.body.summary, description: spec.body.description, start: { date: "2026-11-10" }, end: { date: "2026-11-11" } };
     expect(matchesSpec(g, spec.body)).toBe(true);
     expect(matchesSpec({ ...g, summary: "Renamed" }, spec.body)).toBe(false);
+    expect(matchesSpec({ ...g, location: "Somewhere" }, spec.body)).toBe(false);
+    expect(matchesSpec({ ...g, description: "Typed in Google" }, spec.body)).toBe(false);
     expect(matchesSpec({ ...g, start: { date: "2026-11-12" } }, spec.body)).toBe(false);
     expect(matchesSpec({ ...g, colorId: DONE_COLOR_ID }, spec.body)).toBe(false);
     const appt = appointmentEvent({ id: "a1000000-0000-4000-8000-000000000001", consoleUrl: CONSOLE, fields: { title: "Showing", date: "2026-11-20", start: "10:00", minutes: 30, location: "", with: "" } })!;
     const start = (appt.body.start as { dateTime: string }).dateTime;
     const end = (appt.body.end as { dateTime: string }).dateTime;
-    expect(matchesSpec({ id: "e", summary: "Showing", start: { dateTime: start.replace(".000Z", "Z") }, end: { dateTime: end } }, appt.body)).toBe(true);
+    expect(matchesSpec({ id: "e", summary: "Showing", description: appt.body.description, start: { dateTime: start.replace(".000Z", "Z") }, end: { dateTime: end } }, appt.body)).toBe(true);
+  });
+
+  it("a renamed task shows its own name; notes go first in an appointment's description (0051)", () => {
+    const deal = { id: "d1000000-0000-4000-8000-000000000001", address: "1 Example Lane" };
+    const t = { id: "71000000-0000-4000-8000-000000000001", title: "Order NHD report", owner: "VA", due_date: "2026-11-10", done: false };
+    expect(taskEvent(t, deal, CONSOLE)!.body.summary).toBe("Order NHD report · VA");
+    expect(taskEvent({ ...t, display_title: "Order the hazard report" }, deal, CONSOLE)!.body.summary).toBe("Order the hazard report · VA");
+    expect(taskEvent({ ...t, display_title: "  " }, deal, CONSOLE)!.body.summary).toBe("Order NHD report · VA");
+    expect(taskName({ title: "A", display_title: null })).toBe("A");
+    const fields = { title: "Showing", date: "2026-11-20", start: "10:00", minutes: 30, location: "1 Example Lane", with: "Dana" };
+    const plain = appointmentEvent({ id: "a1000000-0000-4000-8000-000000000001", consoleUrl: CONSOLE, fields })!;
+    expect(plain.body.description).toBe(`With Dana.\nOpen in the console: ${CONSOLE}/appointments/a1000000-0000-4000-8000-000000000001\nAdded by the Vabrato console.`);
+    const noted = appointmentEvent({ id: "a1000000-0000-4000-8000-000000000001", consoleUrl: CONSOLE, fields: { ...fields, notes: "Park on the street.\nBring flyers." } })!;
+    expect(noted.body.description!.startsWith("Park on the street.\nBring flyers.\n\nWith Dana.")).toBe(true);
+    expect(notesFromDescription(noted.body.description)).toBe("Park on the street.\nBring flyers.");
+    expect(notesFromDescription(plain.body.description)).toBe("");
+  });
+
+  it("reads names and notes typed in Google, without the console's own additions (0051)", () => {
+    expect(titleFromSummary("Order the hazard report · VA", "VA")).toBe("Order the hazard report");
+    expect(titleFromSummary("Order the hazard report", "VA")).toBe("Order the hazard report");
+    expect(titleFromSummary("  Final   walk · Mark Fixture ", "Mark Fixture")).toBe("Final walk");
+    expect(titleFromSummary(" · VA", "VA")).toBeNull();
+    expect(titleFromSummary("", null)).toBeNull();
+    // Google Calendar's editor saves HTML.
+    expect(plainText("Park <b>on the street</b>.<br>Bring flyers &amp; signs.<br><br><a href=\"https://x.test\">Open in the console: https://x.test</a>")).toBe("Park on the street.\nBring flyers & signs.\n\nOpen in the console: https://x.test");
+    expect(notesFromDescription("Park on the street.<br><br>With Dana.<br>Open in the console: https://x.test/appointments/1<br>Added by the Vabrato console.")).toBe("Park on the street.");
+    // Someone deleted our lines: everything left is notes, "With" only counts above the link.
+    expect(notesFromDescription("With the lender, call first.")).toBe("With the lender, call first.");
+    expect(notesFromDescription(undefined)).toBe("");
   });
 
   it("lists changes since a sync token, deleted ones included, and asks for a full read when the token expires", async () => {

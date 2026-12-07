@@ -298,7 +298,12 @@ export interface GoogleEventRead {
   id: string;
   /** "cancelled" for an event deleted in Google. */
   status?: string;
+  /** When it last changed in Google (RFC 3339). */
+  updated?: string;
   summary?: string;
+  location?: string;
+  /** Plain text when we wrote it; Google Calendar's editor may save HTML. */
+  description?: string;
   colorId?: string;
   start?: { date?: string; dateTime?: string; timeZone?: string };
   end?: { date?: string; dateTime?: string; timeZone?: string };

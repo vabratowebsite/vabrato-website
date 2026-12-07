@@ -22,24 +22,29 @@ export interface EventSpec {
 
 export interface AppointmentInput {
   id: string;
-  fields: { title: string; date: string; start: string; minutes: number; location: string; with: string };
+  fields: { title: string; date: string; start: string; minutes: number; location: string; with: string; notes?: string };
   consoleUrl: string;
   /** Whose appointment it is (the staff member), shown in the title on the team calendar. */
   who?: string | null;
 }
 
-const withWho = (title: string, who: string | null | undefined) => (who?.trim() ? `${title} · ${clip(who.trim(), 60)}` : title);
+const SEP = " · ";
+const withWho = (title: string, who: string | null | undefined) => (who?.trim() ? `${title}${SEP}${clip(who.trim(), 60)}` : title);
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+export const NOTES_MAX = 1000;
+const CONSOLE_LINE = "Open in the console: ";
 
-/** One approved appointment as a timed event, California time. */
+/** One approved appointment as a timed event, California time. Notes come first in the description. */
 export function appointmentEvent(a: AppointmentInput): EventSpec | null {
   const f = a.fields;
   if (!DATE.test(f.date) || !/^\d{2}:\d{2}$/.test(f.start) || !(f.minutes >= 5 && f.minutes <= 600)) return null;
   const start = pacificToUtc(f.date, f.start);
   const end = new Date(start.getTime() + f.minutes * 60_000);
-  const lines = [f.with.trim() ? `With ${clip(f.with.trim(), 120)}.` : "", `Open in the console: ${a.consoleUrl}/appointments/${a.id}`, FOOTER].filter(Boolean);
+  const notes = clip((f.notes ?? "").trim(), NOTES_MAX);
+  const standard = [f.with.trim() ? `With ${clip(f.with.trim(), 120)}.` : "", `${CONSOLE_LINE}${a.consoleUrl}/appointments/${a.id}`, FOOTER].filter(Boolean);
+  const lines = notes ? [notes, "", ...standard] : standard;
   return {
     sourceKey: `appt:${a.id}`,
     body: {
@@ -107,11 +112,17 @@ export function keyDateEvents(d: DealInput, contingencies: { kind: string; due_d
 
 export interface TaskInput {
   id: string;
+  /** The checklist name. */
   title: string;
+  /** The task's own name, renamed in the console or in Google (0051); null shows the checklist name. */
+  display_title?: string | null;
   owner: string;
   due_date: string;
   done: boolean;
 }
+
+/** The name a task shows: its own name if it was renamed, else the checklist name. */
+export const taskName = (t: { title: string; display_title?: string | null }) => t.display_title?.trim() || t.title.trim();
 
 /**
  * One task on its deal's calendar (per-deal calendars, owner answers
@@ -119,13 +130,14 @@ export interface TaskInput {
  * is Graphite (dark grey); an open one has the calendar's own color.
  */
 export function taskEvent(t: TaskInput, d: { id: string; address: string }, consoleUrl: string): EventSpec | null {
-  if (!DATE.test(t.due_date) || !t.title.trim()) return null;
+  const name = taskName(t);
+  if (!DATE.test(t.due_date) || !name) return null;
   const key = `task:${t.id}`;
   const owner = t.owner.trim();
   return {
     sourceKey: key,
     body: {
-      summary: clip(owner ? `${t.title.trim()} · ${owner}` : t.title.trim(), 200),
+      summary: clip(owner ? `${name}${SEP}${owner}` : name, 200),
       description: `${t.done ? "Done. " : ""}A task on ${clip(d.address.trim(), 120)}.\nOpen the deal in the console: ${consoleUrl}/deals/${d.id}\n${FOOTER}`,
       start: { date: t.due_date },
       end: { date: addDays(t.due_date, 1) },
@@ -277,14 +289,64 @@ const sameMoment = (a?: { date?: string; dateTime?: string }, b?: { date?: strin
 
 /**
  * Whether an event in Google still says what the console would write: same
- * title, same start and end, same color. Our own writes always match, so
- * they never count as changes (no echo); anything else is put back.
+ * title, place, description, start and end, same color. Our own writes always
+ * match, so they never count as changes (no echo); anything else is put back.
  */
 export function matchesSpec(e: GoogleEventRead, body: GoogleEventBody): boolean {
   return (
     (e.summary ?? "") === body.summary &&
+    (e.location ?? "") === (body.location ?? "") &&
+    (e.description ?? "") === (body.description ?? "") &&
     sameMoment(e.start, body.start) &&
     sameMoment(e.end, body.end) &&
     (e.colorId ?? null) === (body.colorId ?? null)
   );
+}
+
+// Names, places and notes changed in Google (0051) ----------------------------------------------------
+
+/**
+ * The name typed in Google, without the " · Owner" or " · Who" the console
+ * adds. Null when it's empty.
+ */
+export function titleFromSummary(summary: string | undefined, suffix: string | null | undefined): string | null {
+  let s = (summary ?? "").replace(/\s+/g, " ").trim();
+  const tail = suffix?.trim() ? `${SEP}${clip(suffix.trim(), 60)}` : null;
+  if (tail && s.endsWith(tail)) s = s.slice(0, -tail.length).trim();
+  else if (tail && s === tail.trim()) s = "";
+  return s || null;
+}
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
+
+/** A description as plain text: Google Calendar's editor saves HTML (line breaks, links, bold). */
+export function plainText(s: string | undefined): string {
+  if (!s) return "";
+  if (!/<[a-z/][^>]*>|&[a-z#0-9]+;/i.test(s)) return s.replace(/\r\n?/g, "\n");
+  return s
+    .replace(/\r\n?/g, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|ul|ol|h[1-6])>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&([a-z]+|#39);/gi, (m, k: string) => ENTITIES[k.toLowerCase()] ?? m)
+    .replace(/&#(\d{1,6});/g, (_m, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/[ \t]+\n/g, "\n");
+}
+
+/**
+ * The notes in an appointment's description: everything but the lines the
+ * console adds (who it's with, the console link, the footer), so editing the
+ * notes in Google keeps working whether or not those lines were kept.
+ */
+export function notesFromDescription(description: string | undefined): string {
+  const lines = plainText(description).split("\n");
+  const link = lines.findIndex((l) => l.trim().startsWith(CONSOLE_LINE.trim()));
+  const kept = lines.filter((l, i) => {
+    const t = l.trim();
+    if (t === FOOTER || t.startsWith(CONSOLE_LINE.trim())) return false;
+    // "With …." is ours only when it sits right above the console link.
+    if (link > 0 && i === link - 1 && /^With .+\.$/.test(t)) return false;
+    return true;
+  });
+  return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, NOTES_MAX);
 }

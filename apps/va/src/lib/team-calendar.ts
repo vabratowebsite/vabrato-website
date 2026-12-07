@@ -17,7 +17,7 @@ import {
   type GoogleSetup,
 } from "@vabrato/lib/integrations";
 import { addDaysISO, pacificToday, type AppointmentFields } from "@/lib/appointment-kinds";
-import { ensureDealWatches, pullDealCalendars } from "@/lib/calendar-inbound";
+import { ensureDealWatches, pullDealCalendars, pullTeamCalendar } from "@/lib/calendar-inbound";
 import { syncDealCalendars } from "@/lib/deal-calendars";
 
 // The team Google Calendar (0045; replaces the per-person calendars of
@@ -25,7 +25,8 @@ import { syncDealCalendars } from "@/lib/deal-calendars";
 // makes a calendar called "Vabrato" there and keeps it matching what the
 // console says: approved appointments that aren't on a deal, each titled with
 // who it's for. The owner shares that calendar with the team in Google
-// Calendar. Since 0049 each real deal also has its own calendar in the same
+// Calendar. Since 0051 changes made there come back too (calendar-inbound.ts).
+// Since 0049 each real deal also has its own calendar in the same
 // account (deal-calendars.ts), shared with the team by the console, and the
 // same sync keeps those up to date. Server only (service role); nothing here
 // throws to the caller, so a failed sync never blocks the action that started it.
@@ -33,7 +34,7 @@ import { syncDealCalendars } from "@/lib/deal-calendars";
 export const CALENDAR_FLAG = "integration_google_calendar";
 export const TEAM_CALENDAR_NAME = "Vabrato";
 const TIME_ZONE = "America/Los_Angeles";
-const DESCRIPTION = "Appointments that aren't on a deal, from the Vabrato console. Each deal has its own calendar. The console keeps this calendar up to date; changes made here are replaced.";
+const DESCRIPTION = "Appointments that aren't on a deal, from the Vabrato console. Each deal has its own calendar. Moving or renaming an appointment here, or changing its place or notes, changes it in the console too.";
 
 /** Approved appointments this far back still sync; older ones are left as they are. */
 const LOOKBACK_DAYS = 60;
@@ -103,6 +104,11 @@ type Mark = {
   calendar_name?: string | null;
   sync_lock_until?: string | null;
   pull_requested_at?: string | null;
+  sync_token?: string | null;
+  channel_id?: string | null;
+  channel_resource_id?: string | null;
+  channel_token_hash?: string | null;
+  channel_expires_at?: string | null;
 };
 const mark = (patch: Mark) => createServiceSupabase().from("team_calendar").update(patch).eq("singleton", true);
 
@@ -126,7 +132,7 @@ async function newCalendar(setup: GoogleSetup, access: string): Promise<string> 
   const id = await createCalendar(setup, access, { name: TEAM_CALENDAR_NAME, timeZone: TIME_ZONE, description: DESCRIPTION });
   const service = createServiceSupabase();
   await service.from("team_calendar_events").delete().neq("source_key", "");
-  await mark({ calendar_id: id, calendar_name: TEAM_CALENDAR_NAME });
+  await mark({ calendar_id: id, calendar_name: TEAM_CALENDAR_NAME, sync_token: null, channel_id: null, channel_resource_id: null, channel_token_hash: null, channel_expires_at: null });
   return id;
 }
 
@@ -189,6 +195,13 @@ async function syncHoldingLease(setup: GoogleSetup): Promise<SyncResult> {
     let changes = 0;
     let failed = 0;
     let capped = false;
+    // First what people changed in Google (PR 1c; "Vabrato" since 0051), then the console's state
+    // written back. A calendar just made has nothing to read.
+    const origin = consoleOrigin();
+    const pulled = recreated ? { applied: 0, failed: 0 } : await pullTeamCalendar(setup, access, calendarId, origin, desiredTeamEvents);
+    const pulledDeals = await pullDealCalendars(setup, access, origin);
+    changes += pulled.applied + pulledDeals.applied;
+    failed += pulled.failed + pulledDeals.failed;
     // Twice at most: once more if the calendar disappears partway through.
     for (let attempt = 0; attempt < 2; attempt++) {
       const [desired, { data: stored }] = await Promise.all([desiredTeamEvents(), service.from("team_calendar_events").select("source_key, google_event_id, content_hash")]);
@@ -202,7 +215,7 @@ async function syncHoldingLease(setup: GoogleSetup): Promise<SyncResult> {
       if (result.removed.length) await service.from("team_calendar_events").delete().in("source_key", result.removed);
       if (result.reconnect) throw new GoogleReconnectError();
       changes += result.saved.length + result.removed.length;
-      failed = result.failed;
+      failed += result.failed;
       capped = result.capped;
       if (!result.calendarGone) break;
       if (attempt === 1) throw new CalendarStillGone();
@@ -211,15 +224,11 @@ async function syncHoldingLease(setup: GoogleSetup): Promise<SyncResult> {
       recreated = true;
       stage = "events";
     }
-    // Each deal's own calendar (0049), in the same account and under the same lease: first what
-    // people changed there in Google (PR 1c), then the console's state written back.
-    const pulled = await pullDealCalendars(setup, access, consoleOrigin());
-    const deals = await syncDealCalendars(setup, access, { scopes: conn.scopes ?? [], ownerEmail: conn.account_email, consoleUrl: consoleOrigin() });
-    await ensureDealWatches(setup, access, consoleOrigin()).catch((e: unknown) => {
+    // Each deal's own calendar (0049), in the same account and under the same lease.
+    const deals = await syncDealCalendars(setup, access, { scopes: conn.scopes ?? [], ownerEmail: conn.account_email, consoleUrl: origin });
+    await ensureDealWatches(setup, access, origin, calendarId).catch((e: unknown) => {
       if (e instanceof GoogleReconnectError) throw e;
     });
-    changes += pulled.applied;
-    failed += pulled.failed;
     changes += deals.changes + deals.created + deals.deleted;
     failed += deals.failed;
     capped = capped || deals.capped;

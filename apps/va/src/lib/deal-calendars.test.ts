@@ -4,10 +4,14 @@ import {
   CALENDAR_SCOPE,
   DONE_COLOR_ID,
   TEAM_CALENDAR_SCOPES,
+  calendarApi,
   consentUrl,
+  createCalendar,
   exchangeCode,
   googleSetup,
   newPkce,
+  planSync,
+  runSync,
   type GoogleSetup,
 } from "@vabrato/lib/integrations";
 import { createFakeGoogle, fakeFetch } from "@vabrato/lib/integrations/fake-google";
@@ -64,7 +68,16 @@ function from(table: string) {
   return q;
 }
 
-vi.mock("@vabrato/lib", async (orig) => ({ ...(await orig<typeof import("@vabrato/lib")>()), createServiceSupabase: () => ({ from }) }));
+/** set_appointment_content (0051): merges the change into an approved appointment, as the database does. */
+async function rpc(name: string, args: Row) {
+  if (name !== "set_appointment_content") return { data: null, error: { message: `no fake for ${name}` } };
+  const a = (db.ai_drafts ?? []).find((r) => r.id === args.p_id && r.kind === "appointment");
+  if (!a || a.status !== "approved") return { data: null, error: { message: "not_approved" } };
+  a.content = { ...(a.content as Row), ...(args.p_content as Row) };
+  return { data: a.content, error: null };
+}
+
+vi.mock("@vabrato/lib", async (orig) => ({ ...(await orig<typeof import("@vabrato/lib")>()), createServiceSupabase: () => ({ from, rpc }) }));
 vi.mock("@/lib/appointment-kinds", async (orig) => ({ ...(await orig<typeof import("@/lib/appointment-kinds")>()), pacificToday: () => "2026-11-17" }));
 
 const { desiredDealCalendars, sharingPlan, syncDealCalendars, teamGoogleAccounts, calendarName } = await import("./deal-calendars");
@@ -261,7 +274,8 @@ describe("syncing deal calendars against the fake Google", () => {
 
 // Changes made in Google come back (PR 1c). Every sync reads Google's changes
 // first, then writes the console's state, as syncTeamCalendar does.
-const { pullDealCalendars, ensureDealWatches, knownChannel } = await import("./calendar-inbound");
+const { pullDealCalendars, pullTeamCalendar, ensureDealWatches, isOwnWrite, knownChannel } = await import("./calendar-inbound");
+const { desiredTeamEvents } = await import("./team-calendar");
 
 describe("changes made in Google Calendar come back (PR 1c)", () => {
   let access: string;
@@ -326,13 +340,62 @@ describe("changes made in Google Calendar come back (PR 1c)", () => {
     expect(db.deal_contingencies![0]).toMatchObject({ due_date: "2026-11-16", offset_days: 14 });
   });
 
-  it("the acceptance date and titles aren't changed from Google: they're put back", async () => {
+  it("the acceptance date and key dates' names aren't changed from Google: they're put back", async () => {
     g.editEvent(eventFor(`deal:${D(1)}:accept`).id, { start: { date: "2026-11-05" }, end: { date: "2026-11-06" } });
-    g.editEvent(eventFor(`task:${T(1)}`).id, { summary: "Renamed in Google" });
+    g.editEvent(eventFor(`deal:${D(1)}:coe`).id, { summary: "Closing!" });
     await fullSync();
     expect(dealRow().ratification_date).toBe("2026-11-02");
     expect(eventFor(`deal:${D(1)}:accept`).body.start).toEqual({ date: "2026-11-02" });
+    expect(eventFor(`deal:${D(1)}:coe`).body.summary).toMatch(/^Close of escrow · /);
+  });
+
+  it("a task renamed in Google keeps its new name (the checklist name stays); renamed back, it shows the checklist name (0051)", async () => {
+    g.editEvent(eventFor(`task:${T(1)}`).id, { summary: "Call the title company · VA" });
+    expect((await fullSync()).pulled.applied).toBe(1);
+    expect(taskRow(1)).toMatchObject({ title: "Task 1", display_title: "Call the title company" });
+    expect(eventFor(`task:${T(1)}`).body.summary).toBe("Call the title company · VA");
+    expect(db.staff_audit).toEqual([expect.objectContaining({ action: "task_renamed", detail: expect.objectContaining({ source: "google", from: "Task 1", to: "Call the title company" }) })]);
+    // Without the " · VA": the same name; the console adds it back in Google.
+    g.editEvent(eventFor(`task:${T(1)}`).id, { summary: "Task 1" });
+    await fullSync();
+    expect(taskRow(1).display_title).toBeNull();
     expect(eventFor(`task:${T(1)}`).body.summary).toBe("Task 1 · VA");
+    // A second sync changes nothing: no echo.
+    g.log.length = 0;
+    const again = await fullSync();
+    expect(again.pulled.applied).toBe(0);
+    expect(g.log.filter((l) => l.method !== "GET")).toEqual([]);
+  });
+
+  it("a task renamed in the console shows its new name in Google", async () => {
+    taskRow(1).display_title = "Send the disclosures";
+    await fullSync();
+    expect(eventFor(`task:${T(1)}`).body.summary).toBe("Send the disclosures · VA");
+  });
+
+  it("an appointment renamed in Google, its place and notes changed, keeps them; its owner is told (0051)", async () => {
+    const key = "appt:a1000000-0000-4000-8000-000000000001";
+    g.editEvent(eventFor(key).id, {
+      summary: "Home inspection · Blake Example",
+      location: "22 Sample Court, Redwood City",
+      description: `Inspector parks in the driveway.<br><br>Open in the console: ${CONSOLE}/appointments/a1000000-0000-4000-8000-000000000001<br>Added by the Vabrato console.`,
+    });
+    expect((await fullSync()).pulled.applied).toBe(1);
+    expect(db.ai_drafts![0]!.content).toMatchObject({ title: "Home inspection", location: "22 Sample Court, Redwood City", notes: "Inspector parks in the driveway.", date: "2026-11-20", start: "10:00" });
+    expect(db.staff_notifications).toEqual([expect.objectContaining({ kind: "appointment_moved", title: "Appointment changed in Google Calendar: name, place, notes" })]);
+    // Google's HTML is written back as the console's plain text, then nothing more changes.
+    expect(eventFor(key).body.description).toBe(`Inspector parks in the driveway.\n\nOpen in the console: ${CONSOLE}/appointments/a1000000-0000-4000-8000-000000000001\nAdded by the Vabrato console.`);
+    g.log.length = 0;
+    expect((await fullSync()).pulled.applied).toBe(0);
+    expect(g.log.filter((l) => l.method !== "GET")).toEqual([]);
+  });
+
+  it("a lockbox code typed into an appointment in Google isn't copied, and is taken off the event", async () => {
+    const key = "appt:a1000000-0000-4000-8000-000000000001";
+    g.editEvent(eventFor(key).id, { description: "Lockbox code 4321 on the side door." });
+    await fullSync();
+    expect((db.ai_drafts![0]!.content as Row).notes).toBeUndefined();
+    expect(String(eventFor(key).body.description)).not.toMatch(/4321/);
   });
 
   it("an event deleted in Google is put back, and the deal's agent is told", async () => {
@@ -359,6 +422,25 @@ describe("changes made in Google Calendar come back (PR 1c)", () => {
     const { pulled, pushed } = await fullSync();
     expect(pulled).toEqual({ applied: 0, restored: 0, failed: 0 });
     expect(pushed.changes).toBe(0);
+  });
+
+  it("a change made in the console isn't undone by our own earlier write coming back from Google", async () => {
+    // The sync in beforeEach wrote every event; Google's feed still holds those writes, with the old values.
+    taskRow(1).due_date = "2026-11-13";
+    taskRow(1).offset_days = 11;
+    const { pulled } = await fullSync();
+    expect(pulled.applied).toBe(0);
+    expect(taskRow(1).due_date).toBe("2026-11-13");
+    expect(eventFor(`task:${T(1)}`).body.start).toEqual({ date: "2026-11-13" });
+  });
+
+  it("tells our own writes from a person's by when Google last changed the event", () => {
+    const at = "2026-12-07T18:00:00.000Z";
+    expect(isOwnWrite({ id: "e", updated: "2026-12-07T17:59:59.500Z" }, at)).toBe(true);
+    expect(isOwnWrite({ id: "e", updated: at }, at)).toBe(true);
+    expect(isOwnWrite({ id: "e", updated: "2026-12-07T18:00:05.000Z" }, at)).toBe(false);
+    expect(isOwnWrite({ id: "e" }, at)).toBe(false);
+    expect(isOwnWrite({ id: "e", updated: "garbage" }, at)).toBe(false);
   });
 
   it("events people add to a deal calendar themselves are left alone", async () => {
@@ -388,5 +470,85 @@ describe("changes made in Google Calendar come back (PR 1c)", () => {
     db.deal_calendars![0]!.channel_expires_at = new Date(Date.now() + 3600_000).toISOString();
     expect(await ensureDealWatches(setup, access, CONSOLE)).toBe(1);
     expect(g.channels()).toHaveLength(1); // the old one was stopped
+  });
+});
+
+// The "Vabrato" calendar (0051): appointments that aren't on a deal are two-way too.
+describe("changes made on the Vabrato calendar come back (0051)", () => {
+  const SOLO = "a2000000-0000-4000-8000-000000000002";
+  let access: string;
+  let calId: string;
+  const pushTeam = async () => {
+    const r = await runSync(planSync(await desiredTeamEvents(), (db.team_calendar_events ?? []) as never), calendarApi(setup, access, calId));
+    for (const x of r.saved) {
+      const at = (db.team_calendar_events ??= []).findIndex((e) => e.source_key === x.source_key);
+      const row = { ...x, updated_at: new Date().toISOString() };
+      if (at >= 0) db.team_calendar_events[at] = row;
+      else db.team_calendar_events.push(row);
+    }
+    db.team_calendar_events = (db.team_calendar_events ?? []).filter((e) => !r.removed.includes(e.source_key as string));
+    return r;
+  };
+  const both = async () => {
+    const pulled = await pullTeamCalendar(setup, access, calId, CONSOLE, desiredTeamEvents);
+    const pushed = await pushTeam();
+    return { pulled, pushed };
+  };
+  const solo = () => db.ai_drafts!.find((a) => a.id === SOLO)!;
+  const event = () => g.events(OWNER).find((e) => (e.body.extendedProperties as { private: { vabratoKey: string } }).private.vabratoKey === `appt:${SOLO}`)!;
+
+  beforeEach(async () => {
+    access = await tokenFor(TEAM_CALENDAR_SCOPES);
+    calId = await createCalendar(setup, access, { name: "Vabrato", timeZone: "America/Los_Angeles", description: "x" });
+    db.team_calendar = [{ singleton: true, sync_token: null, channel_id: null, channel_resource_id: null, channel_expires_at: null, channel_token_hash: null }];
+    db.team_calendar_events = [];
+    db.ai_drafts!.push({
+      id: SOLO,
+      kind: "appointment",
+      status: "approved",
+      deal_id: null,
+      lead_id: "1e000000-0000-4000-8000-000000000001",
+      owner_id: "b1000000-0000-4000-8000-00000000b001",
+      owner: { full_name: "Blake Example" },
+      content: { title: "Valuation visit", date: "2026-11-24", start: "14:00", minutes: 60, location: "", with: "Riley" },
+    });
+    await both();
+  });
+
+  it("our own writes come back unchanged", async () => {
+    const { pulled, pushed } = await both();
+    expect(pulled).toEqual({ applied: 0, restored: 0, failed: 0 });
+    expect(pushed.saved).toEqual([]);
+  });
+
+  it("moved, renamed, a place and notes added in Google: kept, and its owner told", async () => {
+    g.editEvent(event().id, {
+      summary: "Listing consultation · Blake Example",
+      location: "5 Sample Court, San Carlos",
+      start: { dateTime: "2026-11-25T23:00:00.000Z", timeZone: "America/Los_Angeles" },
+      end: { dateTime: "2026-11-26T00:30:00.000Z", timeZone: "America/Los_Angeles" },
+      description: `Bring the comps.\n\nWith Riley.\nOpen in the console: ${CONSOLE}/appointments/${SOLO}\nAdded by the Vabrato console.`,
+    });
+    const { pulled } = await both();
+    expect(pulled.applied).toBe(1);
+    expect(solo().content).toEqual({ title: "Listing consultation", date: "2026-11-25", start: "15:00", minutes: 90, location: "5 Sample Court, San Carlos", with: "Riley", notes: "Bring the comps." });
+    expect(db.staff_notifications).toEqual([expect.objectContaining({ kind: "appointment_moved", ref_id: SOLO, title: "Appointment moved in Google Calendar to 2026-11-25 15:00" })]);
+    expect((await both()).pulled.applied).toBe(0);
+  });
+
+  it("deleted in Google: put back", async () => {
+    const before = event().id;
+    g.deleteEventInGoogle(before);
+    const { pulled } = await both();
+    expect(pulled.restored).toBe(1);
+    expect(event().id).not.toBe(before);
+  });
+
+  it("has its own push channel, checked like the deal calendars'", async () => {
+    expect(await ensureDealWatches(setup, access, CONSOLE, calId)).toBeGreaterThanOrEqual(1);
+    const ch = g.channels().find((c) => c.calendarId === calId)!;
+    expect(db.team_calendar![0]!.channel_id).toBe(ch.id);
+    expect(await knownChannel(ch.id, ch.token)).toBe(true);
+    expect(await knownChannel(ch.id, "wrong")).toBe(false);
   });
 });

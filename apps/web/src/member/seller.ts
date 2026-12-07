@@ -44,12 +44,12 @@ export function pickDeal(deals: SellerDeal[], requested: string | undefined): Se
 export async function dealTimeline(supabase: SupabaseDb, deal: SellerDeal, today: string): Promise<{ timeline: SellerTimeline; todos: SellerTodo[] }> {
   const [{ data: contingencies }, { data: tasks }] = await Promise.all([
     supabase.from("deal_contingencies").select("kind, due_date, removed_at").eq("deal_id", deal.id),
-    supabase.from("tasks").select("title, due_date, done, owner").eq("deal_id", deal.id).eq("owner", "Seller").order("due_date"),
+    supabase.from("tasks").select("title, display_title, due_date, done, owner").eq("deal_id", deal.id).eq("owner", "Seller").order("due_date"),
   ]);
   const sellerTasks = tasks ?? [];
   return {
     timeline: buildTimeline(deal, contingencies ?? [], sellerTasks, today),
-    todos: sellerTasks.map((t) => ({ title: t.title, due_date: t.due_date, done: t.done })),
+    todos: sellerTasks.map((t) => ({ title: t.display_title?.trim() || t.title, due_date: t.due_date, done: t.done })),
   };
 }
 
