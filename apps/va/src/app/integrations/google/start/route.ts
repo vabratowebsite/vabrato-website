@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { STAFF_ROLES, getProfile } from "@vabrato/lib";
-import { CALENDAR_SCOPE, DRIVE_SCOPE, consentUrl, googleSetup, newPkce, newState } from "@vabrato/lib/integrations";
+import { DRIVE_SCOPE, TEAM_CALENDAR_SCOPES, consentUrl, googleSetup, newPkce, newState } from "@vabrato/lib/integrations";
 import { OAUTH_COOKIE, oauthCookieOptions } from "@/lib/google-oauth";
 import { importSwitches } from "@/lib/imports";
 import { supabaseServer } from "@/lib/supabase-server";
@@ -32,7 +32,8 @@ export async function GET(req: NextRequest) {
   const state = newState();
   const { verifier, challenge } = newPkce();
   const redirectUri = new URL("/integrations/google/callback", req.nextUrl.origin).toString();
-  const scopes = [purpose === "team" ? CALENDAR_SCOPE : DRIVE_SCOPE];
+  // The team calendar also shares each deal's calendar with the team (0049).
+  const scopes = purpose === "team" ? [...TEAM_CALENDAR_SCOPES] : [DRIVE_SCOPE];
   const res = NextResponse.redirect(consentUrl(s.setup, { redirectUri, state, challenge, scopes, includeGranted: false, loginHint: profile.email ?? undefined }));
   res.cookies.set(OAUTH_COOKIE, JSON.stringify({ state, verifier, profileId: profile.id, purpose }), oauthCookieOptions(req));
   return res;

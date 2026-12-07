@@ -1918,6 +1918,7 @@ export type Database = {
           created_at: string
           email: string
           full_name: string
+          google_calendar_email: string | null
           id: string
           onboarded_at: string | null
           phone: string | null
@@ -1936,6 +1937,7 @@ export type Database = {
           created_at?: string
           email: string
           full_name?: string
+          google_calendar_email?: string | null
           id: string
           onboarded_at?: string | null
           phone?: string | null
@@ -1954,6 +1956,7 @@ export type Database = {
           created_at?: string
           email?: string
           full_name?: string
+          google_calendar_email?: string | null
           id?: string
           onboarded_at?: string | null
           phone?: string | null
@@ -2302,6 +2305,7 @@ export type Database = {
           connected_by: string | null
           last_error: string | null
           last_synced_at: string | null
+          pull_requested_at: string | null
           scopes: string[]
           singleton: boolean
           sync_lock_until: string | null
@@ -2315,6 +2319,7 @@ export type Database = {
           connected_by?: string | null
           last_error?: string | null
           last_synced_at?: string | null
+          pull_requested_at?: string | null
           scopes?: string[]
           singleton?: boolean
           sync_lock_until?: string | null
@@ -2328,10 +2333,77 @@ export type Database = {
           connected_by?: string | null
           last_error?: string | null
           last_synced_at?: string | null
+          pull_requested_at?: string | null
           scopes?: string[]
           singleton?: boolean
           sync_lock_until?: string | null
           token_ciphertext?: string
+        }
+        Relationships: []
+      }
+      deal_calendar_events: {
+        Row: {
+          content_hash: string
+          deal_id: string
+          google_event_id: string
+          source_key: string
+          updated_at: string
+        }
+        Insert: {
+          content_hash: string
+          deal_id: string
+          google_event_id: string
+          source_key: string
+          updated_at?: string
+        }
+        Update: {
+          content_hash?: string
+          deal_id?: string
+          google_event_id?: string
+          source_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      deal_calendars: {
+        Row: {
+          channel_expires_at: string | null
+          channel_id: string | null
+          channel_resource_id: string | null
+          channel_token_hash: string | null
+          created_at: string
+          deal_id: string
+          google_calendar_id: string
+          last_synced_at: string | null
+          name: string
+          shared_with: string[]
+          sync_token: string | null
+        }
+        Insert: {
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          channel_resource_id?: string | null
+          channel_token_hash?: string | null
+          created_at?: string
+          deal_id: string
+          google_calendar_id: string
+          last_synced_at?: string | null
+          name: string
+          shared_with?: string[]
+          sync_token?: string | null
+        }
+        Update: {
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          channel_resource_id?: string | null
+          channel_token_hash?: string | null
+          created_at?: string
+          deal_id?: string
+          google_calendar_id?: string
+          last_synced_at?: string | null
+          name?: string
+          shared_with?: string[]
+          sync_token?: string | null
         }
         Relationships: []
       }
@@ -2745,6 +2817,9 @@ export type Database = {
       purge_member_drafts: { Args: never; Returns: number }
       purge_old_leads: { Args: { p_months?: number }; Returns: number }
       reassign_lead: { Args: { p_agent: string; p_lead: string }; Returns: undefined }
+      deal_calendar_name: { Args: { p_deal: string }; Returns: string }
+      deal_calendars_status: { Args: never; Returns: { calendars: number; sharing_ready: boolean }[] }
+      poke_calendar_pull: { Args: never; Returns: boolean }
       record_deal_change: { Args: { p_action: string; p_deal: string; p_detail: Json }; Returns: undefined }
       record_listing_view: { Args: { p_key: string; p_listing_key: string; p_visitor: string }; Returns: boolean }
       reject_content: { Args: { p_note: string; p_revision: string }; Returns: undefined }
@@ -2837,6 +2912,7 @@ export type Database = {
       set_alert_emails: { Args: { p_on: boolean }; Returns: undefined }
       set_buyer_agreement: { Args: { p_member: string; p_on_file: boolean }; Returns: undefined }
       set_lead_admin_away: { Args: { p_away: boolean; p_until?: string }; Returns: undefined }
+      set_google_calendar_email: { Args: { p_email: string; p_profile: string }; Returns: undefined }
       set_integration_flag: { Args: { p_key: string; p_on: boolean }; Returns: undefined }
       set_lead_routing: {
         Args: { p_backup_admin: string; p_escalation_minutes?: number; p_flood_cap?: number; p_lead_admin: string }

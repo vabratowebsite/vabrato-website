@@ -277,10 +277,10 @@ try {
   // --- A cancelled deal's dates go ---------------------------------------------------------------------
   sql(`update deals set status = 'cancelled' where id = '${D2}'`);
   await settings(ad);
-  await clickAndWait(ad, "Sync now", "Team calendar updated (1 change).");
+  await clickAndWait(ad, "Sync now", "Calendars updated (1 change).");
   check("cancelled deal: its close of escrow removed", !(await eventsOn(cal.id)).some((e) => e.body.summary.includes("2 Fixture Way")));
   await settings(ad);
-  await clickAndWait(ad, "Sync now", "The team calendar is up to date.");
+  await clickAndWait(ad, "Sync now", "The calendars are up to date.");
   check("a second sync changes nothing; still in step", await inStep(cal.id));
 
   // --- The calendar is deleted in Google ---------------------------------------------------------------
@@ -336,7 +336,7 @@ try {
   await ad.waitForURL(/\/settings\?google=drive_connected/, { timeout: 20000 });
   const driveScopes = sql(`select array_to_string(scopes, ' ') from staff_connections where profile_id = '${admin.id}' and provider = 'google'`);
   check("Drive: its own connection, Drive only (not the calendar)", driveScopes.includes("drive.file") && !driveScopes.includes("calendar"), driveScopes);
-  check("Drive: the team calendar still works", (await (async () => (await settings(ad), await clickAndWait(ad, "Sync now", "The team calendar is up to date."), true))()));
+  check("Drive: the team calendar still works", (await (async () => (await settings(ad), await clickAndWait(ad, "Sync now", "The calendars are up to date."), true))()));
   const revokedBefore = revokes();
   await settings(ad);
   await ad.getByRole("checkbox", { name: /Stop updating the team calendar and remove the console's access/ }).check();

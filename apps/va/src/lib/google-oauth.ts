@@ -50,8 +50,11 @@ export function sameState(a: string | null, b: string): boolean {
 
 /** The message Settings shows after a connection attempt (?google=…). */
 export const CONNECT_MESSAGES: Record<string, { ok: boolean; text: string }> = {
-  team_connected: { ok: true, text: "Team calendar connected. The “Vabrato” calendar is being filled in; share it with the team in Google Calendar (how-to below)." },
-  team_scope: { ok: false, text: "The team calendar wasn't connected: on Google's page, tick the box that lets the console make and manage its own calendar, then try again." },
+  team_connected: {
+    ok: true,
+    text: "Team calendar connected. Each deal's calendar is being made and shared with the team; share the “Vabrato” calendar (appointments not on a deal) yourself in Google Calendar (how-to below).",
+  },
+  team_scope: { ok: false, text: "The team calendar wasn't connected: on Google's page, tick the boxes that let the console make its own calendars and share them, then try again." },
   admin_only: { ok: false, text: "Only an admin can connect the team calendar." },
   denied: { ok: false, text: "Nothing was connected: access wasn't allowed on Google's page." },
   expired: { ok: false, text: "That connection attempt expired or didn't match. Please try Connect again." },

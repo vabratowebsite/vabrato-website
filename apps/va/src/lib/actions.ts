@@ -229,6 +229,8 @@ export async function toggleTaskAction(taskId: string, dealId: string, done: boo
     .update({ done, done_at: done ? new Date().toISOString() : null })
     .eq("id", taskId);
   if (error) console.error("[toggleTask]", error.message);
+  // On the deal's Google calendar a done task turns Graphite (0049).
+  else after(() => syncTeamCalendar({ wait: true }));
   revalidatePath(`/deals/${dealId}`);
 }
 

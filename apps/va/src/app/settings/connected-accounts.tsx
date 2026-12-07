@@ -1,10 +1,17 @@
 import { Panel, Pill } from "@vabrato/ui/web";
 import { DRIVE_SCOPE, googleSetup } from "@vabrato/lib/integrations";
 import { ActionForm } from "@/components/action-form";
-import { btnPrimary, btnSecondary, errorCls, labelCls, mutedCls, okCls } from "@/components/ui";
+import { btnPrimary, btnSecondary, errorCls, inputCls, labelCls, mutedCls, okCls } from "@/components/ui";
 import { CONNECT_MESSAGES } from "@/lib/google-oauth";
 import { DRIVE_FLAG, DROPBOX_FLAG, importSwitches } from "@/lib/imports";
-import { disconnectDropboxAction, disconnectGoogleAction, disconnectTeamCalendarAction, setIntegrationSwitchAction, syncNowAction } from "@/lib/integration-actions";
+import {
+  disconnectDropboxAction,
+  disconnectGoogleAction,
+  disconnectTeamCalendarAction,
+  setGoogleCalendarEmailAction,
+  setIntegrationSwitchAction,
+  syncNowAction,
+} from "@/lib/integration-actions";
 import { supabaseServer } from "@/lib/supabase-server";
 import { CALENDAR_FLAG, TEAM_CALENDAR_NAME } from "@/lib/team-calendar";
 import { fmtWhen } from "@/lib/today";
@@ -14,15 +21,19 @@ import { fmtWhen } from "@/lib/today";
 // connects, syncs and disconnects it), each staff member's own Drive import
 // and Dropbox, and for admins the switches. The console only touches the
 // calendar it made, opens only Drive files the person picks, and only reads
-// Dropbox's Apps/Vabrato.
-export async function ConnectedAccounts({ isAdmin, notice }: { isAdmin: boolean; notice?: string }) {
+// Dropbox's Apps/Vabrato. Since 0049 each deal also has its own calendar in
+// the same Google account, shared with every staff member's Google account
+// (set here by each person).
+export async function ConnectedAccounts({ isAdmin, me, notice }: { isAdmin: boolean; me: { email: string; googleCalendarEmail: string | null }; notice?: string }) {
   const supabase = await supabaseServer();
-  const [{ data: conns }, { data: flags }, { data: teamRows }, imports] = await Promise.all([
+  const [{ data: conns }, { data: flags }, { data: teamRows }, imports, { data: dealCals }] = await Promise.all([
     supabase.rpc("my_connections"),
     supabase.from("feature_flags").select("key, enabled").in("key", [CALENDAR_FLAG, DRIVE_FLAG, DROPBOX_FLAG]),
     supabase.rpc("team_calendar_status"),
     importSwitches(),
+    supabase.rpc("deal_calendars_status"),
   ]);
+  const deals = dealCals?.[0];
   const flag = (key: string) => Boolean((flags ?? []).find((f) => f.key === key)?.enabled);
   const setup = googleSetup();
   const calendarOn = flag(CALENDAR_FLAG) && setup.ok;
@@ -60,9 +71,9 @@ export async function ConnectedAccounts({ isAdmin, notice }: { isAdmin: boolean;
 
         <h3 className="font-body text-body-md font-medium text-ink">Team calendar</h3>
         <p className={`${mutedCls} mt-1 mb-4`}>
-          One Google Calendar for the whole team, called &ldquo;{TEAM_CALENDAR_NAME}&rdquo;: every approved appointment and every deal&apos;s key dates (contingency removals, close of
-          escrow, rent-back end), each with who it&apos;s for. An admin connects it once and shares it with the team in Google Calendar. The console only changes that calendar; it never
-          reads anyone&apos;s other calendars and never invites anyone.
+          An admin connects one Google account once. In it, the console keeps <b>a calendar for each deal</b>, named after the property, with the deal&apos;s key dates, every task (dark
+          grey once it&apos;s done) and its appointments, shared with everyone on staff. Appointments that aren&apos;t on a deal go on the &ldquo;{TEAM_CALENDAR_NAME}&rdquo; calendar. The
+          console only changes calendars it made; it never reads anyone&apos;s other calendars and never invites anyone.
         </p>
         {!teamConnected && !calendarOn && <p className="font-body text-body-sm text-ink">Not set up yet.{isAdmin ? " See the switches below." : " An admin turns it on once it's ready."}</p>}
         {!teamConnected && calendarOn && !isAdmin && <p className="font-body text-body-sm text-ink">Not connected yet. An admin connects it here.</p>}
@@ -101,11 +112,29 @@ export async function ConnectedAccounts({ isAdmin, notice }: { isAdmin: boolean;
                 )}
               </p>
             )}
+            {deals && (
+              <p role="status" className="font-body text-body-sm text-ink">
+                {deals.calendars} deal calendar{deals.calendars === 1 ? "" : "s"}
+                {deals.sharing_ready ? ", shared with everyone on staff." : "."}
+              </p>
+            )}
+            {deals && !deals.sharing_ready && team.last_error !== "reconnect" && (
+              <p className={errorCls}>
+                Deal calendars aren&apos;t shared with the team yet: Google needs one more permission.{" "}
+                {isAdmin && calendarOn ? (
+                  <a href="/integrations/google/start?for=team" className="underline">
+                    Reconnect the team calendar
+                  </a>
+                ) : (
+                  "An admin needs to reconnect the team calendar."
+                )}
+              </p>
+            )}
             {team.last_error === "calendar_gone" && <p className={errorCls}>The calendar was deleted in Google and couldn&apos;t be made again. {isAdmin ? "Try Sync now, or reconnect." : "An admin can fix this."}</p>}
             {team.last_error === "sync_failed" && <p className={errorCls}>The last sync didn&apos;t finish. {isAdmin ? "Try Sync now." : "It tries again with the next change."}</p>}
             {!calendarOn && <p className={mutedCls}>The team calendar is switched off, so nothing syncs until it&apos;s back on.</p>}
             <details className="font-body text-body-sm text-ink">
-              <summary className="min-h-[44px] cursor-pointer py-2 font-medium text-navy underline">How to share it with the team</summary>
+              <summary className="min-h-[44px] cursor-pointer py-2 font-medium text-navy underline">How to share &ldquo;{TEAM_CALENDAR_NAME}&rdquo; with the team</summary>
               <ol className="mt-2 list-decimal space-y-1 pl-5 [overflow-wrap:anywhere]">
                 <li>On a computer, open Google Calendar signed in as {team.account_email ?? "the account that connected it"}.</li>
                 <li>Open Settings, then choose &ldquo;{team.calendar_name ?? TEAM_CALENDAR_NAME}&rdquo; under &ldquo;Settings for my calendars&rdquo;.</li>
@@ -121,6 +150,31 @@ export async function ConnectedAccounts({ isAdmin, notice }: { isAdmin: boolean;
               </ActionForm>
             )}
           </div>
+        )}
+
+        {(teamConnected || calendarOn) && (
+          <>
+            <h3 className="mt-8 font-body text-body-md font-medium text-ink">Your Google Calendar</h3>
+            <p className={`${mutedCls} mt-1 mb-4`}>
+              Each deal&apos;s calendar is shared with this Google account: Google emails it a link for each one, and the calendar shows under &ldquo;Other calendars&rdquo; once you
+              add it from that email. Our email is on Microsoft 365, so use the address you sign in to Google with if it&apos;s different. Leave it empty to use {me.email}.
+            </p>
+            <ActionForm action={setGoogleCalendarEmailAction} submitLabel="Save" pendingLabel="Saving…" secondary className="space-y-3">
+              <label htmlFor="google-calendar-email" className={labelCls}>
+                Google account email
+              </label>
+              <input
+                id="google-calendar-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                defaultValue={me.googleCalendarEmail ?? ""}
+                placeholder={me.email}
+                maxLength={254}
+                className={inputCls}
+              />
+            </ActionForm>
+          </>
         )}
 
         {(imports.drive || google) && (

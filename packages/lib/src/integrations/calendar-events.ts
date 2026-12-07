@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { pacificToUtc } from "../ics";
 import { addDays } from "../holidays";
 import { computeCoe, contingencyTitle } from "../schedule";
-import { CalendarGoneError, GoogleReconnectError, type CalendarApi, type GoogleEventBody } from "./google";
+import { CalendarGoneError, DONE_COLOR_ID, GoogleReconnectError, type CalendarApi, type GoogleEventBody, type GoogleEventRead } from "./google";
 
 // What the console puts on the team Google Calendar (Integrations PR 1; one
 // team calendar since 0045, owner answers 2026-11-16/17): approved
@@ -88,11 +88,13 @@ function allDay(sourceKey: string, title: string, date: string, url: string): Ev
  * due date), close of escrow and the end of a rent-back. A cancelled deal has
  * none, so a sync removes them; a closed deal keeps its past dates.
  */
-export function keyDateEvents(d: DealInput, contingencies: { kind: string; due_date: string | null }[], consoleUrl: string): EventSpec[] {
+export function keyDateEvents(d: DealInput, contingencies: { kind: string; due_date: string | null }[], consoleUrl: string, o: { acceptance?: boolean } = {}): EventSpec[] {
   if (d.status === "cancelled" || !DATE.test(d.ratification_date) || !(d.days_to_close >= 1)) return [];
   const url = `${consoleUrl}/deals/${d.id}`;
   const place = clip(d.address.trim(), 120);
   const out: EventSpec[] = [];
+  // A deal's own calendar also shows the acceptance date (per-deal calendars, 2026-12-01).
+  if (o.acceptance) out.push(allDay(`deal:${d.id}:accept`, withWho(`Acceptance · ${place}`, d.who), d.ratification_date, url));
   for (const c of contingencies) {
     if (!c.due_date || !DATE.test(c.due_date) || !/^[a-z_]{1,40}$/.test(c.kind)) continue;
     out.push(allDay(`deal:${d.id}:cr:${c.kind}`, withWho(`${contingencyTitle(c.kind)} · ${place}`, d.who), c.due_date, url));
@@ -101,6 +103,39 @@ export function keyDateEvents(d: DealInput, contingencies: { kind: string; due_d
   out.push(allDay(`deal:${d.id}:coe`, withWho(`Close of escrow · ${place}`, d.who), coe, url));
   if (d.rent_back_days > 0) out.push(allDay(`deal:${d.id}:rentback`, withWho(`Rent-back ends · ${place}`, d.who), addDays(coe, d.rent_back_days), url));
   return out;
+}
+
+export interface TaskInput {
+  id: string;
+  title: string;
+  owner: string;
+  due_date: string;
+  done: boolean;
+}
+
+/**
+ * One task on its deal's calendar (per-deal calendars, owner answers
+ * 2026-12-01): all day on its due date, titled with who does it. A done task
+ * is Graphite (dark grey); an open one has the calendar's own color.
+ */
+export function taskEvent(t: TaskInput, d: { id: string; address: string }, consoleUrl: string): EventSpec | null {
+  if (!DATE.test(t.due_date) || !t.title.trim()) return null;
+  const key = `task:${t.id}`;
+  const owner = t.owner.trim();
+  return {
+    sourceKey: key,
+    body: {
+      summary: clip(owner ? `${t.title.trim()} · ${owner}` : t.title.trim(), 200),
+      description: `${t.done ? "Done. " : ""}A task on ${clip(d.address.trim(), 120)}.\nOpen the deal in the console: ${consoleUrl}/deals/${d.id}\n${FOOTER}`,
+      start: { date: t.due_date },
+      end: { date: addDays(t.due_date, 1) },
+      visibility: "default",
+      transparency: "transparent",
+      reminders: { useDefault: true },
+      extendedProperties: { private: { vabratoKey: key } },
+      colorId: t.done ? DONE_COLOR_ID : null,
+    },
+  };
 }
 
 /** A stable hash of what we send, to know when an event needs updating. */
@@ -192,4 +227,64 @@ export async function runSync(plan: SyncPlan, api: CalendarApi, max = MAX_CHANGE
     }
   }
   return out;
+}
+
+// Reading Google's changes back (per-deal calendars PR 1c) --------------------------------------------
+
+export interface InboundEvent {
+  /** Deleted in Google. */
+  deleted: boolean;
+  /** The day it's on, California time. */
+  date: string | null;
+  /** Its start time (HH:MM, California time) for a timed event; null for all day. */
+  time: string | null;
+  /** Its length in minutes for a timed event. */
+  minutes: number | null;
+  /** Colored Graphite (dark grey) in Google: a task marked Done. */
+  done: boolean;
+}
+
+const pacificParts = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: PACIFIC, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(d)
+      .map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+};
+
+/** What an event in Google now says, in the terms the console stores. */
+export function readGoogleEvent(e: GoogleEventRead): InboundEvent {
+  if (e.status === "cancelled") return { deleted: true, date: null, time: null, minutes: null, done: false };
+  const done = e.colorId === DONE_COLOR_ID;
+  if (e.start?.date && DATE.test(e.start.date)) return { deleted: false, date: e.start.date, time: null, minutes: null, done };
+  if (e.start?.dateTime) {
+    const start = pacificParts(e.start.dateTime);
+    const ms = e.end?.dateTime ? Date.parse(e.end.dateTime) - Date.parse(e.start.dateTime) : NaN;
+    return { deleted: false, date: start?.date ?? null, time: start?.time ?? null, minutes: Number.isFinite(ms) && ms > 0 ? Math.round(ms / 60_000) : null, done };
+  }
+  return { deleted: false, date: null, time: null, minutes: null, done };
+}
+
+const sameMoment = (a?: { date?: string; dateTime?: string }, b?: { date?: string } | { dateTime: string }) => {
+  if (!a || !b) return false;
+  if ("date" in b && b.date) return a.date === b.date;
+  if ("dateTime" in b) return Boolean(a.dateTime) && Date.parse(a.dateTime!) === Date.parse(b.dateTime);
+  return false;
+};
+
+/**
+ * Whether an event in Google still says what the console would write: same
+ * title, same start and end, same color. Our own writes always match, so
+ * they never count as changes (no echo); anything else is put back.
+ */
+export function matchesSpec(e: GoogleEventRead, body: GoogleEventBody): boolean {
+  return (
+    (e.summary ?? "") === body.summary &&
+    sameMoment(e.start, body.start) &&
+    sameMoment(e.end, body.end) &&
+    (e.colorId ?? null) === (body.colorId ?? null)
+  );
 }
