@@ -2772,7 +2772,16 @@ So the team can click through every part of the product before launch. Owner ans
   - 9 PGlite tests: who can change an approved appointment; the server path; field checks; direct updates refused even with the flag set; task names and who can set them; `task_renamed` logged; team calendar columns.
   - 3 library tests: task names; notes in and out of descriptions; Google's HTML; stripping " · Owner".
   - 10 console tests against the fake Google: task renamed in Google and back with no echo; a console rename reaching Google; an appointment's name, place and notes from Google, with HTML written back once; a code not copied; a console date change not undone by an echo; `isOwnWrite`; "Vabrato" with no echo, moved, renamed and noted, deleted and put back, and its push channel.
-- **Needs you:** OK to apply 0051 to hosted before merging (the code calls `set_appointment_content` and reads the new columns at once). Nothing in Google Cloud.
+- **Applied to hosted 2026-12-07 (before merging #84):** 0051, through the Supabase connector, from the file in this branch. Checked on hosted:
+  - the new columns exist;
+  - `set_appointment_content` is a definer function, callable signed in and by the server, not signed out;
+  - `poke_calendar_pull` is still not callable by any API role;
+  - in a transaction that was rolled back, on a real approved appointment:
+    - a direct content change was refused (`draft_closed`), including as its owner with the flag set;
+    - the change went through the function, both as its owner and as the server;
+    - a change to the body was refused.
+
+  Security advisor: `set_appointment_content` joins the signed-in callable list (it checks staff access itself); nothing new for signed-out visitors. Nothing to do in Google Cloud.
 
 ### Not started
 
