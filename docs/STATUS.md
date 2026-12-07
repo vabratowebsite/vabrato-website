@@ -2745,6 +2745,7 @@ So the team can click through every part of the product before launch. Owner ans
   2. Nothing new in Google Cloud for pushes: they go to `https://console.vabrato.com/api/integrations/google/calendar-push`, which is already the console's domain.
   3. Check the cron job exists on hosted: `select jobname, schedule from cron.job where jobname = 'vabrato-calendar-pull';`.
 - **Not two-way:** the "Vabrato" calendar (appointments not on a deal) stays console → Google.
+- **Applied to hosted 2026-12-07 (before merging #80–#82):** 0048, 0049 and 0050, through the Supabase connector, from the files in this branch. Checked on hosted: all three in the migration history; `deal_calendars` and `deal_calendar_events` have RLS (`deal_calendars` server only); the `vabrato-calendar-pull` job runs every 10 minutes and `poke_calendar_pull()` returns false (no deal calendars yet); signed-out visitors can't call `record_deal_change`, `set_google_calendar_email`, `deal_calendar_name`, `deal_calendars_status` or `poke_calendar_pull`, and signed-in users can't call `poke_calendar_pull`, read `deal_calendars` or update `profiles.google_calendar_email` directly. Security advisor: `deal_calendars` joins the RLS-without-policies list (on purpose) and the new staff functions join the signed-in callable list (each checks staff and deal access itself); nothing new for signed-out visitors. Applied first because the merged code writes to the new tables at once.
 
 ### Not started
 
