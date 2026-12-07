@@ -314,9 +314,10 @@ export async function pullTeamCalendar(setup: GoogleSetup, access: string, calen
 }
 
 type Channel = { channel_id: string | null; channel_resource_id: string | null; channel_expires_at: string | null };
+type ChannelPatch = { channel_id: string; channel_resource_id: string; channel_token_hash: string; channel_expires_at: string };
 
 /** A new push channel on one calendar when its current one is missing or ends within a day. */
-async function renewChannel(setup: GoogleSetup, access: string, consoleUrl: string, calendarId: string, cur: Channel, save: (c: Record<string, string>) => Promise<unknown>): Promise<boolean> {
+async function renewChannel(setup: GoogleSetup, access: string, consoleUrl: string, calendarId: string, cur: Channel, save: (c: ChannelPatch) => PromiseLike<unknown>): Promise<boolean> {
   if (cur.channel_id && cur.channel_expires_at && Date.parse(cur.channel_expires_at) > Date.now() + CHANNEL_RENEW_MS) return false;
   const old = cur.channel_id && cur.channel_resource_id ? { id: cur.channel_id, resourceId: cur.channel_resource_id } : null;
   try {
