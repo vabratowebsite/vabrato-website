@@ -8,7 +8,9 @@ export function syncMessage(r: SyncResult): ActionState {
       const fresh = r.recreated ? "The “Vabrato” calendar was deleted in Google, so a new one was made: share it with the team again. " : "";
       if (r.failed) return { error: `${fresh}The team calendar was partly updated: ${r.failed} change${r.failed === 1 ? "" : "s"} didn't go through. Try Sync now again later.` };
       if (r.recreated) return { error: fresh.trim() };
-      return { error: null, ok: r.changes ? `Team calendar updated (${r.changes} change${r.changes === 1 ? "" : "s"}${r.capped ? "; more on the next sync" : ""}).` : "The team calendar is up to date." };
+      const share = r.deals?.sharingNeedsReconnect ? " Deal calendars aren't shared with the team until an admin reconnects (Google needs one more permission)." : "";
+      const ok = r.changes ? `Calendars updated (${r.changes} change${r.changes === 1 ? "" : "s"}${r.capped ? "; more on the next sync" : ""}).` : "The calendars are up to date.";
+      return share ? { error: `${ok}${share}` } : { error: null, ok };
     }
     case "not_connected":
       return { error: "The team calendar isn't connected yet." };

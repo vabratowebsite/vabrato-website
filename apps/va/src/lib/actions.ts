@@ -7,19 +7,17 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
   STAFF_ROLES,
-  buildSellerNotificationRows,
   createServiceSupabase,
-  fmtLong,
   generateSchedule,
   getProfile,
   signOut,
-  todayISO,
 } from "@vabrato/lib";
 import { syncTeamCalendar } from "@/lib/team-calendar";
 import { parseDealForm } from "@/lib/deal-schema";
 import { teamErrorMessage } from "@/lib/deal-team";
 import { EXTERNAL_REF, isOwnReceiptUpload } from "@/lib/documents";
 import { parseReceiptForm } from "@/lib/receipt-schema";
+import { queueSellerEmails } from "@/lib/seller-emails";
 import { supabaseServer } from "@/lib/supabase-server";
 
 export async function signOutAction() {
@@ -182,27 +180,8 @@ export async function inviteSellerAction(
       sellerType: deal.seller_type,
       rentBackDays: deal.rent_back_days,
     });
-    const merge = {
-      address: deal.address,
-      sellerName: deal.seller_name ?? "",
-      coe: fmtLong(schedule.timeline.coe),
-      ...(schedule.timeline.rentBackEnd
-        ? { rentBackEnd: fmtLong(schedule.timeline.rentBackEnd) }
-        : {}),
-    };
-    const rows = buildSellerNotificationRows(schedule, merge, todayISO());
-    await supabase
-      .from("notifications")
-      .delete()
-      .eq("deal_id", dealId)
-      .eq("recipient_profile_id", sellerId)
-      .eq("status", "scheduled");
-    if (rows.length) {
-      const { error: notifyError } = await supabase
-        .from("notifications")
-        .insert(rows.map((r) => ({ ...r, deal_id: dealId, recipient_profile_id: sellerId })));
-      if (notifyError) console.error("[inviteSeller] notifications insert:", notifyError.message);
-    }
+    const queued = await queueSellerEmails(supabase, deal, [sellerId], schedule);
+    if (queued.error) console.error("[inviteSeller] notifications:", queued.error);
   }
 
   revalidatePath(`/deals/${dealId}`);
@@ -250,6 +229,8 @@ export async function toggleTaskAction(taskId: string, dealId: string, done: boo
     .update({ done, done_at: done ? new Date().toISOString() : null })
     .eq("id", taskId);
   if (error) console.error("[toggleTask]", error.message);
+  // On the deal's Google calendar a done task turns Graphite (0049).
+  else after(() => syncTeamCalendar({ wait: true }));
   revalidatePath(`/deals/${dealId}`);
 }
 

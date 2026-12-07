@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { STAFF_ROLES, createServiceSupabase, getProfile } from "@vabrato/lib";
 import { decryptToken, dropboxAccessToken, dropboxRevoke, dropboxSetup, googleSetup } from "@vabrato/lib/integrations";
 import { DRIVE_FLAG, DROPBOX_FLAG, pickerSettings } from "@/lib/imports";
@@ -117,4 +118,19 @@ export async function setIntegrationSwitchAction(_prev: ActionState, form: FormD
   if (error) return { error: "Couldn't change the switch. Please try again." };
   revalidatePath("/settings");
   return { error: null, ok: on ? sw.on : sw.off };
+}
+
+/**
+ * The Google account this person's deal calendars are shared with (0049).
+ * Empty uses their console email. Then the calendars are re-shared.
+ */
+export async function setGoogleCalendarEmailAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase, profile } = await staff();
+  const raw = String(form.get("email") ?? "").trim().toLowerCase();
+  if (raw && (raw.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw))) return { error: "Enter an email address, or leave it empty to use your console email." };
+  const { error } = await supabase.rpc("set_google_calendar_email", { p_profile: profile.id, p_email: raw });
+  if (error) return { error: "Couldn't save it. Please try again." };
+  after(() => syncTeamCalendar({ wait: true }));
+  revalidatePath("/settings");
+  return { error: null, ok: raw ? `Saved. Deal calendars are shared with ${raw}.` : "Saved. Deal calendars are shared with your console email." };
 }

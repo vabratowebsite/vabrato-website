@@ -13,6 +13,17 @@ import { tokenKey, TokenKeyError } from "./crypto";
  * calendar in the account.
  */
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+/**
+ * Sharing calendars (per-deal calendars, 2026-12-01): each deal's calendar is
+ * shared with the team. Google lets an app share only with this scope (or full
+ * calendar access); the console uses it on the deal calendars it made, by
+ * their stored ids, and nothing else.
+ */
+export const CALENDAR_ACL_SCOPE = "https://www.googleapis.com/auth/calendar.acls";
+/** What the team calendar connection asks for. */
+export const TEAM_CALENDAR_SCOPES = [CALENDAR_SCOPE, CALENDAR_ACL_SCOPE] as const;
+/** Google's "Graphite" event color: a task marked Done (owner answer 2026-12-01). */
+export const DONE_COLOR_ID = "8";
 /** Drive access to the files the person picks in Google's picker only (Integrations PR 2). */
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
@@ -71,7 +82,7 @@ export const newState = () => randomBytes(24).toString("base64url");
  * team calendar's own token isn't mixed with the admin's Drive access).
  */
 export function consentUrl(s: GoogleSetup, o: { redirectUri: string; state: string; challenge: string; loginHint?: string; scopes?: readonly string[]; includeGranted?: boolean }): string {
-  const scopes = ["openid", "email", ...(o.scopes ?? [CALENDAR_SCOPE]).filter((x) => x === CALENDAR_SCOPE || x === DRIVE_SCOPE)];
+  const scopes = ["openid", "email", ...(o.scopes ?? [CALENDAR_SCOPE]).filter((x) => x === CALENDAR_SCOPE || x === CALENDAR_ACL_SCOPE || x === DRIVE_SCOPE)];
   const q = new URLSearchParams({
     client_id: s.clientId,
     redirect_uri: o.redirectUri,
@@ -185,6 +196,8 @@ export interface GoogleEventBody {
   transparency: "opaque" | "transparent";
   reminders: { useDefault: true };
   extendedProperties: { private: { vabratoKey: string } };
+  /** Tasks: DONE_COLOR_ID when done; null puts the calendar's own color back. Other events leave it out. */
+  colorId?: string | null;
 }
 
 export interface CalendarApi {
@@ -227,6 +240,149 @@ export async function calendarExists(s: GoogleSetup, accessToken: string, calend
   if (res.status === 404 || res.status === 410) return false;
   check(res);
   return true;
+}
+
+/** Renames a calendar this app made (a deal's address was corrected). */
+export async function renameCalendar(s: GoogleSetup, accessToken: string, calendarId: string, name: string, f: Fetch = fetch): Promise<void> {
+  const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}`, {
+    method: "PATCH",
+    headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ summary: name }),
+  });
+  if (res.status === 404 || res.status === 410) throw new CalendarGoneError();
+  check(res);
+}
+
+/** Deletes a calendar this app made, with its events. Already gone counts as done. */
+export async function deleteCalendar(s: GoogleSetup, accessToken: string, calendarId: string, f: Fetch = fetch): Promise<void> {
+  const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}`, { method: "DELETE", headers: { authorization: `Bearer ${accessToken}` } });
+  if (res.status === 404 || res.status === 410) return;
+  check(res);
+}
+
+export interface CalendarSharing {
+  /**
+   * Lets this person (a Google account's email) change events. Google emails
+   * them a link to add the calendar: a shared calendar only shows in their
+   * list once they've added it (from that email).
+   */
+  share(email: string): Promise<void>;
+  /** Takes it away again. Already gone counts as done. */
+  unshare(email: string): Promise<void>;
+}
+
+/** Sharing for one calendar this app made. Needs CALENDAR_ACL_SCOPE. */
+export function calendarSharing(s: GoogleSetup, accessToken: string, calendarId: string, f: Fetch = fetch): CalendarSharing {
+  const headers = { authorization: `Bearer ${accessToken}`, "content-type": "application/json" };
+  const ACL = `${calendarPath(calendarId)}/acl`;
+  return {
+    async share(email) {
+      const res = await call(f, `${s.apiBase}${ACL}?sendNotifications=true`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ role: "writer", scope: { type: "user", value: email } }),
+      });
+      if (res.status === 404 || res.status === 410) throw new CalendarGoneError();
+      check(res);
+    },
+    async unshare(email) {
+      const res = await call(f, `${s.apiBase}${ACL}/${encodeURIComponent(`user:${email}`)}`, { method: "DELETE", headers });
+      if (res.status === 404 || res.status === 410) return;
+      check(res);
+    },
+  };
+}
+
+/** An event as Google lists it (per-deal calendars PR 1c): only the fields we read back. */
+export interface GoogleEventRead {
+  id: string;
+  /** "cancelled" for an event deleted in Google. */
+  status?: string;
+  summary?: string;
+  colorId?: string;
+  start?: { date?: string; dateTime?: string; timeZone?: string };
+  end?: { date?: string; dateTime?: string; timeZone?: string };
+  extendedProperties?: { private?: Record<string, string> };
+}
+
+/** The stored sync token is too old: Google wants a full list again. */
+export class SyncTokenGoneError extends Error {
+  constructor() {
+    super("The calendar's sync token expired");
+    this.name = "SyncTokenGoneError";
+  }
+}
+
+const MAX_CHANGE_PAGES = 20;
+
+/**
+ * What changed on a calendar since `syncToken` (every event, deleted ones
+ * included, when there's none), and the token for next time. Throws
+ * SyncTokenGoneError when Google asks for a full list.
+ */
+export async function listEventChanges(
+  s: GoogleSetup,
+  accessToken: string,
+  calendarId: string,
+  syncToken: string | null,
+  f: Fetch = fetch,
+): Promise<{ events: GoogleEventRead[]; nextSyncToken: string | null }> {
+  const events: GoogleEventRead[] = [];
+  let pageToken: string | undefined;
+  for (let page = 0; page < MAX_CHANGE_PAGES; page++) {
+    const q = new URLSearchParams({ showDeleted: "true", maxResults: "250" });
+    if (syncToken) q.set("syncToken", syncToken);
+    if (pageToken) q.set("pageToken", pageToken);
+    const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}/events?${q}`, { headers: { authorization: `Bearer ${accessToken}` } });
+    if (res.status === 410) throw new SyncTokenGoneError();
+    if (res.status === 404) throw new CalendarGoneError();
+    check(res);
+    const body = await json<{ items?: GoogleEventRead[]; nextPageToken?: string; nextSyncToken?: string }>(res);
+    for (const e of body.items ?? []) if (typeof e?.id === "string") events.push(e);
+    if (body.nextPageToken) {
+      pageToken = body.nextPageToken;
+      continue;
+    }
+    return { events, nextSyncToken: body.nextSyncToken ?? null };
+  }
+  // Too many pages for one run: take what we have and list everything again next time.
+  return { events, nextSyncToken: null };
+}
+
+/**
+ * Asks Google to tell `address` whenever a calendar's events change (a push
+ * channel). Google calls it with the channel id and our `token`; the console
+ * checks both. Channels last about a week and are renewed before they end.
+ */
+export async function watchEvents(
+  s: GoogleSetup,
+  accessToken: string,
+  calendarId: string,
+  o: { id: string; address: string; token: string; ttlSeconds?: number },
+  f: Fetch = fetch,
+): Promise<{ resourceId: string; expiration: string | null }> {
+  const res = await call(f, `${s.apiBase}${calendarPath(calendarId)}/events/watch`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ id: o.id, type: "web_hook", address: o.address, token: o.token, params: { ttl: String(o.ttlSeconds ?? 7 * 24 * 3600) } }),
+  });
+  if (res.status === 404 || res.status === 410) throw new CalendarGoneError();
+  check(res);
+  const body = await json<{ resourceId?: string; expiration?: string | number }>(res);
+  if (!body.resourceId) throw new GoogleError(res.status);
+  const ms = Number(body.expiration);
+  return { resourceId: body.resourceId, expiration: Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString() : null };
+}
+
+/** Stops a push channel. One Google no longer knows counts as stopped. */
+export async function stopChannel(s: GoogleSetup, accessToken: string, o: { id: string; resourceId: string }, f: Fetch = fetch): Promise<void> {
+  const res = await call(f, `${s.apiBase}/calendar/v3/channels/stop`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ id: o.id, resourceId: o.resourceId }),
+  });
+  if (res.status === 404 || res.status === 410) return;
+  check(res);
 }
 
 /** The team calendar's events, with an access token. Only events we made are touched. */

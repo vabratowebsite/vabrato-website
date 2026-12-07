@@ -50,7 +50,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <p className={`${mutedCls} mt-2`}>{full ? "You can see FULL MLS fields in the console." : "FULL MLS fields are off for everyone until MLSListings confirms FULL access in writing; you see IDX data."}</p>
       </Panel>
 
-      <ConnectedAccounts isAdmin={profile.role === "admin"} notice={typeof notice === "string" ? notice : undefined} />
+      <ConnectedAccounts isAdmin={profile.role === "admin"} me={{ email: profile.email, googleCalendarEmail: profile.google_calendar_email ?? null }} notice={typeof notice === "string" ? notice : undefined} />
 
       <Panel title="Lead routing">
         <dl className="mb-6 grid gap-4 font-body text-body-sm text-ink sm:grid-cols-2">
