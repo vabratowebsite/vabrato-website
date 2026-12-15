@@ -2819,13 +2819,25 @@ So the team can click through every part of the product before launch. Owner ans
   - `demo_login_fill()` lists the one account each role has and reports a role with none or several without guessing. The seeded demo people (ids starting `de300000-`) are never listed.
 - **Code:** `packages/lib/src/demo-sign-in.ts` (key, hash, addresses); console `lib/demo-sign-in.ts`, `lib/demo-actions.ts`, `app/demo`, `app/demo/unlock/[key]`, `app/settings/demo-sign-in.tsx`; website `member/demo.ts`, `app/auth/demo`. `verifyMlsAccess` moved to the console's `lib/mls-access.ts`.
 - **Fails closed:** a missing or old cookie, demo sign-in off, the migration not applied, or a deployment with no service key (console previews) all show "page not found". With `PUBLIC_SITE_URL` unset, the Seller and Buyer buttons fail with a message instead of sending a token to a default address. No key, hash, token or email is logged.
-- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,755 tests, 63 new: 10 PGlite tests for the functions and rights, the rest for the helpers, the console's sign-in, link route and Settings actions, and the website's route).
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,757 tests, 65 new: 10 PGlite tests for the functions and rights, the rest for the helpers, the console's sign-in, link route and Settings actions, and the website's route). Both apps build, and the public pages are still Static.
+- **Walked in a real browser** (Chrome, at 390 px and 1280 px) against a local stand-in for Supabase, 52 checks:
+  - locked: `/demo` and a made-up link answer 404, and the sign-in page has no demo link;
+  - Settings: create the link, copy it, the database holds the hash and not the key;
+  - a phone opens the link: five buttons; Owner, Agent and VA land in the console; Seller and Buyer land in the website portal as that account, with no token left in the address;
+  - the website refuses a good token for an account that isn't on the list (signed out again) and a used token;
+  - "Make a new link" locks the phone and the old link, and a tap on a page left open shows "page not found"; "Turn off" locks everything, the owner's own browser included;
+  - a console started without the service key (as a preview is): `/login` works and `/demo` is 404;
+  - axe finds nothing on `/demo` or on Settings with the link shown.
+  - **Found by this run and fixed:** the locked `/demo` answer carried the page's own title ("Demo sign-in") in its source. The page has no title of its own now.
+  - **Not covered by it:** the real Supabase Auth calls (`generateLink`, `verifyOtp`). They are checked on the live console on ship day, since previews have no service key.
+- **Read from hosted, nothing changed (2026-12-15):** 51 migrations applied and no demo objects yet; one account each for admin, agent, va, seller and buyer, so `demo_login_fill()` will list all five; the migration's owner can read the sign-in emails it needs.
 - **Launch guard:** `guards.test.ts` "demo sign-in is gone before the site can be indexed" fails if the three noindex layers are lifted while either demo route is still in the repo.
 - **Ship day, after the owner's OK** (nothing below has been done):
   1. Apply 0052 to the hosted database. Check the rights the same way as 0047 (anon and signed-in members can't run the four service functions).
   2. `select * from demo_login_fill();` and read the result: each of owner, agent, va, seller and buyer should say `listed`. Fix by hand any role that says `several`.
   3. Regenerate the types and compare with the hand-written entries in `types.gen.ts`.
   4. Merge, then check on the live console with a temporary link: locked device, each button, "Turn off". Clear the temporary link afterwards.
+     Seller and Buyer open the website at the address in the console's `PUBLIC_SITE_URL` (today the longer `…-vabrato-real-estate.vercel.app` address, which is public), so that is where the portal session lives.
   5. The owner signs in as admin and uses Settings → Demo sign-in → "Create demo link".
 - **Removal (S9, before launch):** delete the code listed above and the Settings panel line, add a migration that drops the two tables and seven functions, and delete the guard test last.
 
