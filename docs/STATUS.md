@@ -1,6 +1,6 @@
 # Project Status
 
-> Last updated: 2026-12-15 (site check and fixes; demo sign-in built, waiting for the owner's OK). Update this file when a phase completes or a blocker changes.
+> Last updated: 2026-12-15 (site check fixes are live; demo sign-in shipped, off until an admin creates a link). Update this file when a phase completes or a blocker changes.
 
 ## What this is
 
@@ -2794,10 +2794,16 @@ So the team can click through every part of the product before launch. Owner ans
 - **Old `/blog/<post>` addresses redirect to `/insights/<post>`.** Two copied posts link to each other that way and ended on "page not found". `lib/live/posts.test.ts` follows every page link inside the 46 copied posts through the redirects and fails on a dead one.
 - **Next.js 15.5.20 to 15.5.29** in both apps. `pnpm audit --prod` went from 28 advisories (3 critical) to 11 (none critical, none in Next). The rest are in nanoid, postcss, sharp and source-map-js (build tools pulled in by Next and Tailwind) and zod 3 (fixed only in zod 4).
 - **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,692 tests), and both apps build.
+- **Live (owner's OK and merged as #85, 2026-12-15), checked on the draft site:**
+  - `/`, `/about`, `/properties`, `/privacy`, `/testimonials` and `/sellers` are served from the cache (`x-vercel-cache: HIT`, 64 to 82 ms on the second request, against about half a second before);
+  - the tour form's fields are white on navy (15.63:1);
+  - both old `/blog/<post>` addresses land on their posts;
+  - the console's sign-in page loads on the new Next.js with no errors.
+- **Still built on every visit, by design of the page:** `/insights` (it reads the category from the address) and `/insights/<post>`. 0.4 to 1.6 s each. Making them static is a possible follow-up.
 - **Seen on the way, not changed:** with `site_scl_enabled` off, the SCL layout answers 404, but Next still renders the SCL page beside it, so its data is in the 404 response. Nothing reaches it today (the host isn't connected, and vabrato.com blocks `/scl`). Check the switch inside the SCL pages too before that host goes live.
 - **Still open from the check** (not part of this change): the WordPress images (waiting on R2, see "Website matched to the live www.vabrato.com"), the database advisor's performance notes (policies that call `auth.uid()` per row, foreign keys without an index), and the remaining audit advisories above.
 
-### Demo sign-in, temporary (0052; built 2026-12-15; not applied to hosted, not merged)
+### Demo sign-in, temporary (0052; shipped 2026-12-15; off until an admin creates a link)
 - **Why:** the owner asked for "an easy way to log in one click for all kinds of logins, seller buyer, agent, va, owner" while the product is a demo, and said it is temporary. Showing each role today means signing out and in with a different Google account each time.
 - **Owner answer (2026-12-15):** build the proposal: one page with a button per role, behind a private link, with an off switch.
 - **What it is:**
@@ -2830,15 +2836,17 @@ So the team can click through every part of the product before launch. Owner ans
   - axe finds nothing on `/demo` or on Settings with the link shown.
   - **Found by this run and fixed:** the locked `/demo` answer carried the page's own title ("Demo sign-in") in its source. The page has no title of its own now.
   - **Not covered by it:** the real Supabase Auth calls (`generateLink`, `verifyOtp`). They are checked on the live console on ship day, since previews have no service key.
-- **Read from hosted, nothing changed (2026-12-15):** 51 migrations applied and no demo objects yet; one account each for admin, agent, va, seller and buyer, so `demo_login_fill()` will list all five; the migration's owner can read the sign-in emails it needs.
 - **Launch guard:** `guards.test.ts` "demo sign-in is gone before the site can be indexed" fails if the three noindex layers are lifted while either demo route is still in the repo.
-- **Ship day, after the owner's OK** (nothing below has been done):
-  1. Apply 0052 to the hosted database. Check the rights the same way as 0047 (anon and signed-in members can't run the four service functions).
-  2. `select * from demo_login_fill();` and read the result: each of owner, agent, va, seller and buyer should say `listed`. Fix by hand any role that says `several`.
-  3. Regenerate the types and compare with the hand-written entries in `types.gen.ts`.
-  4. Merge, then check on the live console with a temporary link: locked device, each button, "Turn off". Clear the temporary link afterwards.
-     Seller and Buyer open the website at the address in the console's `PUBLIC_SITE_URL` (today the longer `…-vabrato-real-estate.vercel.app` address, which is public), so that is where the portal session lives.
-  5. The owner signs in as admin and uses Settings → Demo sign-in → "Create demo link".
+- **Shipped (owner's OK 2026-12-15):**
+  1. 0052 applied to hosted (the 52nd migration) and checked there:
+     - the seven function bodies match the file (compared by md5);
+     - anon and signed-in members can't run the four service functions, and nothing is granted to PUBLIC; signed-in members can run the other three, which check the caller themselves;
+     - both tables have RLS on, no policies and no rights for the API roles.
+  2. `select * from demo_login_fill();` listed owner, agent, va, seller and buyer. `tc` and `both` said `none` (no such accounts). Each listed account's sign-in email is the one on its profile.
+  3. Types: the hosted columns, keys and function signatures match the hand-written entries in `types.gen.ts`. Compared by query, not by regenerating the whole file.
+  4. Merged as #86. The live check (locked device, each button, "Turn off", with a temporary link that is cleared afterwards) runs right after the merge. **Its result is written on pull request 86.**
+  5. Left to the owner: sign in as admin, then Settings → Demo sign-in → "Create demo link". Until then it is off, and `/demo` is "page not found" for everyone.
+  - Seller and Buyer open the website at the address in the console's `PUBLIC_SITE_URL` (today the longer `…-vabrato-real-estate.vercel.app` address, which is public), so that is where the portal session lives.
 - **Removal (S9, before launch):** delete the code listed above and the Settings panel line, add a migration that drops the two tables and seven functions, and delete the guard test last.
 
 ### Not started
