@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { UserRole } from "@vabrato/db";
 import {
+  DEMO_COOKIE_MAX_AGE,
   createServiceSupabase,
   demoOpensIn,
   demoRedeemUrl,
@@ -53,6 +54,9 @@ export function demoService(): DemoService | null {
     return null;
   }
 }
+
+/** How the unlock cookie is set: 30 days, not readable by scripts, sent over HTTPS only in production. */
+export const demoCookieOptions = () => ({ httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: DEMO_COOKIE_MAX_AGE });
 
 const ROLES = ["admin", "agent", "va", "tc", "seller", "buyer", "both"] as const satisfies readonly UserRole[];
 const Accounts = z.array(z.object({ key: z.string(), label: z.string(), role: z.enum(ROLES) }));

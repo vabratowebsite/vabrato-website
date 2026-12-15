@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { hashDemoKey } from "@vabrato/lib";
+import { hashDemoKey, isDemoKey } from "@vabrato/lib";
 
 // Demo sign-in (temporary, 0052): the console's server actions, against
 // in-memory stand-ins for the browser's cookies, the 0052 functions and
@@ -21,6 +21,13 @@ let jar = new Map<string, string>();
 let linkEmails: string[] = [];
 let otps: unknown[] = [];
 let mlsChecks: unknown[] = [];
+/** Who is signed in to the console (Settings actions). */
+let me: { id: string; role: string } | null = null;
+/** What set_demo_login was called with, as the signed-in person. */
+let setCalls: { p_key_hash: string | null }[] = [];
+/** The message the database answers set_demo_login with; null = it saves. */
+let databaseError: string | null = null;
+let cookieSets: { name: string; value: string; options: unknown }[] = [];
 
 const service = {
   rpc: async (fn: string, args: { p_key_hash?: string; p_key?: string } = {}) => {
@@ -44,6 +51,13 @@ const service = {
 
 /** The signed-in browser's own client. */
 const session = {
+  rpc: async (fn: string, args: { p_key_hash: string | null }) => {
+    if (fn !== "set_demo_login") return { error: { message: `no function ${fn}` } };
+    if (databaseError) return { error: { message: databaseError } };
+    setCalls.push(args);
+    current = args.p_key_hash;
+    return { error: null };
+  },
   auth: {
     verifyOtp: async (params: unknown) => {
       otps.push(params);
@@ -55,8 +69,14 @@ const session = {
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => (jar.has(name) ? { name, value: jar.get(name)! } : undefined),
+    set: (name: string, value: string, options: unknown) => {
+      jar.set(name, value);
+      cookieSets.push({ name, value, options });
+    },
+    delete: (name: string) => void jar.delete(name),
   }),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);
@@ -71,7 +91,7 @@ vi.mock("@/lib/mls-access", () => ({
     mlsChecks.push(client);
   },
 }));
-vi.mock("@vabrato/lib", async (orig) => ({ ...(await orig<typeof import("@vabrato/lib")>()), createServiceSupabase: () => service }));
+vi.mock("@vabrato/lib", async (orig) => ({ ...(await orig<typeof import("@vabrato/lib")>()), createServiceSupabase: () => service, getProfile: async () => me }));
 
 beforeAll(async () => {
   HASH = await hashDemoKey(KEY);
@@ -82,7 +102,12 @@ beforeEach(() => {
   linkEmails = [];
   otps = [];
   mlsChecks = [];
+  me = { id: "a1000000-0000-4000-8000-0000000052a1", role: "admin" };
+  setCalls = [];
+  databaseError = null;
+  cookieSets = [];
   vi.stubEnv("PUBLIC_SITE_URL", "https://site.test/");
+  vi.stubEnv("CONSOLE_URL", "https://console.test/");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 afterEach(() => {
@@ -133,5 +158,90 @@ describe("demoSignInAction", () => {
     vi.stubEnv("PUBLIC_SITE_URL", "");
     await expect(tap("seller")).rejects.toThrow("REDIRECT /demo?error=1");
     expect(linkEmails).toEqual([]);
+  });
+});
+
+describe("createDemoLinkAction", () => {
+  const create = async () => (await import("./demo-actions")).createDemoLinkAction({ error: null });
+  const keyOf = (link: string | undefined) => (link ?? "").split("/").pop() ?? "";
+
+  beforeEach(() => {
+    current = null; // off
+    jar.clear();
+  });
+
+  it("creates a link whose hash, not key, goes to the database", async () => {
+    const result = await create();
+    expect(result.error).toBeNull();
+    expect(result.link).toMatch(/^https:\/\/console\.test\/demo\/unlock\/[A-Za-z0-9_-]{43}$/);
+    const key = keyOf(result.link);
+    expect(isDemoKey(key)).toBe(true);
+
+    expect(setCalls).toHaveLength(1);
+    const hash = setCalls[0]!.p_key_hash;
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(hash).not.toBe(key);
+    expect(hash).toBe(await hashDemoKey(key));
+    expect(JSON.stringify(setCalls)).not.toContain(key);
+  });
+
+  it("unlocks this browser too, with a 30-day http-only cookie", async () => {
+    const result = await create();
+    expect(cookieSets).toEqual([
+      { name: "vabrato_demo", value: keyOf(result.link), options: { httpOnly: true, secure: false, sameSite: "lax", path: "/", maxAge: 2592000 } },
+    ]);
+    vi.stubEnv("NODE_ENV", "production");
+    await create();
+    expect(cookieSets[1]!.options).toMatchObject({ secure: true });
+  });
+
+  it("makes a different link every time, and the new one replaces the old", async () => {
+    const first = keyOf((await create()).link);
+    const second = keyOf((await create()).link);
+    expect(second).not.toBe(first);
+    expect(current).toBe(await hashDemoKey(second));
+    expect(jar.get("vabrato_demo")).toBe(second);
+  });
+
+  it("returns no link when the database refuses", async () => {
+    databaseError = "admin_only";
+    expect(await create()).toEqual({ error: "Only an admin can do this." });
+    databaseError = "Could not find the function public.set_demo_login(p_key_hash) in the schema cache";
+    expect(await create()).toEqual({ error: "That didn't save. Please try again." });
+    expect(cookieSets).toEqual([]);
+    expect(current).toBeNull();
+  });
+
+  it("is for admins: other staff are refused before the database is asked, and anyone else is stopped", async () => {
+    me = { id: "c1000000-0000-4000-8000-0000000052c1", role: "agent" };
+    expect(await create()).toEqual({ error: "Only an admin can do this." });
+    me = { id: "e1000000-0000-4000-8000-0000000052e1", role: "seller" };
+    await expect(create()).rejects.toThrow("Staff only");
+    me = null;
+    await expect(create()).rejects.toThrow("Staff only");
+    expect(setCalls).toEqual([]);
+    expect(cookieSets).toEqual([]);
+  });
+});
+
+describe("turnOffDemoAction", () => {
+  const turnOff = async () => (await import("./demo-actions")).turnOffDemoAction({ error: null });
+
+  it("turning off clears the link in the database and this browser's cookie", async () => {
+    expect(await turnOff()).toEqual({ error: null, ok: "Demo sign-in is off. Every demo link has stopped working." });
+    expect(setCalls).toEqual([{ p_key_hash: null }]);
+    expect(current).toBeNull();
+    expect(jar.has("vabrato_demo")).toBe(false);
+  });
+
+  it("changes nothing when the database refuses, or for someone who is not an admin", async () => {
+    databaseError = "admin_only";
+    expect(await turnOff()).toEqual({ error: "Only an admin can do this." });
+    databaseError = null;
+    me = { id: "c1000000-0000-4000-8000-0000000052c1", role: "va" };
+    expect(await turnOff()).toEqual({ error: "Only an admin can do this." });
+    expect(setCalls).toEqual([]);
+    expect(current).toBe(HASH);
+    expect(jar.get("vabrato_demo")).toBe(KEY);
   });
 });

@@ -9,6 +9,7 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 import { AwayFields } from "./away-fields";
 import { ConnectedAccounts } from "./connected-accounts";
+import { DemoSignIn } from "./demo-sign-in";
 
 // Connected accounts (Integrations PR 1): each person's Google Calendar.
 // Lead routing (SPEC <lead_routing>): who gets new leads, the backup while
@@ -51,6 +52,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </Panel>
 
       <ConnectedAccounts isAdmin={profile.role === "admin"} me={{ email: profile.email, googleCalendarEmail: profile.google_calendar_email ?? null }} notice={typeof notice === "string" ? notice : undefined} />
+
+      {/* TEMPORARY (0052): removed before launch. */}
+      {profile.role === "admin" && <DemoSignIn />}
 
       <Panel title="Lead routing">
         <dl className="mb-6 grid gap-4 font-body text-body-sm text-ink sm:grid-cols-2">
