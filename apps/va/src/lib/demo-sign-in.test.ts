@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UserRole } from "@vabrato/db";
 import { hashDemoKey } from "@vabrato/lib";
@@ -224,5 +226,20 @@ describe("demo sign-in on the console", () => {
     const t = setup();
     for (const key of ["owner", "nobody", "seller", "x' or '1'='1", "buyer"]) await t.signIn(KEY, key);
     expect(t.emails).toEqual(["owner@example.test", "seller@example.test", "buyer@example.test"]);
+  });
+});
+
+// Seen in a real run: Next sends a page's own title with the "not found"
+// answer, and a false prop is written into the page source. Neither may tell
+// a locked device that demo sign-in exists.
+describe("what a locked device can read in the page source", () => {
+  const read = (path: string) => readFileSync(fileURLToPath(new URL(`../app/${path}`, import.meta.url)), "utf8");
+
+  it("the demo page has no title of its own", () => {
+    expect(read("demo/page.tsx")).not.toMatch(/export (const metadata|(async )?function generateMetadata)/);
+  });
+
+  it("the sign-in page passes the demo link on only when the device is unlocked", () => {
+    expect(read("login/page.tsx")).toMatch(/return demo \? <LoginForm demo \/> : <LoginForm \/>;/);
   });
 });

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,9 +12,10 @@ import { DemoButton } from "./demo-button";
 // tap signs this browser in as a demo account. Only a device that opened the
 // private link (console Settings, admins) sees this page; everyone else gets
 // "page not found", the same as any address the console doesn't have.
+//
+// No title of its own: Next sends a page's title along with the "not found"
+// answer, which would tell a locked device that this page exists.
 export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = { title: "Demo sign-in | Vabrato Agent Console" };
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
   const accounts = await demoAccounts(demoService(), (await cookies()).get(DEMO_COOKIE)?.value);
