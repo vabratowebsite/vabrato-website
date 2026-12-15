@@ -1,6 +1,6 @@
 # Project Status
 
-> Last updated: 2026-12-15 (site check and fixes). Update this file when a phase completes or a blocker changes.
+> Last updated: 2026-12-15 (site check and fixes; demo sign-in built, waiting for the owner's OK). Update this file when a phase completes or a blocker changes.
 
 ## What this is
 
@@ -2796,6 +2796,38 @@ So the team can click through every part of the product before launch. Owner ans
 - **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,692 tests), and both apps build.
 - **Seen on the way, not changed:** with `site_scl_enabled` off, the SCL layout answers 404, but Next still renders the SCL page beside it, so its data is in the 404 response. Nothing reaches it today (the host isn't connected, and vabrato.com blocks `/scl`). Check the switch inside the SCL pages too before that host goes live.
 - **Still open from the check** (not part of this change): the WordPress images (waiting on R2, see "Website matched to the live www.vabrato.com"), the database advisor's performance notes (policies that call `auth.uid()` per row, foreign keys without an index), and the remaining audit advisories above.
+
+### Demo sign-in, temporary (0052; built 2026-12-15; not applied to hosted, not merged)
+- **Why:** the owner asked for "an easy way to log in one click for all kinds of logins, seller buyer, agent, va, owner" while the product is a demo, and said it is temporary. Showing each role today means signing out and in with a different Google account each time.
+- **Owner answer (2026-12-15):** build the proposal: one page with a button per role, behind a private link, with an off switch.
+- **What it is:**
+  - `console.vabrato.com/demo` lists the demo accounts, one per role. One tap signs that browser in. Owner, Agent and VA open the console; Seller and Buyer open the website portal (`/my`).
+  - Only a device that opened the **private link** sees the page. Everyone else gets "page not found", like any address the console doesn't have. The sign-in page shows a "Demo sign-in" link on an unlocked device.
+  - An admin creates the link in **Settings → Demo sign-in**. It is shown once. Opening it unlocks that device for 30 days.
+  - "Make a new link" replaces it: the old link and every device it unlocked stop working. "Turn off" stops all of it.
+  - Anyone who has the link can sign in as any of the accounts, the Owner (an admin) included. Share it like a password.
+- **How it works:**
+  - The link holds a random key (32 bytes). The database stores only its SHA-256 hash; the device keeps the key in an http-only cookie (`vabrato_demo`).
+  - The console (the only app with the service key) checks the cookie against the hash, then asks Supabase Auth for a one-time sign-in token for that one account.
+  - Staff: the console redeems the token itself and runs the usual MLS access check.
+  - Seller and Buyer: the console sends the browser to the website's `/auth/demo` with the token. The website redeems it, then asks the database whether this account is on the demo list. If not, it signs out again. The website got no service key and no new environment variable.
+- **Design and plan:** `docs/superpowers/specs/2026-12-15-demo-sign-in-design.md` (the two rejected ways: giving the website the service key, and shared passwords on the five accounts) and `docs/superpowers/plans/2026-12-15-demo-sign-in.md`.
+- **Migration 0052 (`0052_demo_sign_in.sql`):**
+  - `demo_login_gate` (one row: the link's hash, or null for off) and `demo_logins` (the accounts, one per role). RLS on, no policies, and the API roles have no table rights.
+  - Service role only: `demo_login_open`, `demo_login_accounts`, `demo_login_target`, `demo_login_fill`.
+  - Admins: `demo_login_status`, `set_demo_login` (audited as `set_demo_login`, with on or off, never the hash). Signed-in members: `is_demo_login`.
+  - `demo_login_fill()` lists the one account each role has and reports a role with none or several without guessing. The seeded demo people (ids starting `de300000-`) are never listed.
+- **Code:** `packages/lib/src/demo-sign-in.ts` (key, hash, addresses); console `lib/demo-sign-in.ts`, `lib/demo-actions.ts`, `app/demo`, `app/demo/unlock/[key]`, `app/settings/demo-sign-in.tsx`; website `member/demo.ts`, `app/auth/demo`. `verifyMlsAccess` moved to the console's `lib/mls-access.ts`.
+- **Fails closed:** a missing or old cookie, demo sign-in off, the migration not applied, or a deployment with no service key (console previews) all show "page not found". With `PUBLIC_SITE_URL` unset, the Seller and Buyer buttons fail with a message instead of sending a token to a default address. No key, hash, token or email is logged.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,755 tests, 63 new: 10 PGlite tests for the functions and rights, the rest for the helpers, the console's sign-in, link route and Settings actions, and the website's route).
+- **Launch guard:** `guards.test.ts` "demo sign-in is gone before the site can be indexed" fails if the three noindex layers are lifted while either demo route is still in the repo.
+- **Ship day, after the owner's OK** (nothing below has been done):
+  1. Apply 0052 to the hosted database. Check the rights the same way as 0047 (anon and signed-in members can't run the four service functions).
+  2. `select * from demo_login_fill();` and read the result: each of owner, agent, va, seller and buyer should say `listed`. Fix by hand any role that says `several`.
+  3. Regenerate the types and compare with the hand-written entries in `types.gen.ts`.
+  4. Merge, then check on the live console with a temporary link: locked device, each button, "Turn off". Clear the temporary link afterwards.
+  5. The owner signs in as admin and uses Settings → Demo sign-in → "Create demo link".
+- **Removal (S9, before launch):** delete the code listed above and the Settings panel line, add a migration that drops the two tables and seven functions, and delete the guard test last.
 
 ### Not started
 
