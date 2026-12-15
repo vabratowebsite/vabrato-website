@@ -318,3 +318,12 @@ describe("form submit guards", () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe("portal frame guards (redesign stage 1)", () => {
+  it("the More page keeps Sign out and is not a place for new data", () => {
+    const src = readFileSync(join(SRC, "app/my/more/page.tsx"), "utf8");
+    expect(src).toMatch(/signOutAction/);
+    expect(src).toMatch(/current="more"/);
+    expect(src).not.toMatch(/\.from\(/);
+  });
+});
