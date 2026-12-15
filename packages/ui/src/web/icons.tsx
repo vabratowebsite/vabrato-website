@@ -171,3 +171,93 @@ export const XIcon = (p: IconProps) => (
     <path d="M5 4.5l14 15M19 4.5l-14 15" />
   </svg>
 );
+
+// Navigation icons (portal and console menus).
+export const HomeIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+  </svg>
+);
+export const ActivityIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M5 20v-9M12 20V4M19 20v-7M2 20h20" />
+  </svg>
+);
+export const DocumentIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M6 3h8l4 4v14H6z" />
+    <path d="M14 3v4h4M9 13h6M9 17h6" />
+  </svg>
+);
+export const DocumentCheckIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M6 3h8l4 4v14H6z" />
+    <path d="m9 14 2 2 4-4" />
+  </svg>
+);
+export const MessageIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 5h16v11H9l-5 4z" />
+  </svg>
+);
+export const MoreIcon = (p: IconProps) => (
+  <svg {...base(p)} fill="currentColor" stroke="none">
+    <circle cx="5" cy="12" r="1.8" />
+    <circle cx="12" cy="12" r="1.8" />
+    <circle cx="19" cy="12" r="1.8" />
+  </svg>
+);
+export const GridIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+  </svg>
+);
+export const UserIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+  </svg>
+);
+export const UserPlusIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="9" cy="8" r="4" />
+    <path d="M2 21c0-4 3.5-6 7-6s7 2 7 6M19 8v6M16 11h6" />
+  </svg>
+);
+export const UsersIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.9c1.8.8 3 2.4 3 5.1" />
+  </svg>
+);
+export const TagIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M3 12V4h8l10 10-8 8z" />
+    <circle cx="7.5" cy="8.5" r="1.3" />
+  </svg>
+);
+export const ChartIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 4v16h16" />
+    <path d="m7 15 4-5 3 3 5-7" />
+  </svg>
+);
+export const GlobeIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" />
+  </svg>
+);
+export const RollerIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 4h14v6H4z" />
+    <path d="M18 7h2v6h-8v3" />
+    <path d="M10 16h4v5h-4z" />
+  </svg>
+);
+export const SignOutIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M10 4H5v16h5" />
+    <path d="m14 8 4 4-4 4M18 12H9" />
+  </svg>
+);

@@ -11,6 +11,7 @@ export * from "./site/BreadcrumbBar";
 export * from "./site/SectionTitle";
 export * from "./site/Footer";
 export * from "./site/EqualHousingIcon";
+export * from "./site/BrandFan";
 
 // Listings
 export * from "./listing/ListingPhotoPlaceholder";
@@ -41,6 +42,7 @@ export * from "./agent/ReviewCard";
 
 // Portal
 export * from "./portal/PortalShell";
+export * from "./portal/Avatar";
 export * from "./portal/Panel";
 export * from "./portal/Pill";
 export * from "./portal/OwnerChip";
