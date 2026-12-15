@@ -1,0 +1,319 @@
+# Portal and console redesign: design
+
+Direction approved by the owner on 2026-12-16 ("Sure, do your improvements.
+Look further for more improvements. Write it up as a design and build plan").
+This file and the stage 1 plan wait for her approval before any product code.
+
+The owner's copy of this design, in plain language, is the Claude doc
+"Vabrato portals and console redesign: design and build plan". The mockup is
+a private Claude design canvas (seven screens). The canvas uses the owner's
+own listing photos and team headshots; none of that may enter this public
+repo (see Constraints).
+
+## Why
+
+The owner asked for a simpler menu and "more branding, photos, colors" in the
+buyer and seller portals and the staff console. A review of the code and of
+the saved QA screenshots (`docs/screenshots/s5`, `s6`, `demo-walk`) found:
+
+1. `PortalShell` stacks the whole sidebar above the page below `md`. At 390 px
+   a buyer scrolls 720 px to reach the page, a seller 676 px, staff 1,255 px.
+2. The menus are long and have no icons: 8 to 12 rows for a seller, up to 13
+   for a buyer, up to 18 for `both`, 18 for staff.
+3. Menu links are plain `<a>` elements, so every tap is a full page load, and
+   neither `/my` nor the console has a `loading.tsx` or `error.tsx`.
+4. Home screens do not lead with what matters. Seller: the wiring banner
+   first, the countdown only as the page title. Buyer: three KPI tiles take
+   350 px one per row; `TrackForm` is always open.
+5. No photos; the portal and console draw the placeholder `Logo` wordmark
+   while the public site uses `/brand/vabrato-logo.png`.
+6. The agent card is a text box in the sidebar footer: no photo, no message
+   button. `agent_profiles.photo_path` exists and is unused here.
+7. Members can only sign out from the bottom of `/my/account`. `Avatar` is a
+   `span`, not a control.
+8. Console on a phone: the leads table clips its owner column, "Done" and
+   "Delete" are adjacent text links, the five deal tabs wrap to two rows.
+9. Only the two layouts export `metadata`, so every page has the same
+   browser title.
+10. Member messages render oldest first with the composer at the bottom and
+    no refresh; a staff reply shows only after a reload.
+
+## Goals
+
+- On a phone, page content starts in the first screen on every page.
+- One tap to each main screen; every destination that exists today stays
+  reachable.
+- Each home screen answers one question: seller "when do we close and what is
+  next", buyer "where does each home stand and what changed", staff "what
+  needs me today".
+- Vabrato brand in the frame: the real logo, navy and gold, the fan from the
+  logo, photos of the home and of the agent.
+- In-app navigation without full page loads, with a loading state.
+- WCAG 2.2 AA (GEN-4) throughout.
+
+## Non-goals
+
+- New features or data: no seller alerts, no offer deadline on tracked
+  properties, sellers still cannot tick the sale's to-dos.
+- Changes to public pages, sign-in, migrations, RLS policies or emails.
+- Changes to the wording of `WiringBanner` or `BROKER_DISCLOSURE`.
+- The Expo app (S7). It will reuse the same five-tab model.
+
+## Anti-goals (it has failed if)
+
+- any page reachable today cannot be reached;
+- a listing photo or listing data shows without `MlsAttribution` (MLS-1), or
+  another broker's listing shows without the IDX icon and listing broker
+  (MLS-2);
+- `WiringBanner` is missing from a money screen;
+- a fixed bar covers content or the focused element (WCAG 2.4.11).
+
+## Constraints
+
+- CLAUDE.md and SPEC hard rules apply unchanged. The ones this work touches:
+  wiring banner on money screens; MLS-1, MLS-2, MLS-4, MLS-7; FH-1; GEN-3
+  (fictional test data); GEN-4; SEC-1/SEC-2 (no new member tables are
+  planned; if a stage needs one, stop and ask).
+- The repo is public. No real listing photos, addresses or client details in
+  code, tests, fixtures or `docs/mockups`. Repo mockups use
+  `ListingPhotoPlaceholder`-style stand-ins, as `docs/mockups/README.md` says.
+- MLS photos stay unoptimized and come only through `resolveListingPhoto`
+  (`apps/web/src/lib/photos.ts`, review item 8). Never bypass the display
+  rules of the `listing_cards` RPC to get a photo.
+- AI: the Ask Vabrato entry shows only when `memberAiStatus().on` is
+  non-empty, as the menu row does today. AI labels are unchanged.
+- No stack substitutions and no new dependencies. Icons are added to
+  `packages/ui/src/web/icons.tsx` in the existing style.
+- `docs/mockups/05`, `06` and `07` show a navy sidebar. This design replaces
+  that frame by owner decision; `08-mobile-app.jpg` (five-tab bar) is the
+  precedent. PR 1 adds a note to `docs/mockups/README.md` that the frame in
+  05 to 07 is replaced by this design; stage 5 adds MLS-safe copies of the new
+  screens.
+
+## Approaches considered
+
+- **A. Five tabs with More (chosen).** Bottom bar below `md`; at `md` and up
+  a top bar for members and a short sidebar for staff. Fixes the phone
+  problem, shortens every menu, matches the app mockup. Largest change;
+  secondary pages are two taps away.
+- **B. Keep the sidebar, collapse it behind a menu button below `md`.**
+  Smallest change. Every destination becomes two taps on a phone and the long
+  menu stays.
+- **C. Tabs below `md` only, today's sidebar above.** Two navigation models
+  to maintain; the long menu stays on computers.
+
+Inside A, the frame is rebuilt **inside `MemberShell` and `ConsoleShell`**,
+whose props stay the same, so the 21 member pages and 43 console pages are
+not edited in stage 1. Moving the frame into `layout.tsx` (persistent frame,
+client-side `usePathname` for the current tab) was considered and left for
+later: it touches every page and changes where the role and flag queries run.
+
+## Decisions
+
+### Navigation model
+
+Primary items (bottom bar below `md`; top bar at `md`+ for members):
+
+| Role | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| seller | My sale `/my/seller` | Activity `/my/seller/performance` | Documents `/my/documents` | Messages `/my/messages` | More `/my/more` |
+| buyer | Home `/my/buyer` | Search `/search` | Saved `/my/saved` | Messages | More |
+| both | Buying `/my/buyer` | Selling `/my/seller` | Documents | Messages | More |
+| staff (below `md`) | Today `/` | Leads `/leads` | Deals `/deals` | Messages `/messages` | More `/more` |
+
+Staff sidebar at `md`+ (8 rows): Today, Leads, Members `/members`, Messages,
+Listings `/listings`, Deals `/deals`, Reports `/reports`, Website `/content`.
+
+**Sections** are a row of links under the page header (`SectionTabs`), shown
+when the current page belongs to a section with two or more visible pages:
+
+| Section | Pages |
+|---|---|
+| Saved (members) | Homes `/my/saved`, Searches `/my/searches`, Compare `/my/compare` |
+| Ask Vabrato (members) | Ask Vabrato `/my/assistant`, My to-dos `/my/todos`, My drafts `/my/drafts`, My flyers `/my/flyers`, each under today's flag conditions |
+| Listings (staff) | Our listings `/listings`, Open houses `/open-houses`, MLS sync `/mls` |
+| Deals (staff) | Deals `/deals`, Vendors `/vendors` |
+| Reports (staff) | Seller reports `/reports`, Market stats `/stats`, CMAs `/cmas`, Presentations `/presentations` |
+| Website (staff) | Content `/content`, Featured listings `/featured` |
+
+`DealShell` turns the section row off: a deal page already has its own tabs.
+
+**More** (`/my/more`, `/more`) lists every destination that is not a primary
+item for that person, in groups, each row with an icon and a one-line
+description, then Sign out (the existing `signOutAction` forms), the agent or
+team card, and for members the legal footer the shell already renders.
+
+- buyer: Tours, Documents, Sold near me (when `vow`); the assistant pages
+  that are on; Account and alerts.
+- seller: Home value `/sell`, Pre-sale projects `/transform`, Search homes
+  `/search`; the assistant pages that are on; Account and alerts.
+- both: Search homes, Saved homes, Tours, Sold near me (when `vow`); Listing
+  activity, Home value, Pre-sale projects; the assistant pages that are on;
+  Account and alerts.
+- staff: Members; the Listings, Reports and Website pages; Assistant; My
+  profile, Settings.
+
+**Top bar, every screen:** logo (links to the person's home), then the page's
+own `topRight`, an Ask Vabrato link when the assistant is on (visible label
+"Ask" below `sm` and "Ask Vabrato" from `sm`, accessible name "Ask Vabrato";
+"Assistant" in the console, always shown),
+the bell (buyers only, unchanged; `NotificationBell` in the console), and the
+avatar as a link to `/my/account` (console: `/profile`).
+
+Ask Vabrato is deliberately not merged into Messages: Messages is a person,
+and AI must never read as the agent.
+
+**Public pages.** For a signed-in member below `md`, `/search` and
+`/listing/*` show the same five-item bar, so Search does not feel like leaving
+the portal. It is a client island in `SiteChrome`; the role and unread count
+come from a new private, uncached `GET /api/my/nav`. Signed-out visitors make
+no request, and public pages stay static.
+
+The current primary item for each page key is a total mapping
+(`memberTab`, `consoleTab`): pages that are not primary items highlight More,
+except `/my/alerts`, which highlights nothing because the bell carries
+`aria-current`.
+
+### Frame (`packages/ui`)
+
+New `AppShell` with two desktop variants, plus `TabBar`, `TopNav`, `SideNav`,
+`SectionTabs`, `MoreList`, `BrandFan`, and `Avatar` moved to its own file.
+`PortalShell` is deleted once the style guide example moves to `AppShell`.
+
+- Below `md`: sticky white top bar (56 px), page header (eyebrow and `h1`),
+  section row, `main`, then a fixed bottom `nav` with five links (icon over
+  label, 64 px plus `env(safe-area-inset-bottom)`).
+- `md`+, variant `top` (members): the five primary links sit in the top bar;
+  content is centred at `max-w-site`.
+- `md`+, variant `side` (console): navy sidebar with the logo, eight rows
+  with icons, and the signed-in box (name and role, My profile, Settings,
+  Sign out).
+- Links render through a `LinkComponent` prop so the apps pass `next/link`
+  and `packages/ui` stays free of Next.js.
+- Root layouts export `viewport` with `viewportFit: "cover"` so the safe-area
+  inset is honoured.
+
+Accessibility requirements for the frame:
+
+- The bars are `nav` landmarks with links, not ARIA tabs; the current link
+  has `aria-current="page"`. The skip link stays first.
+- Every link target is at least 44 by 44 CSS px.
+- Count badges carry text: "2 unread", "3 new".
+- Content gets bottom padding equal to the bar, and the document gets
+  `scroll-padding-top` and `scroll-padding-bottom`, so focus is never covered.
+- Inactive labels use `text-muted` on white (5.07:1). No information by
+  colour alone: the current item also has the gold bar and bold text.
+- Works at 320 px wide and at 200% text size (labels may wrap; the bar grows).
+
+### Brand
+
+- `logoSrc="/brand/vabrato-logo.png"` in both shells. The console gets a copy
+  of the file under `apps/va/public/brand/`.
+- `BrandFan`: the logo's fan redrawn as SVG arcs, decorative, used at low
+  opacity on navy headers and as the no-photo panel.
+- No new colour tokens. Gold marks the single thing to notice (current item,
+  a count, the next step). Green and red stay status-only.
+- `font-display` for big numerals and page titles, `font-subhead` for section
+  titles, `font-body` elsewhere.
+
+### Screens (stages 2 to 4)
+
+**Seller home** (`/my/seller`): hero (listing photo or `BrandFan` panel,
+status `Pill`, address, the `closingHeadline` number set large, COE date,
+steps done out of total from `timelineItems`), `WiringBanner` unchanged
+directly under it, a "Next up" card (the timeline item in state `next`), the
+sale's to-dos as read-only state rows (not checkboxes), the four KPI tiles
+when the listing is linked, a strip of up to four listing photos with a link
+to the public listing page (linked listing only), the full `Timeline` with
+"Add to calendar", and the agent card (`AgentPhoto`, name, title, Message, phone). "Weekly listing
+activity" moves to the Activity page. Existing states stay: no sale yet,
+several sales, `is_test`.
+
+- Photo source: `cards(member.supabase, [deal.listing_key])` then
+  `resolveListingPhoto`. `MlsAttribution` shows whenever a feed photo or
+  performance data shows. Confirm what `listing_cards` returns for pending
+  and closed listings before relying on it; if nothing, show the panel.
+- Photo strip source: the listing's media as the public listing page reads
+  it (`getListing`, IDX level), first four, each through
+  `resolveListingPhoto`; the link is `listingPath`.
+
+**Buyer home** (`/my/buyer`): greeting; four linked numbers (saved homes,
+new updates, open tour requests, homes pursued); "Homes I'm pursuing" as
+cards (photo, address, price, beds and baths, `StatusLadder` restyled as a
+five-step bar that keeps its `ol` semantics); `TrackForm` behind a
+disclosure; "What changed" (three items); the agent card. A member with no
+saved homes, searches or tracked homes sees three first steps instead.
+"Saved homes" and "Saved searches" panels leave the home page.
+
+- Card data: `cards(db, keys)` for tracked homes that have a `listing_key`.
+  Badges come only from data that exists: `next_open_house_start/end` and a
+  price change found in `alertFeed`. `!is_own_listing` shows `IdxIcon` and
+  "Listing courtesy of <list_office_name>".
+
+**Console Today** (`/`): four linked numbers (new leads, unread messages,
+active deals, open houses this week); "Needs you today" (due to-dos, new
+leads, unread member threads, most urgent first); "Closing soon" (active
+deals within 14 days of COE); "This weekend" (open houses); then the existing
+missing-documents panel as a count per sale, MLS feed, automations, and the
+30-day figures that are KPI tiles today.
+
+**Console lists below `md`:** leads render as cards, not a table; deal tabs
+scroll horizontally in one row; "Done" and "Delete" become buttons with
+44 px targets and Delete confirms.
+
+### Stage 5
+
+Per-page titles (`title.template` in the two layouts, `metadata` or
+`generateMetadata` per page); member messages as a chat (newest last,
+composer pinned above the tab bar, refresh on an interval and on focus);
+`overflow-x-auto` around the price-history table in `/my/listing/[key]`;
+shorter page headers below `md`; MLS-safe mockups and `docs/STATUS.md`.
+
+## Stages
+
+| Stage | Scope | PRs |
+|---|---|---|
+| 1 | The menu: shared frame; member portal; console; tab bar on `/search` and `/listing/*` for signed-in members below `md` | 4 |
+| 2 | Seller home | 1 |
+| 3 | Buyer home | 1 |
+| 4 | Console Today and lists | 1 |
+| 5 | Smaller fixes; mockups and STATUS | 2 |
+
+Stage 1 is planned in `docs/superpowers/plans/2026-12-16-portal-menu.md`.
+Stages 2 to 5 get their plans when their turn comes; they build on the frame
+and the names stage 1 leaves in place.
+
+## Open questions for the owner (defaults in bold)
+
+1. Ask Vabrato: **its own top-bar entry**, or inside Messages.
+2. `both` primary items: **Buying, Selling, Documents, Messages, More**, or
+   Saved in place of Documents.
+3. `WiringBanner` wording: **unchanged**, or a shorter text that Mark
+   approves.
+4. Before the live MLS feed: **the `BrandFan` panel**, or the owner's own
+   photos on the demo listings through `photo_storage_path` (stored in
+   Supabase Storage, never in the repo).
+
+## Corrections to the mockup canvas
+
+The first canvas showed a few things this design does not build. They were
+corrected on the canvas on 2026-12-16:
+
+- seller to-dos were drawn as checkboxes; they are read-only state rows;
+- the seller screens had a bell; only buyers have one;
+- the KPI labels are the real ones (tour requests, open-house visitors);
+- the buyer numbers are saved homes, new updates, tours, pursuing;
+- no "Offer due" badge (no such field);
+- the wiring text is the real `WiringBanner` text;
+- the More screen carries the full broker disclosure line;
+- the buyer screen shows the Ask Vabrato entry, and the IDX line on another
+  broker's listing.
+
+## Left to the builder
+
+- Exact Tailwind classes and spacing, within the tokens.
+- Icon drawings, in the style of `icons.tsx` (24 px grid, 1.6 stroke).
+- The shape of `BrandFan`'s arcs.
+- Skeleton shapes in `loading.tsx`.
+- How "Needs you today" orders items of different kinds, as long as overdue
+  to-dos come first.
