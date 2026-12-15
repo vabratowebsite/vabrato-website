@@ -128,62 +128,6 @@ export function memberHrefs(role: MemberRole, opts: NavOpts = {}): string[] {
   return [...new Set([...primary, ...more.flatMap((g) => g.items), ...sections].map((i) => i.href))];
 }
 
-// --- Before redesign stage 1 (removed once MemberShell renders the new frame) ---
-
-export interface NavGroup {
-  label?: string;
-  items: { key: PortalPage | "search" | "home-value" | "pre-sale"; label: string; href: string; count?: number }[];
-}
-
-export function portalNav(role: MemberRole, opts: NavOpts = {}): NavGroup[] {
-  const groups: NavGroup[] = [];
-  if (buys(role)) {
-    groups.push({
-      label: role === "both" ? "Buying" : undefined,
-      items: [
-        { key: "buyer", label: "My home search", href: "/my/buyer" },
-        { key: "saved", label: "Saved homes", href: "/my/saved" },
-        { key: "searches", label: "Saved searches", href: "/my/searches" },
-        { key: "compare", label: "Compare", href: "/my/compare" },
-        { key: "tours", label: "Tours", href: "/my/tours" },
-      ],
-    });
-  }
-  if (sells(role)) {
-    groups.push({
-      label: role === "both" ? "Selling" : undefined,
-      items: [
-        { key: "seller", label: "My sale", href: "/my/seller" },
-        { key: "seller-performance", label: "Listing activity", href: "/my/seller/performance" },
-        // The public request forms; signed-in requests are linked to the account.
-        { key: "home-value", label: "Home value", href: "/sell" },
-        { key: "pre-sale", label: "Pre-sale projects", href: "/transform" },
-      ],
-    });
-  }
-  // Shared by buyers and sellers, listed once.
-  groups.push({
-    label: role === "both" ? "Your team" : undefined,
-    items: [
-      { key: "documents", label: "Documents", href: "/my/documents" },
-      { key: "messages", label: "Messages", href: "/my/messages", ...(opts.unreadMessages ? { count: opts.unreadMessages } : {}) },
-    ],
-  });
-  const assistant: NavGroup["items"] = [
-    ...(opts.assistant ? [{ key: "assistant" as const, label: "Ask Vabrato", href: "/my/assistant" }] : []),
-    ...(opts.todos ? [{ key: "todos" as const, label: "My to-dos", href: "/my/todos" }] : []),
-    ...(opts.drafts ? [{ key: "drafts" as const, label: "My drafts", href: "/my/drafts" }] : []),
-    ...(opts.flyers && sells(role) ? [{ key: "flyers" as const, label: "My flyers", href: "/my/flyers" }] : []),
-  ];
-  if (assistant.length) groups.push({ label: "Assistant", items: assistant });
-  groups.push({
-    label: "Explore",
-    items: [{ key: "search", label: "Search homes", href: "/search" }, ...(opts.vow && buys(role) ? [{ key: "sold" as const, label: "Sold near me", href: "/my/sold" }] : [])],
-  });
-  groups.push({ label: "Account", items: [{ key: "account", label: "Account and alerts", href: "/my/account" }] });
-  return groups;
-}
-
 /** Initials for the avatar: "Jordan Lee" → "JL"; falls back to the email. */
 export function initials(name: string, email: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

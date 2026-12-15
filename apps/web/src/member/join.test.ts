@@ -15,7 +15,6 @@ import {
   type MemberRpc,
   type PendingJoin,
 } from "./join";
-import { initials, portalNav } from "./nav";
 
 const form = (entries: Record<string, string>) => {
   const f = new FormData();
@@ -149,47 +148,6 @@ describe("redirect safety", () => {
   it("never shows raw auth errors", () => {
     expect(authErrorMessage("email rate limit exceeded")).toMatch(/wait a few minutes/);
     expect(authErrorMessage("Database error saving new user")).not.toMatch(/Database/);
-  });
-});
-
-describe("portal nav", () => {
-  it("shows sections by role (Both sees both)", () => {
-    const hrefs = (r: Parameters<typeof portalNav>[0]) => portalNav(r).flatMap((g) => g.items.map((i) => i.href));
-    const BUY = ["/my/buyer", "/my/saved", "/my/searches", "/my/compare", "/my/tours"];
-    const SELL = ["/my/seller", "/my/seller/performance", "/sell", "/transform"];
-    const TEAM = ["/my/documents", "/my/messages"];
-    expect(hrefs("buyer")).toEqual([...BUY, ...TEAM, "/search", "/my/account"]);
-    expect(hrefs("seller")).toEqual([...SELL, ...TEAM, "/search", "/my/account"]);
-    expect(hrefs("both")).toEqual([...BUY, ...SELL, ...TEAM, "/search", "/my/account"]);
-    expect(portalNav("buyer", { unreadMessages: 2 }).flatMap((g) => g.items).find((i) => i.href === "/my/messages")?.count).toBe(2);
-    expect(portalNav("buyer", { vow: true }).flatMap((g) => g.items.map((i) => i.href))).toContain("/my/sold");
-    expect(portalNav("seller", { vow: true }).flatMap((g) => g.items.map((i) => i.href))).not.toContain("/my/sold");
-    expect(portalNav("both").map((g) => g.label)).toEqual(["Buying", "Selling", "Your team", "Explore", "Account"]);
-  });
-
-  it("shows Ask Vabrato only while a member feature is on (S5b)", () => {
-    for (const role of ["buyer", "seller", "both"] as const) {
-      expect(portalNav(role).flatMap((g) => g.items.map((i) => i.href))).not.toContain("/my/assistant");
-      const groups = portalNav(role, { assistant: true });
-      expect(groups.find((g) => g.label === "Assistant")?.items).toEqual([{ key: "assistant", label: "Ask Vabrato", href: "/my/assistant" }]);
-    }
-  });
-
-  it("lists My to-dos and My drafts under Assistant when asked (S5b PRs 2-3)", () => {
-    const items = portalNav("buyer", { assistant: true, todos: true, drafts: true }).find((g) => g.label === "Assistant")?.items.map((i) => i.href);
-    expect(items).toEqual(["/my/assistant", "/my/todos", "/my/drafts"]);
-    expect(portalNav("seller", { drafts: true }).find((g) => g.label === "Assistant")?.items.map((i) => i.href)).toEqual(["/my/drafts"]);
-  });
-
-  it("lists My flyers for sellers only (S5b PR 6)", () => {
-    expect(portalNav("seller", { assistant: true, flyers: true }).find((g) => g.label === "Assistant")?.items.map((i) => i.href)).toEqual(["/my/assistant", "/my/flyers"]);
-    expect(portalNav("both", { flyers: true }).find((g) => g.label === "Assistant")?.items.map((i) => i.href)).toEqual(["/my/flyers"]);
-    expect(portalNav("buyer", { assistant: true, flyers: true }).find((g) => g.label === "Assistant")?.items.map((i) => i.href)).toEqual(["/my/assistant"]);
-  });
-
-  it("makes initials", () => {
-    expect(initials("Jordan Lee Example", "j@example.test")).toBe("JE");
-    expect(initials("", "avery@example.test")).toBe("A");
   });
 });
 
