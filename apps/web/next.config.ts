@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
       { source: "/privacy-policy", destination: "/privacy", permanent },
       { source: "/testimonials/:slug", destination: "/testimonials", permanent },
       { source: "/blog", destination: "/insights", permanent },
+      // Some old posts link to each other as /blog/<post>.
+      { source: "/blog/:slug", destination: "/insights/:slug", permanent },
       { source: "/category/:slug*", destination: "/insights", permanent },
       { source: "/tag/:slug*", destination: "/insights", permanent },
       { source: "/author/:slug*", destination: "/insights", permanent },
