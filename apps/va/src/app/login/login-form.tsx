@@ -3,9 +3,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createBrowserSupabase, signInWithGoogle, signInWithMagicLink } from "@vabrato/lib";
 import { Logo } from "@vabrato/ui/web";
-import { btnPrimary, btnSecondary, errorCls, inputCls, labelCls } from "@/components/ui";
+import { btnPrimary, btnSecondary, errorCls, inputCls, labelCls, linkAction } from "@/components/ui";
 
-export function LoginForm() {
+export function LoginForm({ demo = false }: { demo?: boolean }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +91,14 @@ export function LoginForm() {
           </p>
         )}
       </section>
+
+      {demo && (
+        <p className="mt-6 text-center">
+          <a href="/demo" className={linkAction}>
+            Demo sign-in
+          </a>
+        </p>
+      )}
     </main>
   );
 }

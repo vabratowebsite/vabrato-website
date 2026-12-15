@@ -1,6 +1,6 @@
 # Project Status
 
-> Last updated: 2026-12-15 (site check and fixes). Update this file when a phase completes or a blocker changes.
+> Last updated: 2026-12-15 (site check fixes are live; demo sign-in shipped, off until an admin creates a link). Update this file when a phase completes or a blocker changes.
 
 ## What this is
 
@@ -2794,8 +2794,60 @@ So the team can click through every part of the product before launch. Owner ans
 - **Old `/blog/<post>` addresses redirect to `/insights/<post>`.** Two copied posts link to each other that way and ended on "page not found". `lib/live/posts.test.ts` follows every page link inside the 46 copied posts through the redirects and fails on a dead one.
 - **Next.js 15.5.20 to 15.5.29** in both apps. `pnpm audit --prod` went from 28 advisories (3 critical) to 11 (none critical, none in Next). The rest are in nanoid, postcss, sharp and source-map-js (build tools pulled in by Next and Tailwind) and zod 3 (fixed only in zod 4).
 - **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,692 tests), and both apps build.
+- **Live (owner's OK and merged as #85, 2026-12-15), checked on the draft site:**
+  - `/`, `/about`, `/properties`, `/privacy`, `/testimonials` and `/sellers` are served from the cache (`x-vercel-cache: HIT`, 64 to 82 ms on the second request, against about half a second before);
+  - the tour form's fields are white on navy (15.63:1);
+  - both old `/blog/<post>` addresses land on their posts;
+  - the console's sign-in page loads on the new Next.js with no errors.
+- **Still built on every visit, by design of the page:** `/insights` (it reads the category from the address) and `/insights/<post>`. 0.4 to 1.6 s each. Making them static is a possible follow-up.
 - **Seen on the way, not changed:** with `site_scl_enabled` off, the SCL layout answers 404, but Next still renders the SCL page beside it, so its data is in the 404 response. Nothing reaches it today (the host isn't connected, and vabrato.com blocks `/scl`). Check the switch inside the SCL pages too before that host goes live.
 - **Still open from the check** (not part of this change): the WordPress images (waiting on R2, see "Website matched to the live www.vabrato.com"), the database advisor's performance notes (policies that call `auth.uid()` per row, foreign keys without an index), and the remaining audit advisories above.
+
+### Demo sign-in, temporary (0052; shipped 2026-12-15; off until an admin creates a link)
+- **Why:** the owner asked for "an easy way to log in one click for all kinds of logins, seller buyer, agent, va, owner" while the product is a demo, and said it is temporary. Showing each role today means signing out and in with a different Google account each time.
+- **Owner answer (2026-12-15):** build the proposal: one page with a button per role, behind a private link, with an off switch.
+- **What it is:**
+  - `console.vabrato.com/demo` lists the demo accounts, one per role. One tap signs that browser in. Owner, Agent and VA open the console; Seller and Buyer open the website portal (`/my`).
+  - Only a device that opened the **private link** sees the page. Everyone else gets "page not found", like any address the console doesn't have. The sign-in page shows a "Demo sign-in" link on an unlocked device.
+  - An admin creates the link in **Settings → Demo sign-in**. It is shown once. Opening it unlocks that device for 30 days.
+  - "Make a new link" replaces it: the old link and every device it unlocked stop working. "Turn off" stops all of it.
+  - Anyone who has the link can sign in as any of the accounts, the Owner (an admin) included. Share it like a password.
+- **How it works:**
+  - The link holds a random key (32 bytes). The database stores only its SHA-256 hash; the device keeps the key in an http-only cookie (`vabrato_demo`).
+  - The console (the only app with the service key) checks the cookie against the hash, then asks Supabase Auth for a one-time sign-in token for that one account.
+  - Staff: the console redeems the token itself and runs the usual MLS access check.
+  - Seller and Buyer: the console sends the browser to the website's `/auth/demo` with the token. The website redeems it, then asks the database whether this account is on the demo list. If not, it signs out again. The website got no service key and no new environment variable.
+- **Design and plan:** `docs/superpowers/specs/2026-12-15-demo-sign-in-design.md` (the two rejected ways: giving the website the service key, and shared passwords on the five accounts) and `docs/superpowers/plans/2026-12-15-demo-sign-in.md`.
+- **Migration 0052 (`0052_demo_sign_in.sql`):**
+  - `demo_login_gate` (one row: the link's hash, or null for off) and `demo_logins` (the accounts, one per role). RLS on, no policies, and the API roles have no table rights.
+  - Service role only: `demo_login_open`, `demo_login_accounts`, `demo_login_target`, `demo_login_fill`.
+  - Admins: `demo_login_status`, `set_demo_login` (audited as `set_demo_login`, with on or off, never the hash). Signed-in members: `is_demo_login`.
+  - `demo_login_fill()` lists the one account each role has and reports a role with none or several without guessing. The seeded demo people (ids starting `de300000-`) are never listed.
+- **Code:** `packages/lib/src/demo-sign-in.ts` (key, hash, addresses); console `lib/demo-sign-in.ts`, `lib/demo-actions.ts`, `app/demo`, `app/demo/unlock/[key]`, `app/settings/demo-sign-in.tsx`; website `member/demo.ts`, `app/auth/demo`. `verifyMlsAccess` moved to the console's `lib/mls-access.ts`.
+- **Fails closed:** a missing or old cookie, demo sign-in off, the migration not applied, or a deployment with no service key (console previews) all show "page not found". With `PUBLIC_SITE_URL` unset, the Seller and Buyer buttons fail with a message instead of sending a token to a default address. No key, hash, token or email is logged.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,757 tests, 65 new: 10 PGlite tests for the functions and rights, the rest for the helpers, the console's sign-in, link route and Settings actions, and the website's route). Both apps build, and the public pages are still Static.
+- **Walked in a real browser** (Chrome, at 390 px and 1280 px) against a local stand-in for Supabase, 52 checks:
+  - locked: `/demo` and a made-up link answer 404, and the sign-in page has no demo link;
+  - Settings: create the link, copy it, the database holds the hash and not the key;
+  - a phone opens the link: five buttons; Owner, Agent and VA land in the console; Seller and Buyer land in the website portal as that account, with no token left in the address;
+  - the website refuses a good token for an account that isn't on the list (signed out again) and a used token;
+  - "Make a new link" locks the phone and the old link, and a tap on a page left open shows "page not found"; "Turn off" locks everything, the owner's own browser included;
+  - a console started without the service key (as a preview is): `/login` works and `/demo` is 404;
+  - axe finds nothing on `/demo` or on Settings with the link shown.
+  - **Found by this run and fixed:** the locked `/demo` answer carried the page's own title ("Demo sign-in") in its source. The page has no title of its own now.
+  - **Not covered by it:** the real Supabase Auth calls (`generateLink`, `verifyOtp`). They are checked on the live console on ship day, since previews have no service key.
+- **Launch guard:** `guards.test.ts` "demo sign-in is gone before the site can be indexed" fails if the three noindex layers are lifted while either demo route is still in the repo.
+- **Shipped (owner's OK 2026-12-15):**
+  1. 0052 applied to hosted (the 52nd migration) and checked there:
+     - the seven function bodies match the file (compared by md5);
+     - anon and signed-in members can't run the four service functions, and nothing is granted to PUBLIC; signed-in members can run the other three, which check the caller themselves;
+     - both tables have RLS on, no policies and no rights for the API roles.
+  2. `select * from demo_login_fill();` listed owner, agent, va, seller and buyer. `tc` and `both` said `none` (no such accounts). Each listed account's sign-in email is the one on its profile.
+  3. Types: the hosted columns, keys and function signatures match the hand-written entries in `types.gen.ts`. Compared by query, not by regenerating the whole file.
+  4. Merged as #86. The live check (locked device, each button, "Turn off", with a temporary link that is cleared afterwards) runs right after the merge. **Its result is written on pull request 86.**
+  5. Left to the owner: sign in as admin, then Settings → Demo sign-in → "Create demo link". Until then it is off, and `/demo` is "page not found" for everyone.
+  - Seller and Buyer open the website at the address in the console's `PUBLIC_SITE_URL` (today the longer `…-vabrato-real-estate.vercel.app` address, which is public), so that is where the portal session lives.
+- **Removal (S9, before launch):** delete the code listed above and the Settings panel line, add a migration that drops the two tables and seven functions, and delete the guard test last.
 
 ### Not started
 

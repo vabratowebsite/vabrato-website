@@ -129,6 +129,24 @@ describe("member and account guards", () => {
     expect(all?.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" });
   });
 
+  // Demo sign-in (0052) is temporary: one tap signs in as a demo account.
+  // Launch (S9) lifts the three noindex layers above. While either demo
+  // sign-in route is still in the repo, all three must still be in place, so
+  // lifting them with demo sign-in left behind fails here. Delete both
+  // routes, the console's Settings panel and helpers, and add a migration
+  // that drops what 0052 created; then this test goes too.
+  it("demo sign-in is gone before the site can be indexed", async () => {
+    const repo = join(SRC, "..", "..", "..");
+    const left = ["apps/web/src/app/auth/demo", "apps/va/src/app/demo"].filter((p) => existsSync(join(repo, p)));
+    const { default: config } = await import("../../next.config");
+    const header = ((await config.headers?.()) ?? []).find((r) => r.source === "/:path*")?.headers ?? [];
+    const notIndexed =
+      /robots: \{ index: false, follow: false \}/.test(read("app/layout.tsx")) &&
+      /disallow: "\/"/.test(read("app/robots.ts")) &&
+      header.some((h) => h.key === "X-Robots-Tag" && /noindex/.test(h.value));
+    expect(notIndexed ? [] : left, "demo sign-in must be removed before the site can be indexed").toEqual([]);
+  });
+
   it("never reads FULL data anywhere in the web app (MLS-7)", () => {
     const FULL = [/\bmls_listing_full\b/, /\bmls_members\b/, /\bmls_agent_access\b/, /@vabrato\/mls\/full/, /\bprojectFull\b/, /has_full_mls_access/];
     const hits: string[] = [];
