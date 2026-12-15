@@ -6,6 +6,7 @@ import {
   DEMO_COOKIE_MAX_AGE,
   demoOpensIn,
   demoRedeemUrl,
+  demoSiteBase,
   demoUnlockUrl,
   hashDemoKey,
   isDemoKey,
@@ -113,6 +114,13 @@ describe("the hand-off to the website", () => {
     for (const origin of [undefined, null, "", "   ", "x.test", "/relative", "javascript:alert(1)", "ftp://x.test"]) {
       expect(demoRedeemUrl(origin, TOKEN, "magiclink")).toBeNull();
     }
+  });
+
+  it("knows a usable website address before any token exists", () => {
+    expect(demoSiteBase("https://x.test/")).toBe("https://x.test");
+    expect(demoSiteBase("http://localhost:3003")).toBe("http://localhost:3003");
+    expect(demoSiteBase("https://x.test/base/?a=b#c")).toBe("https://x.test/base");
+    for (const origin of [undefined, null, "", "   ", "x.test", "/relative", "javascript:alert(1)", "ftp://x.test"]) expect(demoSiteBase(origin)).toBeNull();
   });
 
   it("gives no address for a token or type that is not ours", () => {

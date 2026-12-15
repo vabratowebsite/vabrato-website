@@ -62,12 +62,11 @@ export function isDemoOtpType(v: unknown): v is DemoOtpType {
 }
 
 /**
- * Where the console sends a browser to finish signing in on the website.
- * Null, never a guess, when the website's address is missing or isn't a web
- * address: a one-time token must not be sent to a host nobody configured.
+ * The website's address, tidied, or null when it is missing or isn't a web
+ * address. The console checks this before it asks for a token: a one-time
+ * token must never be sent to a host nobody configured.
  */
-export function demoRedeemUrl(siteOrigin: string | null | undefined, tokenHash: string, type: string): string | null {
-  if (!isDemoTokenHash(tokenHash) || !isDemoOtpType(type)) return null;
+export function demoSiteBase(siteOrigin: string | null | undefined): string | null {
   let site: URL;
   try {
     site = new URL((siteOrigin ?? "").trim());
@@ -75,5 +74,12 @@ export function demoRedeemUrl(siteOrigin: string | null | undefined, tokenHash: 
     return null;
   }
   if (site.protocol !== "https:" && site.protocol !== "http:") return null;
-  return `${site.origin}${withoutTrailingSlash(site.pathname)}/auth/demo?token_hash=${tokenHash}&type=${type}`;
+  return `${site.origin}${withoutTrailingSlash(site.pathname)}`;
+}
+
+/** Where the console sends a browser to finish signing in on the website; null when there is no usable address, token or type. */
+export function demoRedeemUrl(siteOrigin: string | null | undefined, tokenHash: string, type: string): string | null {
+  const base = demoSiteBase(siteOrigin);
+  if (!base || !isDemoTokenHash(tokenHash) || !isDemoOtpType(type)) return null;
+  return `${base}/auth/demo?token_hash=${tokenHash}&type=${type}`;
 }
