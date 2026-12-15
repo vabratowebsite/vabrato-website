@@ -909,6 +909,64 @@ export type Database = {
           },
         ]
       }
+      demo_login_gate: {
+        Row: {
+          key_hash: string | null
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          key_hash?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          key_hash?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_login_gate_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      demo_logins: {
+        Row: {
+          key: string
+          label: string
+          profile_id: string
+          sort: number
+        }
+        Insert: {
+          key: string
+          label: string
+          profile_id: string
+          sort?: number
+        }
+        Update: {
+          key?: string
+          label?: string
+          profile_id?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_logins_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_flags: {
         Row: {
           description: string
@@ -2697,6 +2755,30 @@ export type Database = {
       }
       decide_member_todo: { Args: { p_approve: boolean; p_id: string }; Returns: undefined }
       delete_my_assistant_data: { Args: never; Returns: number }
+      demo_login_accounts: {
+        Args: { p_key_hash: string }
+        Returns: {
+          key: string
+          label: string
+          role: Database["public"]["Enums"]["user_role"]
+        }[]
+      }
+      demo_login_fill: {
+        Args: never
+        Returns: {
+          key: string
+          outcome: string
+        }[]
+      }
+      demo_login_open: { Args: { p_key_hash: string }; Returns: boolean }
+      demo_login_status: { Args: never; Returns: Json }
+      demo_login_target: {
+        Args: { p_key: string; p_key_hash: string }
+        Returns: {
+          email: string
+          role: Database["public"]["Enums"]["user_role"]
+        }[]
+      }
       flag_enabled: { Args: { p_key: string }; Returns: boolean }
       has_deal_access: { Args: { p_deal_id: string }; Returns: boolean }
       has_full_mls_access: { Args: never; Returns: boolean }
@@ -2708,6 +2790,7 @@ export type Database = {
         Args: { p_deal: string; p_document: string }
         Returns: boolean
       }
+      is_demo_login: { Args: never; Returns: boolean }
       is_staff: { Args: never; Returns: boolean }
       lead_admin_away_now: { Args: never; Returns: boolean }
       lead_routing_unset: { Args: never; Returns: boolean }
@@ -2929,6 +3012,7 @@ export type Database = {
       set_ai_limits: { Args: { p_monthly_budget_usd?: number; p_requests_member?: number; p_requests_staff?: number; p_tokens_member?: number; p_tokens_staff?: number }; Returns: undefined }
       set_alert_emails: { Args: { p_on: boolean }; Returns: undefined }
       set_buyer_agreement: { Args: { p_member: string; p_on_file: boolean }; Returns: undefined }
+      set_demo_login: { Args: { p_key_hash: string }; Returns: undefined }
       set_lead_admin_away: { Args: { p_away: boolean; p_until?: string }; Returns: undefined }
       set_appointment_content: { Args: { p_content: Json; p_id: string }; Returns: Json }
       set_google_calendar_email: { Args: { p_email: string; p_profile: string }; Returns: undefined }
