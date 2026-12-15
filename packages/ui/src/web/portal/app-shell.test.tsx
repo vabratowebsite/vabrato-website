@@ -1,0 +1,51 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { AppShell } from "./AppShell";
+
+const primary = [
+  { key: "seller", label: "My sale", href: "/my/seller", current: true },
+  { key: "more", label: "More", href: "/my/more" },
+];
+const base = { navLabel: "Portal", primary, title: "14 days to closing", homeHref: "/my/seller" } as const;
+
+describe("AppShell", () => {
+  it("renders the title as the only h1 inside main's column, with the eyebrow", () => {
+    render(<AppShell {...base} variant="top" eyebrow="Seller portal · 88 Hillcrest Dr (sample)">body</AppShell>);
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["14 days to closing"]);
+    expect(screen.getByText("Seller portal · 88 Hillcrest Dr (sample)")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveTextContent("body");
+  });
+  it("links the logo to the person's home", () => {
+    render(<AppShell {...base} variant="top">body</AppShell>);
+    expect(screen.getByRole("link", { name: "Vabrato Real Estate Services, home" })).toHaveAttribute("href", "/my/seller");
+  });
+  it("renders the phone bar and the desktop nav from the same items by default", () => {
+    render(<AppShell {...base} variant="top">body</AppShell>);
+    const navs = screen.getAllByRole("navigation", { name: "Portal" });
+    expect(navs).toHaveLength(2);
+    for (const n of navs) expect(within(n).getAllByRole("link").map((l) => l.textContent)).toEqual(["My sale", "More"]);
+  });
+  it("uses `desktop` for the sidebar and shows the side footer only in the side variant", () => {
+    const desktop = [...primary, { key: "members", label: "Members", href: "/members" }];
+    const { rerender } = render(<AppShell {...base} variant="side" desktop={desktop} sideFooter={<p>Signed in as Mark</p>}>body</AppShell>);
+    expect(screen.getByText("Signed in as Mark")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Members" })).toHaveLength(1);
+    rerender(<AppShell {...base} variant="top" sideFooter={<p>Signed in as Mark</p>}>body</AppShell>);
+    expect(screen.queryByText("Signed in as Mark")).not.toBeInTheDocument();
+  });
+  it("renders the section row only when given two or more sections", () => {
+    const sections = [{ key: "saved", label: "Homes", href: "/my/saved", current: true }, { key: "searches", label: "Searches", href: "/my/searches" }];
+    render(<AppShell {...base} variant="top" sections={sections} sectionsLabel="Saved">body</AppShell>);
+    expect(within(screen.getByRole("navigation", { name: "Saved" })).getAllByRole("link")).toHaveLength(2);
+  });
+  it("leaves room for the fixed bar below md", () => {
+    const { container } = render(<AppShell {...base} variant="top">body</AppShell>);
+    expect(container.firstElementChild?.className).toMatch(/pb-\[calc\(64px\+env\(safe-area-inset-bottom\)\)\]/);
+    expect(container.firstElementChild?.className).toMatch(/md:pb-0/);
+  });
+  it("embedded: no main landmark and the title is an h2", () => {
+    render(<AppShell {...base} variant="top" embedded>body</AppShell>);
+    expect(screen.queryByRole("main")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "14 days to closing" })).toBeInTheDocument();
+  });
+});

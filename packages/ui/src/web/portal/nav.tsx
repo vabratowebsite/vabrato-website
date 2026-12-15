@@ -162,8 +162,8 @@ export function SideNav({ items, label, LinkComponent: L = "a" }: NavProps) {
 export function SectionTabs({ items, label, LinkComponent: L = "a" }: NavProps) {
   if (items.length < 2) return null;
   return (
-    <nav aria-label={label} className="border-b border-line bg-white">
-      <ul className="flex gap-1 overflow-x-auto whitespace-nowrap px-2 md:px-7">
+    <nav aria-label={label}>
+      <ul className="flex gap-1 overflow-x-auto whitespace-nowrap px-1 md:px-6">
         {items.map((it) => (
           <li key={it.key} className="flex flex-none">
             <L

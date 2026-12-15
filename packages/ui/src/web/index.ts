@@ -45,6 +45,7 @@ export * from "./portal/PortalShell";
 export * from "./portal/Avatar";
 export * from "./portal/nav";
 export * from "./portal/MoreList";
+export * from "./portal/AppShell";
 export * from "./portal/Panel";
 export * from "./portal/Pill";
 export * from "./portal/OwnerChip";
