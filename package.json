@@ -17,7 +17,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "eslint": "^9",
-    "eslint-config-next": "~15.5.20",
+    "eslint-config-next": "~15.5.29",
     "prettier": "^3.4.2",
     "typescript": "^5.7.3",
     "vitest": "^2.1.9"
