@@ -1,6 +1,6 @@
 # Project Status
 
-> Last updated: 2026-11-10 (S4 public website). Update this file when a phase completes or a blocker changes.
+> Last updated: 2026-12-15 (site check and fixes). Update this file when a phase completes or a blocker changes.
 
 ## What this is
 
@@ -2782,6 +2782,20 @@ So the team can click through every part of the product before launch. Owner ans
     - a change to the body was refused.
 
   Security advisor: `set_appointment_content` joins the signed-in callable list (it checks staff access itself); nothing new for signed-out visitors. Nothing to do in Google Cloud.
+
+### Site check and fixes (2026-12-15)
+- **Why:** the owner asked for a check of the whole project for bugs and improvements, then asked for these four to be fixed first (owner answer 2026-12-15: "fix those first").
+- **Public pages are cached again.** Every public page was rendered on each visit (`Cache-Control: private, no-store`, `x-vercel-cache: MISS`, 0.3 to 0.8 s each), and the build listed them all as Dynamic, although the pages ask for a 15-minute cache.
+  - **Cause:** `app/not-found.tsx` read `headers()` to tell homes.sancarloslife.com from vabrato.com. Next renders the root not-found page as part of every page, so that read made the whole site dynamic.
+  - **Fix:** the root not-found page reads nothing from the request. homes.sancarloslife.com gets its own pages without it: `(sancarloslife)/not-found.tsx` while `site_scl_enabled` is off, and `scl/[...rest]`, which sends every other address on that host to `notFound()`.
+  - **Rule from now on:** no `headers()`, `cookies()` or other request data in the root layout, the root not-found page, the `(site)` layout or `SiteChrome`. `app/not-found.test.ts` renders these with no request, so a request read fails it.
+  - **Checked:** a production build against a stand-in database lists `/`, `/about`, `/properties`, `/testimonials`, `/transform`, the guide pages and the legal pages as Static again (`s-maxage=900`, or a year where the page has no data). Both hosts get the right not-found page with the switch off and on.
+- **The tour form on listing pages is readable.** Name, email and phone typed into "Schedule a private tour" were near-black on the navy card (1.07:1), and the focus underline was navy on navy. `components/forms/fields.tsx` now takes the tone for the control too: white text, caret and focus line on navy, unchanged on white. `fields.test.ts` computes the contrast from the design tokens (4.5:1 text, 3:1 focus line).
+- **Old `/blog/<post>` addresses redirect to `/insights/<post>`.** Two copied posts link to each other that way and ended on "page not found". `lib/live/posts.test.ts` follows every page link inside the 46 copied posts through the redirects and fails on a dead one.
+- **Next.js 15.5.20 to 15.5.29** in both apps. `pnpm audit --prod` went from 28 advisories (3 critical) to 11 (none critical, none in Next). The rest are in nanoid, postcss, sharp and source-map-js (build tools pulled in by Next and Tailwind) and zod 3 (fixed only in zod 4).
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,692 tests), and both apps build.
+- **Seen on the way, not changed:** with `site_scl_enabled` off, the SCL layout answers 404, but Next still renders the SCL page beside it, so its data is in the 404 response. Nothing reaches it today (the host isn't connected, and vabrato.com blocks `/scl`). Check the switch inside the SCL pages too before that host goes live.
+- **Still open from the check** (not part of this change): the WordPress images (waiting on R2, see "Website matched to the live www.vabrato.com"), the database advisor's performance notes (policies that call `auth.uid()` per row, foreign keys without an index), and the remaining audit advisories above.
 
 ### Not started
 
