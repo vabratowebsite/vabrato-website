@@ -2908,7 +2908,7 @@ So the team can click through every part of the product before launch. Owner ans
   4. Until the MLS feed is live, a brand panel stands in for home photos, not the owner's own photos on demo listings (matters from stage 2).
 - **Next:** stage 2 seller home, stage 3 buyer home, stage 4 console Today and lists, stage 5 smaller fixes. Each gets its own plan.
 
-### Portal and console redesign, stage 2: the seller home (built 2026-12-16; branch `feat/seller-home`; not live until merged)
+### Portal and console redesign, stage 2: the seller home (built and merged 2026-12-16; pull request #92; live)
 - **Owner answers (2026-12-16):** "Ok start 2", then "Yes" to the plan.
 - **Plan:** `docs/superpowers/plans/2026-12-16-seller-home.md`; the spec's seller home section was revised with the plan's rulings.
 - **What changes on `/my/seller`:**
@@ -2934,7 +2934,33 @@ So the team can click through every part of the product before launch. Owner ans
 - **Found, not changed (for stage 5):**
   - axe flags the avatar link in the top bar (stage 1, every page): its spoken name "Account and alerts, signed in as …" does not include the initials shown (WCAG 2.5.3, label in name).
   - On `/my/messages` the agent card's Message button links to the page you are on.
-- **Not live yet.** Merging the pull request deploys both production sites; it waits for the owner's OK. On the live site the fan panel shows until the MLS feed supplies photos, and the agent card shows initials until a photo is uploaded in the console.
+- **Live since 2026-12-16** (owner's "Merge"; merge commit `5211081`). Both production builds ready on it, CI green, no runtime errors afterwards; the style guide's seller header sample shows on the live draft, signed out; `/my/seller` still sends a signed-out visitor to sign-in. Not checked on the live site: the signed-in seller home (the owner's look). The fan panel shows until the MLS feed supplies photos, and the agent card shows initials until a photo is uploaded in the console.
+
+### Portal and console redesign, stage 3: the buyer home (built 2026-12-16; branch `feat/buyer-home`; not live until merged)
+- **Owner answers (2026-12-16):** "Ok" after stage 2, then "Yes" to the plan.
+- **Plan:** `docs/superpowers/plans/2026-12-16-buyer-home.md`; its rulings are recorded in the spec's buyer home section.
+- **What changes on `/my/buyer`:**
+  - A navy band in place of the plain title: a greeting by the time of day in California ("Good evening, Bea") and four numbers that are links: Saved homes (to Saved), New updates (to What changed; gold when there is something new), Tours (requests waiting or confirmed; to Tours), Pursuing (homes not purchased or lost; to the list below).
+  - "Homes I'm pursuing" as cards: the listing's photo (drawn panel without one), the address as the card's link, price with beds and baths, up to two tags (the newest price alert for that home, the next open house), and a five-step bar from Watching to Purchased. A lost home shows the word "Lost". Another broker's listing shows the IDX mark and "Listing courtesy of …". Homes still pursued come first, then purchased, then lost.
+  - "Track a home" behind a button under the cards (the same form as before).
+  - "What changed": the three latest changes and "All activity".
+  - A buyer with no saved homes, saved searches, tracked homes or tour requests sees the greeting and three first steps (search homes, save homes and searches, track a home found elsewhere) instead.
+  - The "Saved homes" and "Saved searches" panels left the home (the Saved tab has both). The agent card at the foot is stage 2's.
+- **How it is built:**
+  - `packages/ui`: `PortalBand`, `StatLinks` (stage 4 can reuse its light tone), `PursuitCard`, and a `bar` variant of `StatusLadder` that keeps its list for screen readers (the chips stay the default elsewhere). The style guide shows a sample (`/styleguide#buyer-home`).
+  - `apps/web/src/member/buyer.ts`: pure helpers with tests (greeting, card order, counts, first-steps test, card views). `FeedItem` gains `listingKey`.
+  - Card data only through `listing_cards`; photos only through `resolveListingPhoto`; the MLS notice whenever card data or the change list shows. A guard test keeps those rules, the disclosure and the panels' removal.
+  - The "never confirms a tour" guard (review item 16) now lets the buyer home and its helper read a tour's status (to count open tours) and fails any of them that could write it; both directions were checked by breaking the code on purpose.
+  - No migrations, no policy changes, no new dependencies.
+- **Rulings (each in the plan, with its cost):** greeting by time of day; what each number counts; card order; at most two tags, the price tag in the change list's words (no "down by" amount: the old price is not stored); the address is the card's link and the thumbnail is decorative; first steps also need no tour requests; the change list stays as it is; the bar is a new variant; no-photo panel instead of the placeholder; Track a home under the cards.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,896 tests), and the web app builds.
+- **Walked in a real browser** (Chrome) against a local stand-in for Supabase with a fictional buyer: six tracked homes in every state (our listing with an open house, another broker's with a price drop, a typed address, a listing that left the market, purchased, lost), and a buyer with nothing yet; at 320, 390 and 1440 px and at 200% text. No sideways scrolling, no broken images, one `h1`, focus never under a bar, no console errors; Track a home opens its form; the style guide sample shows signed out.
+- **Screenshots:** `docs/screenshots/redesign-3/` (before and after; fictional data and drawn images only).
+- **Review:** the whole branch was reviewed by its author in a separate pass, not by a second reviewer. No critical or important findings.
+- **Found, not changed (for stage 5):**
+  - The "What changed" list names another broker in words but without the IDX mark.
+  - Its address links are text-height inside a sentence (allowed, but small to tap).
+- **Not live yet.** Merging the pull request deploys both production sites; it waits for the owner's OK.
 
 ### Not started
 
