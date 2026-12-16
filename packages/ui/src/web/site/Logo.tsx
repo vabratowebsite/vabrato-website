@@ -16,8 +16,10 @@ export function Logo({ src, tone = "light", size = "md", className }: LogoProps)
   const s = scale[size];
   if (src) {
     return (
+      // The inline style matters: CSS resets set img { height: auto }, which
+      // beats the height attribute and would show the file at its full size.
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt="Vabrato Real Estate Services" height={56 * s} className={className} />
+      <img src={src} alt="Vabrato Real Estate Services" height={56 * s} style={{ height: 56 * s, width: "auto" }} className={className} />
     );
   }
   return (
