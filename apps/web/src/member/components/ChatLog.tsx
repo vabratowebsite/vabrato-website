@@ -38,7 +38,16 @@ export function ChatLog({ label, count, children }: { label: string; count: numb
     };
     fit();
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    // Fonts and long messages settle after the first paint: stay at the newest while following.
+    const content = el.firstElementChild;
+    const settle = new ResizeObserver(() => {
+      if (following.current) el.scrollTop = el.scrollHeight;
+    });
+    if (content) settle.observe(content);
+    return () => {
+      window.removeEventListener("resize", fit);
+      settle.disconnect();
+    };
   }, []);
 
   useEffect(() => {

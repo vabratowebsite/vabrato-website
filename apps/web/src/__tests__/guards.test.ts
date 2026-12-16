@@ -434,5 +434,9 @@ describe("redesign stage 5", () => {
     // (a sticky box covered the newest messages, so there is none).
     expect(read("member/components/ChatLog.tsx")).toMatch(/fitLogHeight\(/);
     expect(page).not.toMatch(/\bsticky\b/);
+    // A compact box (two lines, Send beside it), so it fits above the tab bar on a phone's first screen.
+    const form = read("member/components/MessageForm.tsx");
+    expect(form).toMatch(/rows=\{2\}/);
+    expect(form).toMatch(/<div className="flex items-end gap-3">/);
   });
 });

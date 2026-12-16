@@ -20,9 +20,12 @@ export function MessageForm({ defaultValue = "" }: { defaultValue?: string }) {
       <label htmlFor="message-body" className="block text-body-sm font-medium text-ink">
         Message your agent
       </label>
-      <textarea id="message-body" name="body" rows={4} maxLength={4000} required defaultValue={defaultValue} className="block w-full border border-muted bg-white px-3 py-2 text-body text-ink focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy" />
+      {/* Compact (two lines, Send beside it) so it fits above the tab bar on a phone's first screen (redesign stage 5). */}
+      <div className="flex items-end gap-3">
+        <textarea id="message-body" name="body" rows={2} maxLength={4000} required defaultValue={defaultValue} className="block min-w-0 flex-1 border border-muted bg-white px-3 py-2 text-body text-ink focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy md:min-h-[96px]" />
+        <SubmitButton pending={pending}>Send</SubmitButton>
+      </div>
       <FormMessage status={state.status} message={state.message} />
-      <SubmitButton pending={pending}>Send</SubmitButton>
     </form>
   );
 }
