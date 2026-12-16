@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { TabBar } from "@vabrato/ui/web";
 import { useSignedIn } from "../hooks";
@@ -16,7 +17,8 @@ import type { MemberRole } from "../roles";
 // Public pages are static and cached, so this is a client island: it asks
 // /api/my/nav for the role and the unread count only when the browser holds
 // a sign-in cookie and only on those pages. A signed-out visitor makes no
-// request and gets no bar.
+// request and gets no bar. The bar is hidden from tablet width up, so on a
+// computer it asks nothing either (redesign stage 5).
 
 interface NavAnswer {
   role: MemberRole | null;
@@ -30,11 +32,25 @@ async function fetchNav(): Promise<NavAnswer> {
   return (await res.json()) as NavAnswer;
 }
 
+/** True below tablet width (where the bar shows). Starts false, so the server and the first paint agree; follows a rotation. */
+function usePhoneWidth(): boolean {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return phone;
+}
+
 export function MemberTabBar() {
   const pathname = usePathname() ?? "/";
   const signedIn = useSignedIn();
   const onPage = carriesMemberTabs(pathname);
-  const { data } = useQuery({ queryKey: ["my", "nav"], queryFn: fetchNav, enabled: signedIn === true && onPage });
+  const phone = usePhoneWidth();
+  const { data } = useQuery({ queryKey: ["my", "nav"], queryFn: fetchNav, enabled: signedIn === true && onPage && phone });
   const tabs = data?.role ? publicTabs(pathname, { role: data.role, unreadMessages: data.unreadMessages ?? 0 }) : null;
   if (!tabs) return null;
   return (

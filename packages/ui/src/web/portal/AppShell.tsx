@@ -104,10 +104,11 @@ export function AppShell({
           <div data-page-header="">{header}</div>
         ) : (
           <div data-page-header="" className="border-b border-line bg-white">
-            <div className={cx("flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 py-4 md:px-9 md:py-5", column)}>
+            <div className={cx("flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 py-3 md:px-9 md:py-5", column)}>
               <div className="min-w-0">
                 {eyebrow && <p className="font-body text-label font-medium uppercase tracking-wide text-gold-ink">{eyebrow}</p>}
-                <H className="font-display text-display-sm uppercase text-navy">{title}</H>
+                {/* Shorter on a phone (redesign stage 5). */}
+                <H className="font-display text-subhead-lg uppercase text-navy md:text-display-sm">{title}</H>
               </div>
               {pageActions && (
                 <div data-page-actions="" className="flex max-w-full flex-wrap items-center gap-3">

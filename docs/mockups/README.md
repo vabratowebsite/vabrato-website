@@ -4,7 +4,7 @@ Design reference for the Vabrato website, member portal, agent console and app. 
 
 **MLS-safe copies.** The repo is public, so these versions use fictional addresses, prices and listing numbers, and grey "LISTING PHOTO (FROM MLS FEED)" placeholders where real listing photos appear on the live site. Team photos and site banner images are Vabrato's own. Names, client data and stats are samples.
 
-**Frame replaced (2026-12-16).** The navy sidebar in 05, 06 and 07 is replaced by the five-item menu in `docs/superpowers/specs/2026-12-16-portal-console-redesign-design.md` (owner decision). The page layouts inside the frame stay the reference until redesign stages 2 to 4.
+**Frame replaced (2026-12-16).** The navy sidebar in 05, 06 and 07 is replaced by the five-item menu in `docs/superpowers/specs/2026-12-16-portal-console-redesign-design.md` (owner decision). Since redesign stage 5, 12 to 15 are the reference for the menu, the seller and buyer homes and the console's Today; 05 to 07 still describe the rest of each page. 12 to 15 are cut from the redesign screenshots in `docs/screenshots/redesign-1/` to `redesign-4/`: made-up people, addresses and drawn houses only, no MLS data or real photos.
 
 | File | Screen | Notes |
 |---|---|---|
@@ -20,3 +20,7 @@ Design reference for the Vabrato website, member portal, agent console and app. 
 | 09-agent-mark-martinho.jpg | /team/mark-martinho | Today's profile layout and copy plus live stats, Book a call, video, listings and sales by agent ID, reviews, Ask-the-agent FAQ |
 | 10-agent-viv-kelvin.jpg | /team/viv-kelvin | Same template |
 | 11-ai-assistant-seller.jpg | /my "Ask Vabrato" | Member AI assistant under SPEC `<ai_rules>`: document summary with page refs, suggested to-dos, member-sent drafts, labeled AI concepts |
+| 12-menu.jpg | Portal and console frame | Five-item tab bar on a phone, More list, section row, console sidebar on a computer (redesign stage 1) |
+| 13-seller-home.jpg | /my/seller | Photo and countdown band, steps done, wiring banner, next step, to-dos, numbers (redesign stage 2) |
+| 14-buyer-home.jpg | /my/buyer | Greeting and four linked numbers, homes pursued as photo cards with the five-step bar, IDX mark and listing broker, Track a home (redesign stage 3) |
+| 15-console-today.jpg | Console Today | Band with four linked numbers, Needs you today (most urgent first), later to-dos, closing soon, open houses this week (redesign stage 4) |

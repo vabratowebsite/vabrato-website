@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Profile } from "@vabrato/db";
-import { AppShell, AvatarLink, SparkleIcon, cx, focusDark, focusLight } from "@vabrato/ui/web";
+import { AppShell, AvatarLink, SparkleIcon, cx, focusDark, focusLight, initials } from "@vabrato/ui/web";
 import { signOutAction } from "@/lib/actions";
-import { consoleMenu, consoleSectionLabel, initials, signedInAs, type ConsolePage } from "@/lib/nav";
+import { consoleMenu, consoleSectionLabel, signedInAs, type ConsolePage } from "@/lib/nav";
 import { consoleIcon } from "@/lib/nav-icons";
 import { NotificationBell } from "./notification-bell";
 import { supabaseServer } from "@/lib/supabase-server";

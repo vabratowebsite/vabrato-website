@@ -362,7 +362,7 @@ describe("portal frame guards (redesign stage 1)", () => {
   });
 
   it("the portal has a loading screen and an error screen that leak nothing", () => {
-    const loading = readFileSync(join(SRC, "app/my/loading.tsx"), "utf8");
+    const loading = readFileSync(join(SRC, "member/components/PortalLoading.tsx"), "utf8");
     const error = readFileSync(join(SRC, "app/my/error.tsx"), "utf8");
     expect(loading).toMatch(/aria-busy/);
     expect(loading).not.toMatch(/supabase|requirePortalMember/);
@@ -424,6 +424,10 @@ describe("portal frame guards (redesign stage 1)", () => {
 
 describe("redesign stage 5", () => {
   const read = (p: string) => readFileSync(join(SRC, p), "utf8");
+  it("the price history scrolls in its own region on a phone", () => {
+    const src = read("member/components/PriceHistory.tsx");
+    expect(src.slice(src.indexOf("function History"))).toMatch(/<div className="mt-4 overflow-x-auto[^"]*" tabIndex=\{0\} role="region" aria-label="Price and sale history"/);
+  });
   it("Messages works as a chat", () => {
     const page = read("app/my/messages/page.tsx");
     expect(page).toMatch(/loadChat\(supabase, profile\.id\)/); // the newest 200, marked read only when the team's are unread
@@ -445,5 +449,30 @@ describe("redesign stage 5", () => {
     const form = read("member/components/MessageForm.tsx");
     expect(form).toMatch(/rows=\{2\}/);
     expect(form).toMatch(/<div className="flex items-end gap-3">/);
+  });
+  it("the portal footer's Privacy and Terms links are at least 24 px tall; no Message button on Messages", () => {
+    const shell = read("member/components/MemberShell.tsx");
+    for (const href of ["/privacy", "/terms"]) expect(shell).toMatch(new RegExp(`href="${href}" className="[^"]*min-h-\\[24px\\]`));
+    expect(shell).toMatch(/showMessage=\{current !== "messages"\}/);
+  });
+  it("the loading placeholder only where the frame is", () => {
+    const my = join(SRC, "app/my");
+    expect(existsSync(join(my, "loading.tsx"))).toBe(false); // /my only redirects
+    expect(existsSync(join(my, "welcome/loading.tsx"))).toBe(false); // no frame there
+    const framed = readdirSync(my).filter(
+      (n) => statSync(join(my, n)).isDirectory() && [...files(join(my, n))].some((f) => f.endsWith("page.tsx") && /<MemberShell\b/.test(readFileSync(f, "utf8"))),
+    );
+    expect(framed.length).toBeGreaterThan(15);
+    const missing = framed.filter((n) => !/PortalLoading as default/.test(existsSync(join(my, n, "loading.tsx")) ? readFileSync(join(my, n, "loading.tsx"), "utf8") : ""));
+    expect(missing).toEqual([]);
+  });
+  it("the tab bar on search and listing pages asks for the menu only on a phone", () => {
+    const bar = read("member/components/MemberTabBar.tsx");
+    expect(bar).toMatch(/matchMedia\("\(max-width: 767px\)"\)/);
+    expect(bar).toMatch(/addEventListener\("change"/); // follows a rotation
+    expect(bar).toMatch(/enabled: signedIn === true && onPage && phone/);
+  });
+  it("initials live in one place", () => {
+    for (const f of ["member/nav.ts", "../../va/src/lib/nav.ts"]) expect(read(f)).not.toMatch(/function initials/);
   });
 });

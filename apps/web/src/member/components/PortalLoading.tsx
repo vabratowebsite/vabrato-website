@@ -2,8 +2,10 @@ import { Logo } from "@vabrato/ui/web";
 
 // Shown while a portal page loads (redesign stage 1). It knows nothing about
 // the person: the logo, grey placeholders and the outline of the bottom bar,
-// so the frame does not jump when the page arrives.
-export default function PortalLoading() {
+// so the frame does not jump when the page arrives. Since stage 5 each framed
+// section re-exports it from its own loading.tsx, so /my (which only
+// redirects) and /my/welcome (no frame) show nothing first.
+export function PortalLoading() {
   return (
     <div aria-busy="true" className="min-h-screen bg-soft pb-16 md:pb-0">
       <p role="status" className="sr-only">

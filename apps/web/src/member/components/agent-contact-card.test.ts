@@ -11,6 +11,10 @@ const html = (a: AgentCard | null) => renderToStaticMarkup(createElement(AgentCo
 const MESSAGE = /<a[^>]*href="\/my\/messages"[^>]*>.*?Message.*?<\/a>/s;
 
 describe("AgentContactCard", () => {
+  it("has no Message button on the Messages page (redesign stage 5)", () => {
+    expect(renderToStaticMarkup(createElement(AgentContactCard, { agent, supabaseUrl: DB, showMessage: false }))).not.toMatch(MESSAGE);
+    expect(renderToStaticMarkup(createElement(AgentContactCard, { agent: null, supabaseUrl: DB, showMessage: false }))).not.toMatch(MESSAGE);
+  });
   it("shows the agent's uploaded photo, a Message button and the phone", () => {
     const out = html(agent);
     expect(out).toContain(`src="${DB}/storage/v1/object/public/agent-photos/${PHOTO}"`);

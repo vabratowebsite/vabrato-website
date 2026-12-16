@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials, memberHrefs, memberNav, memberSections, memberTab } from "./nav";
+import { memberHrefs, memberNav, memberSections, memberTab } from "./nav";
 
 const ALL = { vow: true, assistant: true, todos: true, drafts: true, flyers: true } as const;
 const labels = (r: Parameters<typeof memberNav>[0]) => memberNav(r).primary.map((i) => `${i.label} ${i.href}`);
@@ -74,9 +74,4 @@ describe("section rows", () => {
   });
 });
 
-describe("initials", () => {
-  it("uses the first and last name, and falls back to the email", () => {
-    expect(initials("Jordan Lee Example", "j@example.test")).toBe("JE");
-    expect(initials("", "avery@example.test")).toBe("A");
-  });
-});
+// initials() moved to @vabrato/ui (redesign stage 5); its cases are in avatar.test.tsx.
