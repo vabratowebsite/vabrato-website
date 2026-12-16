@@ -7,6 +7,8 @@ import { consoleMenu, signedInAs } from "@/lib/nav";
 import { consoleIcon } from "@/lib/nav-icons";
 import { requireSignIn } from "@/lib/staff";
 
+export const metadata = { title: "More" };
+
 // "More" (redesign stage 1): the console pages that the five tabs of a phone
 // do not reach, then who is signed in and Sign out. It reads nothing of its
 // own. On a computer the sidebar already reaches everything; this page still

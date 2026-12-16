@@ -15,6 +15,8 @@ import { importReadiness } from "@/lib/imports";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Deal documents" };
+
 // Documents (S6b PR 7a): the deal's files, the checklist for its seller type
 // and what's missing. Uploads are staff-only until someone shares one with
 // the seller (owner decision 2026-11-12). The sellers' own uploads count

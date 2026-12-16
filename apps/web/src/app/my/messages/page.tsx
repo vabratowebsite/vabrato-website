@@ -3,6 +3,8 @@ import { MemberShell } from "@/member/components/MemberShell";
 import { MessageForm } from "@/member/components/MessageForm";
 import { assignedAgent, requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "Messages" };
+
 // Messages with the member's Vabrato team. Rendered as plain text (React
 // escapes it; no links or HTML are interpreted; review item 9). Staff reply
 // from the agent console. The wiring banner reminds members that wiring

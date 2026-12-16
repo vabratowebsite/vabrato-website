@@ -6,6 +6,8 @@ import { isRecipient, type DraftKind } from "@/member/assistant/kinds";
 import { requirePortalMember } from "@/member/session";
 import { fmtDay } from "@/member/view";
 
+export const metadata = { title: "My drafts" };
+
 // "My drafts" (S5b PR 3; owner answers 2026-11-14): drafts the member saved
 // from Ask Vabrato. Private to the member (their agent doesn't see them) and
 // deleted 30 days after the last edit (purge_member_drafts, 0038). The member

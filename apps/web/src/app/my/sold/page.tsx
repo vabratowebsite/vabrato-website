@@ -12,6 +12,8 @@ import { buys } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 import { soldCardProps } from "@/member/view";
 
+export const metadata = { title: "Sold near me" };
+
 // "Sold near me" (mockup 05 Explore): VOW sold search (MLS-6). Doesn't exist
 // while vow_enabled is off (review item 1); asks for the terms until accepted.
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

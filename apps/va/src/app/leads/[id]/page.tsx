@@ -17,6 +17,8 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen, leadKindLabel } from "@/lib/today";
 import { appointmentsFor, todosFor } from "@/lib/todos";
 
+export const metadata = { title: "Lead" };
+
 // One lead: contact details (staff only, behind sign-in), the request, owner
 // and status, notes, and how fast the alert email went out. RLS: the acting
 // lead admin or the assignee; anyone else gets a 404.

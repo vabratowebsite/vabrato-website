@@ -13,6 +13,8 @@ import { buys } from "@/member/roles";
 import { LISTING_KEY } from "@/member/saved";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "Compare homes" };
+
 // Compare up to 4 homes side by side (mockup 05 nav). IDX fields only; other
 // brokers' listings show the listing broker (MLS-2).
 type Props = { searchParams: Promise<{ key?: string | string[] }> };

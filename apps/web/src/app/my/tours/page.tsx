@@ -9,6 +9,8 @@ import { buys } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 import { fmtDay } from "@/member/view";
 
+export const metadata = { title: "Tours" };
+
 // Tour requests made while signed in. Never auto-confirmed: an agent confirms
 // each one (review item 16).
 const STATUS: Record<string, { label: string; tone: "neutral" | "green" | "red" | "gold" | "navy" }> = {

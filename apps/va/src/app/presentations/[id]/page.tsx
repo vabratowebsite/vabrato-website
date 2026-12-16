@@ -9,6 +9,8 @@ import type { KitView } from "@/lib/kit-actions";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Presentation" };
+
 // One presentation: edit and approve, then print (S6b PR 5).
 export const dynamic = "force-dynamic";
 

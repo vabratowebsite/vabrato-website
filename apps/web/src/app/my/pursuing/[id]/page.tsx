@@ -12,6 +12,8 @@ import { requirePortalMember } from "@/member/session";
 import { fmtDay } from "@/member/view";
 import { deleteTrackedAction, updateTrackedStatusAction } from "../actions";
 
+export const metadata = { title: "Home I'm pursuing" };
+
 // One home the buyer is pursuing: where they are (status ladder), the live
 // listing when it's linked (IDX), and activity. Moved from apps/buyer.
 type Props = { params: Promise<{ id: string }> };

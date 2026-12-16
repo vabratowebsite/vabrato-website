@@ -10,6 +10,8 @@ import { savedListings } from "@/member/listings";
 import { buys } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "Saved homes" };
+
 // Saved homes: live cards (IDX) plus saves whose listing has left the feed.
 // Only listing keys are stored, so those show without any old MLS data
 // (review item 5). MLS-1/MLS-2 on the page (review item 4).

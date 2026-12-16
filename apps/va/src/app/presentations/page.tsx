@@ -11,6 +11,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Presentations" };
+
 // Listing and buyer presentations (S6b PR 5): written by the assistant with
 // the agent's profile and Vabrato's timeline, edited and approved by the
 // agent, then printed. Each person sees their own.

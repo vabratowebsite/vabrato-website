@@ -7,6 +7,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "CMAs" };
+
 // CMAs (S6 PR 5): comparable sold listings for verified agents. Off until
 // MLSListings confirms sold data in writing (cma_enabled).
 export const dynamic = "force-dynamic";

@@ -7,6 +7,8 @@ import { NOT_THE_REPORT, groupByTrade, type ItemsContent } from "@/lib/repair-ki
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Repair bids" };
+
 // The printable bid list (S6b PR 7b): an approved list's items by trade, for
 // contractor quotes. Our code lays it out; the items are the approved list.
 // No client names or contact details; the property address only.

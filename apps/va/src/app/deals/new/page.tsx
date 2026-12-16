@@ -6,6 +6,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { IntakeForm } from "./intake-form";
 
+export const metadata = { title: "New transaction" };
+
 export const dynamic = "force-dynamic";
 // Reading a long contract can take a few minutes (the contract reader's
 // server action runs under this page's limit).

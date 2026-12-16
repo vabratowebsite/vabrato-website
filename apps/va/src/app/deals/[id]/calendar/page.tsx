@@ -6,6 +6,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { CalendarView } from "./calendar-view";
 
+export const metadata = { title: "Deal calendar" };
+
 export const dynamic = "force-dynamic";
 
 export default async function DealCalendarPage({ params }: { params: Promise<{ id: string }> }) {

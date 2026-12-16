@@ -5,6 +5,8 @@ import { demoOpen, demoService } from "@/lib/demo-sign-in";
 import { supabaseServer } from "@/lib/supabase-server";
 import { LoginForm } from "./login-form";
 
+export const metadata = { title: "Sign in" };
+
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {

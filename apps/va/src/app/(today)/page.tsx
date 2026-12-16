@@ -14,6 +14,8 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { PT, closingSoon, feedRows, needsYouToday, openHousesWithin, waitingThreads, type SyncHealth, type SyncRun } from "@/lib/today";
 import { todosForToday } from "@/lib/todos";
 
+export const metadata = { title: "Today" };
+
 // Today (redesign stage 4): the console's home answers "what needs me now".
 // The navy band with four linked numbers; Needs you today (overdue to-dos,
 // new leads, members waiting on a reply, to-dos due today); Closing soon;

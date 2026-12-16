@@ -9,6 +9,8 @@ import { sells } from "@/member/roles";
 import { activityBars, fmtCount, listingPerformance, pickDeal, sellerDeals } from "@/member/seller";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "Listing activity" };
+
 const money = (n: number) => `$${Number(n).toLocaleString("en-US")}`;
 
 // Listing activity for the seller's own listing: our site's views, saves,

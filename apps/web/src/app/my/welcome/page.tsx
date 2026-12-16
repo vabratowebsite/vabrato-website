@@ -4,6 +4,8 @@ import { OnboardingForm } from "@/member/components/AccountForms";
 import { isMemberRole } from "@/member/roles";
 import { requireMember } from "@/member/session";
 
+export const metadata = { title: "Welcome" };
+
 // Onboarding when the join choices didn't arrive with the sign-in (Google
 // from /sign-in, a lost cookie): role, details and consents, all unticked by
 // default (review item 13).

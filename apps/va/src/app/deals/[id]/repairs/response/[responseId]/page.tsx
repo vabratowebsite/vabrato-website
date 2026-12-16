@@ -6,6 +6,8 @@ import type { ResponseContent } from "@/lib/repair-kinds";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Repair response" };
+
 // A printable approved response to the buyer's request for repairs (S6b PR
 // 7b): exactly the approved text, nothing added.
 export const dynamic = "force-dynamic";

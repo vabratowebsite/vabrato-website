@@ -9,6 +9,8 @@ import { cmaRange, fmtMoney } from "@/lib/stats";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Print presentation" };
+
 // The printable presentation (S6b PR 5): the approved pages, then the agent's
 // card, Vabrato's services and the usual timeline, all from our records. A
 // presentation that isn't approved can't be printed.

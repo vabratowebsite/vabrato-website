@@ -8,6 +8,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Deletion requests" };
+
 // Account deletion queue (S5 review item 14). Admins and the acting lead
 // admin see it (RLS). Deleting the account itself is done in Supabase Auth;
 // this records that it was handled, by whom, with a note.

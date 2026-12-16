@@ -5,7 +5,8 @@ import "./globals.css";
 import { fontVariables } from "./fonts";
 
 export const metadata: Metadata = {
-  title: "Vabrato Agent Console",
+  // Each page names itself (redesign stage 5): "Leads | Vabrato Console". /demo keeps the default.
+  title: { template: "%s | Vabrato Console", default: "Vabrato Agent Console" },
   description: "Vabrato staff console: leads, members, transactions and the MLS feed",
   robots: { index: false, follow: false },
 };

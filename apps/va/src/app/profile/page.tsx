@@ -8,6 +8,8 @@ import { removePhotoAction, saveProfileAction, uploadPhotoAction } from "@/lib/p
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "My profile" };
+
 // Your public agent profile (team page and /team/<slug>). You edit it
 // directly; no approval needed (SPEC <approvals>). Mark publishes profiles
 // and links logins to them.

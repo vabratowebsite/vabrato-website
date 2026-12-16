@@ -13,6 +13,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Seller weekly report" };
+
 // One deal's weekly report: the exact email the sellers will get (static
 // template, same merge fields the database sends), then Send.
 export const dynamic = "force-dynamic";

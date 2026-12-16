@@ -17,6 +17,8 @@ import { buys, sells } from "@/member/roles";
 import { pacificToday, sellerDeals } from "@/member/seller";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "Ask Vabrato" };
+
 // Ask Vabrato, the member assistant (S5b; mockup 11). Each feature has its
 // own switch on top of the master switch; with none on, the menu item is
 // hidden and this page says so. Answers aren't kept (owner decision

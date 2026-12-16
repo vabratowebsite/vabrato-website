@@ -23,6 +23,8 @@ import { saveDraftAction } from "@/lib/content-actions";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Edit content" };
+
 // Content editor: a new draft, a draft of a live page (prefilled from what's
 // on the website), or an existing draft / sent-back revision (?rev=).
 export const dynamic = "force-dynamic";
