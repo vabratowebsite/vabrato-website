@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SectionTabs, SideNav, TabBar, TopNav, type AppNavItem } from "./nav";
@@ -38,6 +40,16 @@ describe("TabBar", () => {
   it("gives every link a 44 px target", () => {
     render(<TabBar items={items} label="Portal" />);
     for (const l of screen.getAllByRole("link")) expect(l.className).toMatch(/min-h-\[(4[4-9]|[5-9]\d)px\]/);
+  });
+  it("marks itself when fixed, so any page that shows it keeps keyboard focus clear of it", () => {
+    // The bar also appears outside the frame (search and listing pages for a
+    // signed-in member); the scroll padding must follow the bar, not the frame.
+    const { rerender } = render(<TabBar items={items} label="Portal" />);
+    expect(screen.getByRole("navigation", { name: "Portal" }).className.split(" ")).toContain("app-tab-bar");
+    rerender(<TabBar items={items} label="Portal" position="static" />);
+    expect(screen.getByRole("navigation", { name: "Portal" }).className.split(" ")).not.toContain("app-tab-bar");
+    const css = readFileSync(join(__dirname, "../../tokens/tokens.css"), "utf8");
+    expect(css).toMatch(/html:has\(\.app-tab-bar\)\s*\{[^}]*scroll-padding-bottom:\s*88px/);
   });
 });
 

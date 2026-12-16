@@ -42,3 +42,9 @@ html:has(.app-shell) {
   scroll-padding-top: 72px;
   scroll-padding-bottom: 88px;
 }
+
+/* The fixed bottom bar also appears outside the frame: on search and listing
+   pages for a signed-in member. The same clearance follows the bar. */
+html:has(.app-tab-bar) {
+  scroll-padding-bottom: 88px;
+}

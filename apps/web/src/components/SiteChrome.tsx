@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { LiveFooter } from "@/components/live/LiveFooter";
 import { LiveHeader } from "@/components/live/LiveHeader";
 import { MemberQueryProvider } from "@/member/components/MemberQueryProvider";
+import { MemberTabBar } from "@/member/components/MemberTabBar";
 import { organizationJsonLd } from "@/lib/seo";
 
 // vabrato.com chrome, in the www.vabrato.com design (header, menu, footer).
@@ -25,6 +26,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         {children}
       </main>
       <LiveFooter />
+      {/* Signed-in members keep their portal bar on search and listing pages (phones only). */}
+      <MemberTabBar />
       <JsonLd data={organizationJsonLd()} />
     </MemberQueryProvider>
   );

@@ -73,7 +73,7 @@ prototypes are being folded into web `/my` (S5). Product spec in
   BeforeAfterSlider, TestimonialCarousel, VideoGrid, NewsList, PortalPitch,
   NeighborhoodTiles, FAQAccordion with FAQPage JSON-LD, ConnectNewsletter),
   agent profile (AgentHero, AgentStatRow, SkillList, ContactForm, ReviewCard),
-  portal (PortalShell, Panel, Pill, KpiTile, StatusLadder, Timeline, TodoItem,
+  portal (PortalShell, since replaced by AppShell in the 2026-12-16 redesign, Panel, Pill, KpiTile, StatusLadder, Timeline, TodoItem,
   WiringBanner, AIDraftLabel/AIConceptBadge — visual only, no AI calls).
 - `/styleguide` in apps/web (noindex, fictional data, grey placeholders).
   axe-core: 0 violations at 1440px and 390px. Screenshots in
@@ -261,7 +261,8 @@ report (live), market stats and CMAs (behind flags, off); PR 6 QA. S5b (AI)
 comes after S6, by decision; the console has no AI code.
 
 - **PR 1 (console frame):** apps/va moved to the web design system (preset,
-  tokens, Bodoni/Libre Baskerville/Roboto) on `PortalShell` (mockup 07).
+  tokens, Bodoni/Libre Baskerville/Roboto) on `PortalShell` (mockup 07; the
+  frame is `AppShell` since the 2026-12-16 redesign).
   Today page: new leads, members, tour requests (30 days), open deals, newest
   leads, MLS feed health, automations. The deals list moved from `/` to
   `/deals`. The old warm palette failed WCAG contrast on every console page;
@@ -2848,6 +2849,58 @@ So the team can click through every part of the product before launch. Owner ans
   5. Left to the owner: sign in as admin, then Settings → Demo sign-in → "Create demo link". Until then it is off, and `/demo` is "page not found" for everyone.
   - Seller and Buyer open the website at the address in the console's `PUBLIC_SITE_URL` (today the longer `…-vabrato-real-estate.vercel.app` address, which is public), so that is where the portal session lives.
 - **Removal (S9, before launch):** delete the code listed above and the Settings panel line, add a migration that drops the two tables and seven functions, and delete the guard test last.
+
+### Portal and console redesign, stage 1: the menu (built 2026-12-16; pull requests #87 to #90; live only after the owner's OK)
+- **Why:** the owner asked for a look at the buyer and seller portals and the console: "The menu, it seems a bit long and complicated, is there a way to simplify it". A phone showed the whole menu before any content: 8 to 13 rows for a member, 18 for staff.
+- **Owner answers (2026-12-16):** "Sure, do your improvements. Look further for more improvements. Write it up as a design and build plan", then "ok stage 1".
+- **Design and plan:** `docs/superpowers/specs/2026-12-16-portal-console-redesign-design.md` (five stages, nine pull requests; the three ways considered) and `docs/superpowers/plans/2026-12-16-portal-menu.md` (stage 1).
+- **What changes for a member (`/my`):**
+  - Five items: a bar at the bottom of a phone, the same five across the top from `md` up. Seller: My sale, Activity, Documents, Messages, More. Buyer: Home, Search, Saved, Messages, More. A member who does both: Buying, Selling, Documents, Messages, More.
+  - **More** (`/my/more`) holds everything else in groups, each row with a one-line description, then Sign out.
+  - A row of links joins pages that belong together: Saved (Homes, Searches, Compare) and Ask Vabrato (the parts that are switched on).
+  - Top bar: the real logo, Ask Vabrato when it is on, the bell for buyers, an avatar that opens Account. A page's own pill or button sits beside the page title.
+  - The "Your team" card is in the footer of every page.
+  - On a phone the bar stays on home search and listing pages for a signed-in member.
+- **What changes for staff (console):**
+  - Phone: five tabs (Today, Leads, Deals, Messages, More). Computer: a sidebar of eight rows that stays in view (Today, Leads, Members, Messages, Listings, Deals, Reports, Website) and the signed-in box with My profile, Settings and Sign out.
+  - Section rows: Listings (Our listings, Open houses, MLS sync), Deals (Deals, Vendors), Reports (Seller reports, Market stats, CMAs, Presentations), Website (Content, Featured listings). A deal page keeps its own tabs.
+  - **More** (`/more`), the real logo, an Assistant link, the bell and an avatar in the top bar.
+- **Both:** a loading screen and an error screen (the error screen never shows the error text). Nothing that was in either old menu is lost: tests compare the new menus with the old lists of links.
+- **How it is built:**
+  - `packages/ui`: `AppShell` (frame), `TabBar`, `TopNav`, `SideNav`, `SectionTabs`, `MoreList`, `AvatarLink`. `PortalShell` is deleted.
+  - Each app has a pure menu model with tests: `apps/web/src/member/nav.ts` and `frame.ts`, `apps/va/src/lib/nav.ts`. `MemberShell` and `ConsoleShell` keep their props, so pages were not edited, with three exceptions listed under "Decisions".
+  - The frame's reads did not change: they moved into `member/nav-data.ts` (portal) and stayed in `console-shell.tsx` (console), and still run as the signed-in person (RLS).
+  - `GET /api/my/nav` gives the bar on public pages the role and the unread count, nothing else. Signed-out visitors make no request, so public pages stay static.
+- **Decisions made during the build:**
+  - **A page's own pill or button sits beside the title, not in the top bar.** At 320 px the logo, a status pill, Ask Vabrato, the bell and the avatar did not fit in one bar.
+  - **The buyer home lost its own "Search homes" button** (page edit 1): Search is in the menu on every screen. A guard test stops pages repeating a menu item there.
+  - **The console has no `app/loading.tsx`.** A loading screen makes a page answer 200 before it has decided anything; with one at the root, `/demo` with its link off answered 200 instead of 404, which would tell a locked device that the page exists. Each framed section folder re-exports the loading screen instead, and the Today page moved unchanged into `app/(today)/` (page edit 2). Guard tests keep it that way.
+  - **Side effect of loading screens:** a signed-out visitor on a framed page gets the grey placeholder (HTTP 200) and is then sent to sign-in, instead of an HTTP 307. A missing record on a framed page shows "not found" with HTTP 200. Nothing but the placeholder is sent first.
+  - **The frame prints clean.** Bars, menus and the section row are hidden in print. The title block is marked `data-page-header`; a member's flyer drops it in its own print rules (page edit 3), a CMA keeps it.
+  - `viewport-fit=cover` is set for `/my` and for the console, not for public pages.
+  - The console sidebar stays in view on long pages. Menu links draw their focus ring inside the link, because a scrolling row or the screen edge clipped the usual one.
+  - From `md` to `lg` the member top bar is tight: Ask Vabrato shows "Ask" there and the menu links take less padding (at 768 px the page scrolled sideways before this).
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,864 tests), and both apps build.
+- **Walked in a real browser** (Chrome) against a local stand-in for Supabase with fictional people and three made-up homes:
+  - portal: a seller, a buyer and a member who does both, across 12 to 14 pages, at 320, 390 and 1440 px, with the assistant off and on (78 loads): five items every time, the right one current, no sideways scrolling, no errors;
+  - console: 25 pages as admin, agent and VA at 320, 390 and 1440 px (225 loads): five tabs or eight rows, the right section row, a deal page and its five tabs without one, one `h1` and one `main` each. The one console message is the missing favicon, as before;
+  - tablet widths 768 to 1024 px for the three member roles; 200% zoom; keyboard (skip link first, nothing focused sits under a bar, a full focus ring on menu links);
+  - public pages: signed out, no bar and no `/api/my` request; buyer, the bar with Search current; seller and both, More current; staff, no bar;
+  - print mode at 390, 800 and 1440 px, also with the flyer's and the CMA's own print rules;
+  - `/demo` with its link off and a made-up address both answer 404.
+- **Screenshots:** `docs/screenshots/redesign-1/` (before and after; fictional data only).
+- **Review:** the whole branch was reviewed by its author in a separate pass, not by a second reviewer. It found three things, all fixed with a test first: the tablet-width overflow, printing from inside the frame, and the clipped focus rings.
+- **Found on the way, not changed (they existed before):**
+  - The console counts "days to close" and overdue flags from the server's date (`todayISO` in `packages/lib`, UTC on Vercel); the portal uses Pacific time. From late afternoon Pacific until midnight, staff see one day fewer than the seller.
+  - The console has no favicon.
+- **Small things left for stage 5:** `initials()` exists in both apps; the footer's Privacy and Terms links are 14 px tall; on a computer a signed-in member on search or a listing page makes one small unused `/api/my/nav` request; `/my` and `/my/welcome` briefly show the frame-shaped loading placeholder.
+- **Not live yet.** Merge order: #87, #88, #89, #90. After each merge: the draft site and `console.vabrato.com` at phone and computer width, and the Vercel logs.
+- **Open questions for the owner** (the default is used until she says otherwise):
+  1. Ask Vabrato as its own entry in the top bar, not inside Messages (built this way).
+  2. A member who does both gets Documents as the third item, not Saved (built this way).
+  3. The wiring banner's wording stays as it is (matters from stage 2).
+  4. Until the MLS feed is live, a brand panel stands in for home photos, not the owner's own photos on demo listings (matters from stage 2).
+- **Next:** stage 2 seller home, stage 3 buyer home, stage 4 console Today and lists, stage 5 smaller fixes. Each gets its own plan.
 
 ### Not started
 
