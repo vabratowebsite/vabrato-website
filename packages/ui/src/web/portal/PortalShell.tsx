@@ -116,16 +116,3 @@ export function PortalShell({
     </div>
   );
 }
-
-/** Round initials avatar for the top bar. */
-export function Avatar({ initials, label }: { initials: string; label: string }) {
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-navy font-body text-caption font-bold text-white"
-    >
-      {initials}
-    </span>
-  );
-}

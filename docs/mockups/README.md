@@ -4,6 +4,8 @@ Design reference for the Vabrato website, member portal, agent console and app. 
 
 **MLS-safe copies.** The repo is public, so these versions use fictional addresses, prices and listing numbers, and grey "LISTING PHOTO (FROM MLS FEED)" placeholders where real listing photos appear on the live site. Team photos and site banner images are Vabrato's own. Names, client data and stats are samples.
 
+**Frame replaced (2026-12-16).** The navy sidebar in 05, 06 and 07 is replaced by the five-item menu in `docs/superpowers/specs/2026-12-16-portal-console-redesign-design.md` (owner decision). The page layouts inside the frame stay the reference until redesign stages 2 to 4.
+
 | File | Screen | Notes |
 |---|---|---|
 | 00-wireframes.jpg | Low-fi wireframes | Home, search, listing detail, member portal |

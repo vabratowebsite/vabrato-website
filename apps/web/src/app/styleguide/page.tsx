@@ -12,31 +12,39 @@ import {
   typeScale,
 } from "@vabrato/ui";
 import {
-  AIConceptBadge,
-  AIDraftLabel,
+  ActivityIcon,
   AgentHero,
   AgentStatRow,
-  Avatar,
+  AIConceptBadge,
+  AIDraftLabel,
+  AppShell,
+  AvatarLink,
   BeforeAfterSlider,
-  BellIcon,
   BreadcrumbBar,
   Button,
+  ChartIcon,
   ConnectNewsletter,
   ContactForm,
+  DocumentCheckIcon,
+  DocumentIcon,
   FAQAccordion,
   Footer,
+  GlobeIcon,
+  GridIcon,
   Hero,
   HeroSearchForm,
+  HomeIcon,
   KpiTile,
   ListingCard,
   ListingPhotoPlaceholder,
+  MessageIcon,
+  MoreIcon,
   NeighborhoodTiles,
   NewsList,
   Panel,
   PanelAction,
   Pill,
   PortalPitch,
-  PortalShell,
   ReviewCard,
   SectionTitle,
   SiteHeader,
@@ -45,10 +53,13 @@ import {
   SoldTile,
   StatStrip,
   StatusLadder,
+  TagIcon,
   TestimonialCarousel,
   Timeline,
   TodoItem,
   TodoList,
+  UserPlusIcon,
+  UsersIcon,
   VideoFeature,
   VideoGrid,
   WelcomeBlock,
@@ -576,39 +587,30 @@ export default function StyleguidePage() {
         <Block
           id="portal"
           title="Portal"
-          note="PortalShell with sample seller data. AI labels are visual only; no AI calls in S2."
+          note="AppShell, the portal and console frame, with sample data: a top bar for members, a sidebar for the console. Narrow the window to see the bottom tab bar. AI labels are visual only; no AI calls in S2."
         >
           <Wrap>
             <div className="overflow-hidden border border-line">
-              <PortalShell
+              <AppShell
                 embedded
+                variant="top"
+                navLabel="Portal (preview)"
+                homeHref="#portal"
                 eyebrow="Seller portal · 88 Hillcrest Dr, San Carlos (sample)"
                 title="14 days to closing"
-                nav={[
-                  {
-                    items: [
-                      { label: "My sale", href: "#portal", current: true },
-                      { label: "To-dos", href: "#todos", count: 3 },
-                      { label: "Documents", href: "#docs" },
-                      { label: "Messages", href: "#msgs" },
-                    ],
-                  },
-                  { label: "Assistant", items: [{ label: "Ask Vabrato", href: "#ask" }] },
+                primary={[
+                  { key: "seller", label: "My sale", href: "#portal", current: true, icon: <HomeIcon size={22} /> },
+                  { key: "activity", label: "Activity", href: "#portal", icon: <ActivityIcon size={22} /> },
+                  { key: "documents", label: "Documents", href: "#portal", icon: <DocumentIcon size={22} /> },
+                  { key: "messages", label: "Messages", href: "#portal", count: 2, countLabel: "unread", icon: <MessageIcon size={22} /> },
+                  { key: "more", label: "More", href: "#portal", icon: <MoreIcon size={22} /> },
                 ]}
                 topRight={
                   <>
                     <Pill tone="green" dot>
                       In escrow
                     </Pill>
-                    <BellIcon size={20} className="text-gold-ink" />
-                    <Avatar initials="SC" label="Signed in as Sample Client" />
-                  </>
-                }
-                sidebarFooter={
-                  <>
-                    <p className="font-bold">Your team</p>
-                    <p>Sample Agent · Broker</p>
-                    <p>Sample TC · Transaction desk</p>
+                    <AvatarLink initials="SC" label="Account and alerts, signed in as Sample Client" href="#portal" />
                   </>
                 }
               >
@@ -693,7 +695,46 @@ export default function StyleguidePage() {
                     </Panel>
                   </div>
                 </div>
-              </PortalShell>
+              </AppShell>
+            </div>
+            <div className="mt-6 overflow-hidden border border-line">
+              <AppShell
+                embedded
+                variant="side"
+                navLabel="Console (preview)"
+                homeHref="#portal"
+                eyebrow="Agent console"
+                title="Today"
+                primary={[
+                  { key: "today", label: "Today", href: "#portal", current: true, icon: <GridIcon size={22} /> },
+                  { key: "leads", label: "Leads", href: "#portal", count: 3, icon: <UserPlusIcon size={22} /> },
+                  { key: "deals", label: "Deals", href: "#portal", icon: <DocumentCheckIcon size={22} /> },
+                  { key: "messages", label: "Messages", href: "#portal", icon: <MessageIcon size={22} /> },
+                  { key: "more", label: "More", href: "#portal", icon: <MoreIcon size={22} /> },
+                ]}
+                desktop={[
+                  { key: "today", label: "Today", href: "#portal", current: true, icon: <GridIcon size={18} /> },
+                  { key: "leads", label: "Leads", href: "#portal", count: 3, icon: <UserPlusIcon size={18} /> },
+                  { key: "members", label: "Members", href: "#portal", icon: <UsersIcon size={18} /> },
+                  { key: "messages", label: "Messages", href: "#portal", icon: <MessageIcon size={18} /> },
+                  { key: "listings", label: "Listings", href: "#portal", icon: <TagIcon size={18} /> },
+                  { key: "deals", label: "Deals", href: "#portal", icon: <DocumentCheckIcon size={18} /> },
+                  { key: "reports", label: "Reports", href: "#portal", icon: <ChartIcon size={18} /> },
+                  { key: "website", label: "Website", href: "#portal", icon: <GlobeIcon size={18} /> },
+                ]}
+                sections={[
+                  { key: "a", label: "Seller reports", href: "#portal", current: true },
+                  { key: "b", label: "Market stats", href: "#portal" },
+                  { key: "c", label: "CMAs", href: "#portal" },
+                ]}
+                sectionsLabel="Reports (preview)"
+                sideFooter={<p>Signed in as Sample Agent · Agent</p>}
+                topRight={<AvatarLink initials="SA" label="My profile, signed in as Sample Agent" href="#portal" />}
+              >
+                <Panel title="Needs you today">
+                  <p className="font-body text-body-sm text-ink">Sample content. The console keeps a sidebar from tablet width up.</p>
+                </Panel>
+              </AppShell>
             </div>
           </Wrap>
         </Block>
