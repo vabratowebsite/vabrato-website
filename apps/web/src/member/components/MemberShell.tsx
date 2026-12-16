@@ -64,8 +64,9 @@ export async function MemberShell({
                 className={cx("flex min-h-[44px] flex-none items-center gap-1.5 rounded-pill border border-navy px-3 font-body text-body-sm font-medium text-navy hover:bg-navy-50", focusLight)}
               >
                 <SparkleIcon size={18} />
-                <span className="sm:hidden">Ask</span>
-                <span className="hidden sm:inline">Ask Vabrato</span>
+                {/* Short wherever the bar is tight: phones, and tablets where the menu shares the bar (md to lg). */}
+                <span className="sm:hidden md:inline lg:hidden">Ask</span>
+                <span className="hidden sm:inline md:hidden lg:inline">Ask Vabrato</span>
               </Link>
             )}
             {bell && (

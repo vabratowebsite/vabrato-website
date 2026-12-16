@@ -69,6 +69,10 @@ describe("AppShell", () => {
     for (const cls of ["md:sticky", "md:top-0", "md:h-screen", "md:self-start", "md:overflow-y-auto"]) expect(aside?.className.split(" ")).toContain(cls);
     rerender(<AppShell {...base} variant="side" embedded>body</AppShell>);
     expect(container.querySelector(".md\\:sticky")).toBeNull();
+  it("closes the gaps in the top bar from md to lg, where five links and the controls are tight", () => {
+    render(<AppShell {...base} variant="top">body</AppShell>);
+    const row = screen.getByRole("banner").firstElementChild;
+    expect(row?.className.split(" ")).toEqual(expect.arrayContaining(["md:gap-4", "lg:gap-6"]));
   });
   it("embedded: no main landmark and the title is an h2", () => {
     render(<AppShell {...base} variant="top" embedded>body</AppShell>);
