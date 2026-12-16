@@ -67,6 +67,23 @@ describe("AppShell", () => {
     const row = screen.getByRole("banner").firstElementChild;
     expect(row?.className.split(" ")).toEqual(expect.arrayContaining(["md:gap-4", "lg:gap-6"]));
   });
+  it("prints only the page: bars, menus and the section row are left out, and the title block can be dropped", () => {
+    // Found in review. Staff print CMAs and sellers print flyers from inside
+    // the frame. Their print rules were written for the old frame (title
+    // inside <header>); without this the new top bar, the fixed tab bar (on
+    // every sheet) and the title block would print too.
+    const sections = [{ key: "a", label: "Seller reports", href: "/reports", current: true }, { key: "b", label: "CMAs", href: "/cmas" }];
+    const { container } = render(<AppShell {...base} variant="side" sections={sections} sectionsLabel="Reports" sideFooter={<p>Signed in</p>}>body</AppShell>);
+    const printHidden = (el: Element | null | undefined) => expect(el?.className.split(" ")).toContain("print:hidden");
+    printHidden(container.querySelector("aside"));
+    printHidden(screen.getByRole("banner"));
+    printHidden(screen.getByRole("navigation", { name: "Reports" }).parentElement?.parentElement);
+    for (const bar of screen.getAllByRole("navigation", { name: "Portal" })) if (bar.className.includes("fixed")) printHidden(bar);
+    expect(container.firstElementChild?.className.split(" ")).toContain("print:pb-0");
+    const titleBlock = screen.getByRole("heading", { level: 1 }).closest("[data-page-header]");
+    expect(titleBlock).not.toBeNull();
+    expect(titleBlock?.className).not.toMatch(/print:hidden/);
+  });
   it("embedded: no main landmark and the title is an h2", () => {
     render(<AppShell {...base} variant="top" embedded>body</AppShell>);
     expect(screen.queryByRole("main")).not.toBeInTheDocument();
