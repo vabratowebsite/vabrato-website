@@ -35,6 +35,16 @@ describe("live chat helpers (redesign stage 5)", () => {
     expect(refresh).toHaveBeenCalledTimes(3);
     vi.useRealTimers();
   });
+  it("calls the browser's timer functions on their own, as browsers require", () => {
+    // window.setInterval called as env.setInterval(...) throws "Illegal invocation" in a browser.
+    const strict = <F extends (...a: never[]) => unknown>(f: F) =>
+      function (this: unknown, ...a: Parameters<F>) {
+        if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
+        return f(...a);
+      } as unknown as F;
+    const stop = startLiveRefresh(() => {}, { every: 30_000, doc: fakeDoc(), win: new EventTarget(), setInterval: strict(setInterval), clearInterval: strict(clearInterval) });
+    expect(() => stop()).not.toThrow();
+  });
   it("keeps following the conversation only when the member is at the newest message", () => {
     expect(nearBottom({ scrollTop: 920, clientHeight: 400, scrollHeight: 1380 })).toBe(true);
     expect(nearBottom({ scrollTop: 200, clientHeight: 400, scrollHeight: 1380 })).toBe(false);

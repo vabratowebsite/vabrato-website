@@ -28,12 +28,14 @@ export function startLiveRefresh(refresh: () => void, env: LiveEnv): () => void 
     last = t;
     refresh();
   };
-  const timer = env.setInterval(run, env.every);
+  // Taken out of env first: a browser's setInterval called as env.setInterval(...) throws "Illegal invocation".
+  const { setInterval: every, clearInterval: stopEvery } = env;
+  const timer = every(run, env.every);
   const onVisible = () => run();
   env.doc.addEventListener("visibilitychange", onVisible);
   env.win.addEventListener("focus", onVisible);
   return () => {
-    env.clearInterval(timer);
+    stopEvery(timer);
     env.doc.removeEventListener("visibilitychange", onVisible);
     env.win.removeEventListener("focus", onVisible);
   };
