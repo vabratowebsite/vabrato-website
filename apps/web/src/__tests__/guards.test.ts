@@ -335,4 +335,19 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(error).toMatch(/^"use client"/);
     expect(error).not.toMatch(/error\.(message|stack|digest)/);
   });
+
+  it("no portal page repeats a menu item as a button in the top bar", () => {
+    // The top bar has little room on a phone (logo, Ask Vabrato, bell, avatar).
+    // A page's own topRight is for that page's status or action, never a second
+    // link to something already in the five-item menu.
+    const MENU = ["/search", "/my/saved", "/my/messages", "/my/documents", "/my/more", "/my/seller", "/my/buyer"];
+    const offenders: string[] = [];
+    for (const file of files(join(SRC, "app/my"))) {
+      const src = readFileSync(file, "utf8");
+      for (const m of src.matchAll(/topRight=\{([^\n]*)/g)) {
+        for (const href of MENU) if (m[1]!.includes(`href="${href}"`)) offenders.push(`${relative(SRC, file)}: ${href}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });
