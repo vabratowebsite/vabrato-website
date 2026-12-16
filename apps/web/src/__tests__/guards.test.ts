@@ -344,6 +344,14 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(topBar).not.toMatch(/\{topRight\}/);
   });
 
+  it("Ask Vabrato keeps its short label wherever the top bar is tight: phones, and tablets up to lg", () => {
+    // Measured at 768 px with the menu across the top: the full label made the page scroll sideways.
+    const shell = readFileSync(join(SRC, "member/components/MemberShell.tsx"), "utf8");
+    expect(shell).toMatch(/<span className="sm:hidden md:inline lg:hidden">Ask<\/span>/);
+    expect(shell).toMatch(/<span className="hidden sm:inline md:hidden lg:inline">Ask Vabrato<\/span>/);
+    expect(shell).toMatch(/aria-label="Ask Vabrato"/);
+  });
+
   it("no portal page repeats a menu item as a button in the top bar", () => {
     // The top bar has little room on a phone (logo, Ask Vabrato, bell, avatar).
     // A page's own topRight is for that page's status or action, never a second

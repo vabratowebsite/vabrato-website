@@ -85,7 +85,7 @@ export function AppShell({
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className={cx("z-30 border-b border-line bg-white", !embedded && "sticky top-0")}>
-          <div className={cx("flex min-h-[56px] items-center gap-2 px-4 md:gap-6 md:px-9", column)}>
+          <div className={cx("flex min-h-[56px] items-center gap-2 px-4 md:gap-4 md:px-9 lg:gap-6", column)}>
             {logo(side ? "md:hidden" : undefined)}
             {!side && <TopNav items={desktop} label={navLabel} LinkComponent={L} />}
             <div className="ml-auto flex items-center gap-1 md:gap-3">{topRight}</div>
