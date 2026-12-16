@@ -8,7 +8,7 @@ import { addTodosAction, deleteTodoAction, readCallNotesAction, setTodoDoneActio
 import type { DraftView } from "@/lib/draft-actions";
 import type { SuggestedTodo } from "@/lib/calls";
 import { DraftPanel } from "./draft-panel";
-import { btnPrimary, btnSecondary, errorCls, inputCls, labelCls, linkAction, linkDanger, mutedCls, okCls } from "./ui";
+import { btnPrimary, btnSecondary, btnSmall, btnSmallDanger, errorCls, inputCls, labelCls, linkAction, mutedCls, okCls } from "./ui";
 
 // Call notes, appointment drafts and staff to-dos (S6b PR 8). The assistant
 // suggests; the person ticks the to-dos to add, approves the follow-up and
@@ -275,11 +275,11 @@ export function TodoList({ target, todos, showAdd = true, empty }: { target?: Ta
                   )}
                 </p>
               </div>
-              <div className="flex items-center gap-1">
-                <button type="button" className={linkAction} disabled={pending} onClick={() => run(() => setTodoDoneAction(t.id, true))}>
+              <div className="flex items-center gap-2">
+                <button type="button" className={btnSmall} disabled={pending} onClick={() => run(() => setTodoDoneAction(t.id, true))}>
                   Done<span className="sr-only">: {t.title}</span>
                 </button>
-                <button type="button" className={linkDanger} disabled={pending} onClick={() => window.confirm(`Delete "${t.title}"?`) && run(() => deleteTodoAction(t.id))}>
+                <button type="button" className={btnSmallDanger} disabled={pending} onClick={() => window.confirm(`Delete "${t.title}"?`) && run(() => deleteTodoAction(t.id))}>
                   Delete<span className="sr-only">: {t.title}</span>
                 </button>
               </div>

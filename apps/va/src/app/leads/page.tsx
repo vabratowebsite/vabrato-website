@@ -3,10 +3,10 @@ import { Panel, Pill, cx, focusLight } from "@vabrato/ui/web";
 import { AccessDenied } from "@/components/access-denied";
 import { ConsoleShell } from "@/components/console-shell";
 import { mutedCls } from "@/components/ui";
-import { LEAD_KINDS, STATUS_LABEL, filterHref, parseLeadFilters, type LeadFilters } from "@/lib/leads";
+import { LEAD_KINDS, filterHref, leadView, parseLeadFilters, type LeadFilters } from "@/lib/leads";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
-import { fmtWhen, leadKindLabel, shortName } from "@/lib/today";
+import { leadKindLabel } from "@/lib/today";
 
 // Leads inbox (SPEC <lead_routing>). RLS decides the rows: the acting lead
 // admin (Mark, or Viv while Mark is away) sees every lead; everyone else
@@ -32,6 +32,8 @@ export default async function LeadsInbox({ searchParams }: { searchParams: Promi
   const ownerIds = [...new Set((leads ?? []).map((l) => l.assigned_to).filter((x): x is string => Boolean(x)))];
   const { data: owners } = ownerIds.length ? await supabase.from("profiles").select("id, full_name, email").in("id", ownerIds) : { data: [] };
   const ownerName = new Map((owners ?? []).map((o) => [o.id, o.full_name || o.email]));
+  // One view feeds the table (from tablet width) and the cards (on a phone): redesign stage 4.
+  const views = (leads ?? []).map((l) => leadView(l, profile.id, ownerName));
 
   const chip = (active: boolean) => cx("inline-flex min-h-[44px] items-center border px-4 font-body text-body-sm", active ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy", focusLight);
 
@@ -76,41 +78,62 @@ export default async function LeadsInbox({ searchParams }: { searchParams: Promi
       </form>
 
       <Panel title={`${VIEW_LABEL[f.view]} (${leads?.length ?? 0}${leads?.length === 100 ? "+" : ""})`}>
-        {leads?.length ? (
-          <div className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy" tabIndex={0} role="region" aria-label="Leads table">
-            <table className="w-full min-w-[640px] font-body text-body-sm text-ink">
-              <thead>
-                <tr className="border-b border-line text-left text-label uppercase tracking-label text-muted">
-                  <th scope="col" className="py-2 pr-4 font-medium">Lead</th>
-                  <th scope="col" className="py-2 pr-4 font-medium">Site</th>
-                  <th scope="col" className="py-2 pr-4 font-medium">Owner</th>
-                  <th scope="col" className="py-2 pr-4 font-medium">Received</th>
-                  <th scope="col" className="py-2 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {leads.map((l) => (
-                  <tr key={l.id} className="border-b border-line last:border-b-0">
-                    <td className="py-2 pr-4">
-                      <Link href={`/leads/${l.id}`} className={cx("font-medium text-navy underline", focusLight)}>
-                        {shortName(l.name, l.email)}
-                      </Link>
-                      <span className="block text-caption text-muted">{leadKindLabel(l.kind)}</span>
-                    </td>
-                    <td className="py-2 pr-4">{l.site === "sancarloslife" ? "homes.sancarloslife.com" : "vabrato.com"}</td>
-                    <td className="py-2 pr-4">{l.assigned_to ? (l.assigned_to === profile.id ? "You" : (ownerName.get(l.assigned_to) ?? "Staff")) : "Unassigned"}</td>
-                    <td className="py-2 pr-4">{fmtWhen(l.created_at)}</td>
-                    <td className="py-2">
-                      <span className="flex flex-wrap gap-1">
-                        <Pill tone={l.status === "new" ? "red" : l.status === "assigned" ? "gold" : "outline"}>{STATUS_LABEL[l.status] ?? l.status}</Pill>
-                        {l.escalated_at && !l.first_reply_at && <Pill tone="outline">Escalated</Pill>}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {views.length ? (
+          <>
+            <ul className="divide-y divide-line font-body text-body-sm text-ink md:hidden">
+              {views.map((l) => (
+                <li key={l.id} className="py-3">
+                  <Link href={l.href} className={cx("inline-flex min-h-[44px] items-center font-medium text-navy underline", focusLight)}>
+                    {l.name}
+                  </Link>
+                  <span className="block text-muted">{l.kind}</span>
+                  <span className="block text-muted">
+                    {l.site} · {l.owner} · {l.received}
+                  </span>
+                  <span className="mt-2 flex flex-wrap gap-1">
+                    <Pill tone={l.status.tone}>{l.status.label}</Pill>
+                    {l.escalated && <Pill tone="outline">Escalated</Pill>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden md:block">
+              <div className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy" tabIndex={0} role="region" aria-label="Leads table">
+                <table className="w-full min-w-[640px] font-body text-body-sm text-ink">
+                  <thead>
+                    <tr className="border-b border-line text-left text-label uppercase tracking-label text-muted">
+                      <th scope="col" className="py-2 pr-4 font-medium">Lead</th>
+                      <th scope="col" className="py-2 pr-4 font-medium">Site</th>
+                      <th scope="col" className="py-2 pr-4 font-medium">Owner</th>
+                      <th scope="col" className="py-2 pr-4 font-medium">Received</th>
+                      <th scope="col" className="py-2 font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {views.map((l) => (
+                      <tr key={l.id} className="border-b border-line last:border-b-0">
+                        <td className="py-2 pr-4">
+                          <Link href={l.href} className={cx("font-medium text-navy underline", focusLight)}>
+                            {l.name}
+                          </Link>
+                          <span className="block text-caption text-muted">{l.kind}</span>
+                        </td>
+                        <td className="py-2 pr-4">{l.site}</td>
+                        <td className="py-2 pr-4">{l.owner}</td>
+                        <td className="py-2 pr-4">{l.received}</td>
+                        <td className="py-2">
+                          <span className="flex flex-wrap gap-1">
+                            <Pill tone={l.status.tone}>{l.status.label}</Pill>
+                            {l.escalated && <Pill tone="outline">Escalated</Pill>}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
         ) : (
           <p className={mutedCls}>No leads here.</p>
         )}

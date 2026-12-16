@@ -16,6 +16,19 @@ function* pages(dir: string): Generator<string> {
 }
 
 describe("console frame", () => {
+  it("lists work on a phone: lead cards, one row of deal tabs, real Done and Delete buttons (redesign stage 4)", () => {
+    const leads = read("app/leads/page.tsx");
+    expect(leads).toMatch(/leadView\(/);
+    expect(leads).toMatch(/className="[^"]*(?<![:\w-])hidden\b[^"]*\bmd:block\b/); // the table from tablet width up
+    expect(leads).toMatch(/className="[^"]*\bmd:hidden\b/); // the cards below it
+    const tabs = read("components/deal-shell.tsx");
+    expect(tabs).toMatch(/aria-label="Deal sections" className="[^"]*\boverflow-x-auto\b/);
+    expect(tabs).not.toMatch(/aria-label="Deal sections" className="[^"]*\bflex-wrap\b/);
+    const calls = read("components/calls.tsx");
+    const todo = calls.slice(calls.indexOf("export function TodoList"));
+    expect(todo).toMatch(/className=\{btnSmall\}[^>]*onClick=\{\(\) => run\(\(\) => setTodoDoneAction/);
+    expect(todo).toMatch(/className=\{btnSmallDanger\}[^>]*onClick=\{\(\) => window\.confirm\(/);
+  });
   it("Today leads with the band and what needs you (redesign stage 4)", () => {
     const page = read("app/(today)/page.tsx");
     expect(read("components/console-shell.tsx")).toMatch(/header=\{hero\}/);
