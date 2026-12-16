@@ -53,9 +53,9 @@ export async function MemberShell({
         homeHref={frame.homeHref}
         logoSrc="/brand/vabrato-logo.png"
         LinkComponent={Link}
+        pageActions={topRight}
         topRight={
           <>
-            {topRight}
             {askVabrato && (
               <Link
                 href={askVabrato.href}

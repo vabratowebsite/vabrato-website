@@ -43,6 +43,25 @@ describe("AppShell", () => {
     expect(container.firstElementChild?.className).toMatch(/pb-\[calc\(64px\+env\(safe-area-inset-bottom\)\)\]/);
     expect(container.firstElementChild?.className).toMatch(/md:pb-0/);
   });
+  it("puts the page's own status or action beside the title, never in the top bar", () => {
+    // The top bar holds the frame's own controls (assistant, bell, avatar). At
+    // 320 px there is no room in it for a page's pill or button as well.
+    render(
+      <AppShell {...base} variant="top" topRight={<a href="/my/account">Account</a>} pageActions={<span>In escrow</span>}>
+        body
+      </AppShell>,
+    );
+    const topBar = screen.getByRole("banner");
+    expect(within(topBar).getByRole("link", { name: "Account" })).toBeInTheDocument();
+    expect(within(topBar).queryByText("In escrow")).not.toBeInTheDocument();
+    const pageHeader = screen.getByRole("heading", { level: 1 }).parentElement?.parentElement;
+    expect(pageHeader).toContainElement(screen.getByText("In escrow"));
+    expect(pageHeader?.className).toMatch(/flex-wrap/);
+  });
+  it("renders no actions box when the page has none", () => {
+    const { container } = render(<AppShell {...base} variant="top">body</AppShell>);
+    expect(container.querySelector("[data-page-actions]")).toBeNull();
+  });
   it("embedded: no main landmark and the title is an h2", () => {
     render(<AppShell {...base} variant="top" embedded>body</AppShell>);
     expect(screen.queryByRole("main")).not.toBeInTheDocument();

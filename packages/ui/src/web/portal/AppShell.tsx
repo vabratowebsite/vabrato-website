@@ -18,8 +18,13 @@ export interface AppShellProps {
   /** "Seller portal · 88 Hillcrest Dr, San Carlos (sample)" */
   eyebrow?: string;
   title: string;
-  /** Right side of the top bar: status pill, assistant, notifications, avatar. */
+  /**
+   * Right side of the top bar: the frame's own controls (assistant,
+   * notifications, avatar). Nothing else: at 320 px the bar has no spare room.
+   */
   topRight?: ReactNode;
+  /** The page's own status pill or action. Sits beside the title and wraps under it on a narrow screen. */
+  pageActions?: ReactNode;
   /** Signed-in box at the foot of the sidebar; variant "side" only. */
   sideFooter?: ReactNode;
   /** Where the logo links to: the person's home screen. */
@@ -47,6 +52,7 @@ export function AppShell({
   eyebrow,
   title,
   topRight,
+  pageActions,
   sideFooter,
   homeHref,
   logoSrc,
@@ -86,9 +92,16 @@ export function AppShell({
           </div>
         </header>
         <div className="border-b border-line bg-white">
-          <div className={cx("px-4 py-4 md:px-9 md:py-5", column)}>
-            {eyebrow && <p className="font-body text-label font-medium uppercase tracking-wide text-gold-ink">{eyebrow}</p>}
-            <H className="font-display text-display-sm uppercase text-navy">{title}</H>
+          <div className={cx("flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 py-4 md:px-9 md:py-5", column)}>
+            <div className="min-w-0">
+              {eyebrow && <p className="font-body text-label font-medium uppercase tracking-wide text-gold-ink">{eyebrow}</p>}
+              <H className="font-display text-display-sm uppercase text-navy">{title}</H>
+            </div>
+            {pageActions && (
+              <div data-page-actions="" className="flex max-w-full flex-wrap items-center gap-3">
+                {pageActions}
+              </div>
+            )}
           </div>
         </div>
         {sections && sections.length > 1 && (

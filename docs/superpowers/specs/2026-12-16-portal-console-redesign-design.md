@@ -153,12 +153,20 @@ team card, and for members the legal footer the shell already renders.
 - staff: Members; the Listings, Reports and Website pages; Assistant; My
   profile, Settings.
 
-**Top bar, every screen:** logo (links to the person's home), then the page's
-own `topRight`, an Ask Vabrato link when the assistant is on (visible label
+**Top bar, every screen:** logo (links to the person's home), then an Ask
+Vabrato link when the assistant is on (visible label
 "Ask" below `sm` and "Ask Vabrato" from `sm`, accessible name "Ask Vabrato";
 "Assistant" in the console, always shown),
 the bell (buyers only, unchanged; `NotificationBell` in the console), and the
 avatar as a link to `/my/account` (console: `/profile`).
+
+**A page's own `topRight`** (a status pill, a button) sits beside the page
+title, at the right on a wide screen and under the title on a narrow one
+(`AppShell` prop `pageActions`). It was first drawn in the top bar; the build
+check at 320 px showed that logo, pill, Ask Vabrato, bell and avatar do not
+fit in one bar (the page scrolled sideways), so it moved. No page repeats a
+menu item there: the buyer home's "Search homes" button was removed for that
+reason.
 
 Ask Vabrato is deliberately not merged into Messages: Messages is a person,
 and AI must never read as the agent.

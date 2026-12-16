@@ -336,6 +336,14 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(error).not.toMatch(/error\.(message|stack|digest)/);
   });
 
+  it("the member shell puts a page's own topRight beside the title, not in the top bar", () => {
+    // Found at 320 px: logo, status pill, Ask Vabrato, bell and avatar do not fit in one bar.
+    const shell = readFileSync(join(SRC, "member/components/MemberShell.tsx"), "utf8");
+    expect(shell).toMatch(/pageActions=\{topRight\}/);
+    const topBar = shell.slice(shell.indexOf("topRight={"), shell.indexOf("</AppShell>"));
+    expect(topBar).not.toMatch(/\{topRight\}/);
+  });
+
   it("no portal page repeats a menu item as a button in the top bar", () => {
     // The top bar has little room on a phone (logo, Ask Vabrato, bell, avatar).
     // A page's own topRight is for that page's status or action, never a second
