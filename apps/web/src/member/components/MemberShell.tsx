@@ -98,16 +98,17 @@ export async function MemberShell({
           <MemberQueryProvider>{children}</MemberQueryProvider>
         </div>
         <footer className="mt-12 space-y-6 border-t border-line pt-6">
-          <AgentContactCard agent={agent} />
+          {/* On Messages the card's Message button would lead to the page you are on (redesign stage 5). */}
+          <AgentContactCard agent={agent} showMessage={current !== "messages"} />
           <div className="flex flex-wrap items-center gap-3 font-body text-caption text-muted">
             <EqualHousingIcon size={20} />
             <span>{BROKER_DISCLOSURE}</span>
             <span>
-              <a href="/privacy" className="underline">
+              <a href="/privacy" className="inline-flex min-h-[24px] items-center underline">
                 Privacy
               </a>{" "}
               ·{" "}
-              <a href="/terms" className="underline">
+              <a href="/terms" className="inline-flex min-h-[24px] items-center underline">
                 Terms
               </a>
             </span>

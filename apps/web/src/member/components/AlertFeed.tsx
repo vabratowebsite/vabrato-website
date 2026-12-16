@@ -1,4 +1,4 @@
-import { Pill } from "@vabrato/ui/web";
+import { IdxIcon, Pill } from "@vabrato/ui/web";
 import { timeAgo, type FeedItem } from "../alerts";
 
 // "What changed" list (mockup 05). Other brokers' listings show the listing
@@ -18,7 +18,7 @@ export function AlertFeed({ items, emptyText }: { items: FeedItem[]; emptyText: 
             </p>
             <p className="text-body text-ink">
               {i.href ? (
-                <a href={i.href} className="font-medium text-navy underline">
+                <a href={i.href} className="inline-flex min-h-[24px] items-center font-medium text-navy underline">
                   {i.title}
                 </a>
               ) : (
@@ -26,10 +26,18 @@ export function AlertFeed({ items, emptyText }: { items: FeedItem[]; emptyText: 
               )}
               {i.price && <> · now {i.price}</>}
             </p>
-            <p className="text-caption text-muted">
-              {i.search ? `Matches “${i.search}” · ` : ""}
-              {timeAgo(i.at)} · from MLS
-              {i.broker ? ` · Listing courtesy of ${i.broker}` : ""}
+            <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted">
+              <span>
+                {i.search ? `Matches “${i.search}” · ` : ""}
+                {timeAgo(i.at)} · from MLS
+              </span>
+              {/* Another broker's listing: the IDX mark beside the listing broker (MLS-2, redesign stage 5). */}
+              {i.broker && (
+                <span className="inline-flex items-center gap-1.5">
+                  <IdxIcon />
+                  Listing courtesy of {i.broker}
+                </span>
+              )}
             </p>
           </div>
         </li>

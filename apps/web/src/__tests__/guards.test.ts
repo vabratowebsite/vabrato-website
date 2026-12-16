@@ -450,6 +450,11 @@ describe("redesign stage 5", () => {
     expect(form).toMatch(/rows=\{2\}/);
     expect(form).toMatch(/<div className="flex items-end gap-3">/);
   });
+  it("the portal footer's Privacy and Terms links are at least 24 px tall; no Message button on Messages", () => {
+    const shell = read("member/components/MemberShell.tsx");
+    for (const href of ["/privacy", "/terms"]) expect(shell).toMatch(new RegExp(`href="${href}" className="[^"]*min-h-\\[24px\\]`));
+    expect(shell).toMatch(/showMessage=\{current !== "messages"\}/);
+  });
   it("initials live in one place", () => {
     for (const f of ["member/nav.ts", "../../va/src/lib/nav.ts"]) expect(read(f)).not.toMatch(/function initials/);
   });

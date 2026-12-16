@@ -29,9 +29,12 @@ function MessageButton() {
 export function AgentContactCard({
   agent,
   supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  showMessage = true,
 }: {
   agent: AgentCard | null;
   supabaseUrl?: string;
+  /** false on the Messages page, where the button would lead to the page you are on. */
+  showMessage?: boolean;
 }) {
   if (!agent) {
     const phone = ORG.phones[0];
@@ -48,9 +51,11 @@ export function AgentContactCard({
               {phone.number}
             </a>
           )}
-          <div className="pt-2">
-            <MessageButton />
-          </div>
+          {showMessage && (
+            <div className="pt-2">
+              <MessageButton />
+            </div>
+          )}
         </div>
       </div>
     );
@@ -86,9 +91,11 @@ export function AgentContactCard({
             </a>
           )}
         </div>
-        <div className="pt-2">
-          <MessageButton />
-        </div>
+        {showMessage && (
+          <div className="pt-2">
+            <MessageButton />
+          </div>
+        )}
       </div>
     </div>
   );
