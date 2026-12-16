@@ -39,7 +39,7 @@ export function ChatLog({ label, count, children }: { label: string; count: numb
     fit();
     window.addEventListener("resize", fit);
     // Fonts and long messages settle after the first paint: stay at the newest while following.
-    const content = el.firstElementChild;
+    const content = el.firstElementChild; // the wrapper below
     const settle = new ResizeObserver(() => {
       if (following.current) el.scrollTop = el.scrollHeight;
     });
@@ -61,8 +61,8 @@ export function ChatLog({ label, count, children }: { label: string; count: numb
   }, []);
 
   return (
-    <div ref={box} role="log" tabIndex={0} aria-label={label} className={cx("max-h-[min(60vh,560px)] overflow-y-auto overscroll-contain pr-1", focusLightInset)}>
-      {children}
+    <div ref={box} role="log" tabIndex={0} aria-label={label} className={cx("max-h-[min(60vh,560px)] overflow-y-auto overscroll-contain pb-1 pr-1", focusLightInset)}>
+      <div>{children}</div>
     </div>
   );
 }

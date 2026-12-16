@@ -42,9 +42,10 @@ export default async function MessagesPage({ searchParams }: Props) {
       <Panel title={`Conversation with ${staffName}`}>
         <div className="space-y-6">
           {messages.length > 0 ? (
-            <div className="space-y-2">
-              {messages.length >= SHOWN && <p className="font-body text-caption text-muted">Showing the latest {SHOWN} messages.</p>}
+            <div>
               <ChatLog label="Messages, oldest first" count={messages.length}>
+                {/* At the top of the history, so it takes no room on the first screen. */}
+                {messages.length >= SHOWN && <p className="mb-3 font-body text-caption text-muted">Showing the latest {SHOWN} messages.</p>}
                 <ol className="space-y-4">
                   {messages.map((m) => {
                     const mine = m.sender_id === profile.id;

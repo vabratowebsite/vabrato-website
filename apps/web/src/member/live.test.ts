@@ -51,7 +51,7 @@ describe("live chat helpers (redesign stage 5)", () => {
   });
   it("sizes the conversation so the box to write in sits above the tab bar on the first screen", () => {
     // 844 px phone: the log starts 400 px down; the box, the panel's padding and the tab bar take 330 px below it.
-    expect(fitLogHeight({ viewport: 844, logTop: 400, below: 330 })).toBe(240); // never smaller than 240
+    expect(fitLogHeight({ viewport: 844, logTop: 400, below: 330 })).toBe(200); // never smaller than 200
     expect(fitLogHeight({ viewport: 900, logTop: 330, below: 250 })).toBe(320);
     expect(fitLogHeight({ viewport: 1400, logTop: 300, below: 250 })).toBe(560); // never taller than 560
   });

@@ -65,7 +65,7 @@ export function fitLogHeight({
   viewport,
   logTop,
   below,
-  min = 240,
+  min = 200,
   max = 560,
 }: {
   viewport: number;
