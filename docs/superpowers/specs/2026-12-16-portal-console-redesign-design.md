@@ -266,6 +266,19 @@ saved homes, searches or tracked homes sees three first steps instead.
   Badges come only from data that exists: `next_open_house_start/end` and a
   price change found in `alertFeed`. `!is_own_listing` shows `IdxIcon` and
   "Listing courtesy of <list_office_name>".
+- Revised for the stage 3 plan (2026-12-16):
+  - The greeting is by time of day in Pacific time ("Good evening, Jordan").
+  - Tours counts requests that are requested or confirmed; Pursuing counts
+    tracked homes that are not lost or purchased and links to the list on
+    the same page.
+  - At most two badges per card: the newest price alert for that home among
+    the latest 20 alerts, worded as the change list words it ("Price
+    reduced"), and the next open house. No "down by" amount: the old price
+    is not stored (review item 3).
+  - The address is the card's link, stretched over the card; the thumbnail
+    is decorative.
+  - First steps show when there are no saved homes, saved searches, tracked
+    homes or tour requests; the band then shows the greeting alone.
 
 **Console Today** (`/`): four linked numbers (new leads, unread messages,
 active deals, open houses this week); "Needs you today" (due to-dos, new
@@ -297,8 +310,9 @@ shorter page headers below `md`; MLS-safe mockups and `docs/STATUS.md`.
 | 5 | Smaller fixes; mockups and STATUS | 2 |
 
 Stage 1 is planned in `docs/superpowers/plans/2026-12-16-portal-menu.md`,
-stage 2 in `docs/superpowers/plans/2026-12-16-seller-home.md`. Stages 3 to 5
-get their plans when their turn comes; they build on the frame and the
+stage 2 in `docs/superpowers/plans/2026-12-16-seller-home.md`, stage 3 in
+`docs/superpowers/plans/2026-12-16-buyer-home.md`. Stages 4 and 5 get their
+plans when their turn comes; they build on the frame and the
 names stage 1 leaves in place.
 
 ## Open questions for the owner (defaults in bold)

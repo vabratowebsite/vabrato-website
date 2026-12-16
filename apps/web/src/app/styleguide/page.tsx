@@ -45,7 +45,9 @@ import {
   Panel,
   PanelAction,
   Pill,
+  PortalBand,
   PortalPitch,
+  PursuitCard,
   ReviewCard,
   SaleHero,
   SectionTitle,
@@ -53,6 +55,7 @@ import {
   SkillList,
   SocialRail,
   SoldTile,
+  StatLinks,
   StatStrip,
   StatusLadder,
   TagIcon,
@@ -118,6 +121,7 @@ const toc = [
   ["agent", "Agent profile"],
   ["portal", "Portal"],
   ["seller-home", "Seller home"],
+  ["buyer-home", "Buyer home"],
 ] as const;
 
 export default function StyleguidePage() {
@@ -769,6 +773,50 @@ export default function StyleguidePage() {
                   ]}
                 />
               </Panel>
+            </div>
+          </Wrap>
+        </Block>
+
+        <Block
+          id="buyer-home"
+          title="Buyer home"
+          note="The buyer home's band (PortalBand) with its linked numbers (StatLinks), then homes the buyer is pursuing (PursuitCard) with the five-step bar. On the live page each card carries the listing's photo; another broker's listing shows the IDX mark and the listing office. Sample data."
+        >
+          <PortalBand headingLevel="h2" eyebrow="Buyer portal" title="Good evening, Jordan">
+            <StatLinks
+              tone="dark"
+              items={[
+                { key: "saved", value: "6", label: "Saved homes", href: "#buyer-home" },
+                { key: "new", value: "3", label: "New updates", href: "#buyer-home", highlight: true },
+                { key: "tours", value: "2", label: "Tours", href: "#buyer-home" },
+                { key: "pursuing", value: "4", label: "Pursuing", href: "#buyer-home" },
+              ]}
+            />
+          </PortalBand>
+          <Wrap className="mt-6">
+            <div className="grid gap-4 lg:grid-cols-2">
+              <PursuitCard
+                id="sample-1"
+                href="#buyer-home"
+                title="412 Alder Ln (sample)"
+                photo={null}
+                badges={[{ label: "Open Sun 1–4 PM", tone: "navy" }]}
+                priceLine="$2,395,000 · 3 bd · 2 ba"
+                step="Offer made"
+                statusLabel="Offer made"
+                courtesy={null}
+              />
+              <PursuitCard
+                id="sample-2"
+                href="#buyer-home"
+                title="27 Orchard Ct (sample)"
+                photo={null}
+                badges={[{ label: "Price reduced", tone: "red" }]}
+                priceLine="$1,875,000 · 2 bd · 2 ba"
+                step="Toured"
+                statusLabel="Toured"
+                courtesy="Example Realty (fictional)"
+              />
             </div>
           </Wrap>
         </Block>
