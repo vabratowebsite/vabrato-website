@@ -109,6 +109,21 @@ describe("public site guards", () => {
 describe("member and account guards", () => {
   const read = (p: string) => readFileSync(join(SRC, p), "utf8");
 
+  it("keeps the seller home's money and MLS rules (redesign stage 2)", () => {
+    const page = read("app/my/seller/page.tsx");
+    const body = page.slice(page.indexOf("const today")); // the deal branch
+    expect(body).toMatch(/hero=\{\s*<SaleHero\b/);
+    // The wiring banner comes before every other block of the page body.
+    const at = (s: string) => body.indexOf(s);
+    expect(at("<WiringBanner")).toBeGreaterThan(at("hero={"));
+    for (const later of ["<NextUpCard", "<Panel", "<KpiTile", "<ListingPhotoStrip", "<Timeline"]) expect(at("<WiringBanner")).toBeLessThan(at(later));
+    expect(page).toMatch(/<MlsAttribution\b/);
+    expect(page).toMatch(/sellerListing\(/);
+    // Photos only through the helpers (resolveListingPhoto), never raw media fields.
+    expect(page).not.toMatch(/\bphoto_url\b|\bstorage_path\b|\.url\b|mls_media/);
+    expect(page).not.toMatch(/ActivityBars/);
+  });
+
   it("keeps /my out of search engines and caches", () => {
     const layout = read("app/my/layout.tsx");
     expect(layout).toMatch(/export const dynamic = "force-dynamic"/);
