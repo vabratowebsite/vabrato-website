@@ -344,6 +344,18 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(topBar).not.toMatch(/\{topRight\}/);
   });
 
+  it("the member tab bar on public pages asks nothing for signed-out visitors and stays last on the page", () => {
+    // Public pages are static and cached: a signed-out visitor must cause no
+    // /api/my request, and the bar must come after the footer in reading order.
+    const bar = readFileSync(join(SRC, "member/components/MemberTabBar.tsx"), "utf8");
+    expect(bar).toMatch(/^"use client"/);
+    expect(bar).toMatch(/enabled: signedIn === true && onPage/);
+    expect([...new Set(bar.match(/\/api\/my\/[a-z-]+/g))]).toEqual(["/api/my/nav"]);
+    const chrome = readFileSync(join(SRC, "components/SiteChrome.tsx"), "utf8");
+    expect(chrome.indexOf("<MemberTabBar />")).toBeGreaterThan(chrome.indexOf("<LiveFooter />"));
+    expect(chrome.indexOf("<LiveFooter />")).toBeGreaterThan(-1);
+  });
+
   it("no portal page repeats a menu item as a button in the top bar", () => {
     // The top bar has little room on a phone (logo, Ask Vabrato, bell, avatar).
     // A page's own topRight is for that page's status or action, never a second

@@ -71,7 +71,7 @@ export function TabBar({
       aria-label={label}
       className={cx(
         "border-t border-line bg-white pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:hidden",
-        position === "fixed" && "fixed inset-x-0 bottom-0 z-40",
+        position === "fixed" && "app-tab-bar fixed inset-x-0 bottom-0 z-40",
       )}
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
