@@ -53,3 +53,26 @@ export function nearBottom(
 export function newestFirstToChat<T extends { created_at: string }>(rows: T[]): T[] {
   return [...rows].reverse();
 }
+
+/**
+ * The conversation's height on the first screen: whatever is left between
+ * where it starts and what has to fit below it (the box to write in, the
+ * panel's padding, the tab bar), so the box sits above the tab bar without
+ * covering anything. At least `min` (a short screen scrolls the page
+ * instead), at most `max`.
+ */
+export function fitLogHeight({
+  viewport,
+  logTop,
+  below,
+  min = 240,
+  max = 560,
+}: {
+  viewport: number;
+  logTop: number;
+  below: number;
+  min?: number;
+  max?: number;
+}): number {
+  return Math.round(Math.min(max, Math.max(min, viewport - logTop - below)));
+}

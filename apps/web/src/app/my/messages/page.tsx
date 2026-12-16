@@ -14,8 +14,8 @@ export const metadata = { title: "Messages" };
 // instructions never arrive by message (review item 8).
 //
 // As a chat (redesign stage 5): the newest 200 messages, oldest first, in a
-// scrolling log that opens at the newest; the box to write in stays on
-// screen above the tab bar; the page re-reads itself every 30 seconds while
+// scrolling log that opens at the newest and is sized so the box to write
+// in sits above the tab bar on the first screen; the page re-reads itself every 30 seconds while
 // in view and when the member comes back, keeping what they are typing.
 const SHOWN = 200;
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -63,11 +63,8 @@ export default async function MessagesPage({ searchParams }: Props) {
           ) : (
             <p className="font-body text-body text-ink">No messages yet. Ask your agent anything about homes, tours or your sale.</p>
           )}
-          {/* Stays on screen above the tab bar (on a computer, at the bottom of the window) while the conversation is in view;
-              only on screens at least 600 px tall, where it cannot cover too much. */}
-          <div className="border-t border-line bg-white pt-4 [@media(min-height:600px)]:sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0">
-            <MessageForm defaultValue={draft} />
-          </div>
+          {/* The conversation above is sized so this box sits just above the tab bar on the first screen. */}
+          <MessageForm defaultValue={draft} />
         </div>
       </Panel>
       <LiveRefresh every={30_000} />

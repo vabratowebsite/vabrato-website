@@ -430,6 +430,9 @@ describe("redesign stage 5", () => {
     expect(page).toMatch(/<LiveRefresh every=\{30_000\}/);
     expect(page).toMatch(/<ChatLog\b/);
     expect(page.indexOf("<WiringBanner")).toBeLessThan(page.indexOf("<ChatLog")); // the banner stays above
-    expect(page).toMatch(/sticky bottom-\[calc\(4rem\+env\(safe-area-inset-bottom\)\)\] md:bottom-0/); // the box to write in stays above the tab bar
+    // The box to write in sits above the tab bar on the first screen: the conversation is sized to fit
+    // (a sticky box covered the newest messages, so there is none).
+    expect(read("member/components/ChatLog.tsx")).toMatch(/fitLogHeight\(/);
+    expect(page).not.toMatch(/\bsticky\b/);
   });
 });
