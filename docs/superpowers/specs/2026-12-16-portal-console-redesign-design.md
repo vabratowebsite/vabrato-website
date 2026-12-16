@@ -233,17 +233,26 @@ directly under it, a "Next up" card (the timeline item in state `next`), the
 sale's to-dos as read-only state rows (not checkboxes), the four KPI tiles
 when the listing is linked, a strip of up to four listing photos with a link
 to the public listing page (linked listing only), the full `Timeline` with
-"Add to calendar", and the agent card (`AgentPhoto`, name, title, Message, phone). "Weekly listing
+"Add to calendar", and the agent card (photo, name, title, Message, phone). "Weekly listing
 activity" moves to the Activity page. Existing states stay: no sale yet,
 several sales, `is_test`.
 
-- Photo source: `cards(member.supabase, [deal.listing_key])` then
-  `resolveListingPhoto`. `MlsAttribution` shows whenever a feed photo or
-  performance data shows. Confirm what `listing_cards` returns for pending
-  and closed listings before relying on it; if nothing, show the panel.
-- Photo strip source: the listing's media as the public listing page reads
-  it (`getListing`, IDX level), first four, each through
-  `resolveListingPhoto`; the link is `listingPath`.
+- Photo source (revised for the stage 2 plan, 2026-12-16): one read,
+  `getListing` (the public listing page's IDX reader), for both the hero
+  and the strip. `listing_cards` was the first choice; it returns only
+  Active, ActiveUnderContract and Pending listings, and the strip links to
+  the page `getListing` serves. Hero = first photo that `resolveListingPhoto`
+  accepts; strip = the next four; the link is `listingPath`. Photos show
+  only when `is_own_listing` (MLS-2): another broker's listing gets the
+  panel and no strip. The read is best effort: if it fails, the page
+  renders with the panel. `MlsAttribution` shows whenever a feed photo or
+  performance data shows.
+- Agent card (revised for the stage 2 plan, 2026-12-16): the card at the
+  foot of every portal page (`MemberShell`) gains the agent's photo and a
+  Message button, instead of a second card on the seller home. The photo is
+  the one uploaded in the console (`agent_profiles.photo_path`); otherwise
+  initials. The `www.vabrato.com` headshots are not used: they do not load
+  on the draft address.
 
 **Buyer home** (`/my/buyer`): greeting; four linked numbers (saved homes,
 new updates, open tour requests, homes pursued); "Homes I'm pursuing" as
@@ -287,9 +296,10 @@ shorter page headers below `md`; MLS-safe mockups and `docs/STATUS.md`.
 | 4 | Console Today and lists | 1 |
 | 5 | Smaller fixes; mockups and STATUS | 2 |
 
-Stage 1 is planned in `docs/superpowers/plans/2026-12-16-portal-menu.md`.
-Stages 2 to 5 get their plans when their turn comes; they build on the frame
-and the names stage 1 leaves in place.
+Stage 1 is planned in `docs/superpowers/plans/2026-12-16-portal-menu.md`,
+stage 2 in `docs/superpowers/plans/2026-12-16-seller-home.md`. Stages 3 to 5
+get their plans when their turn comes; they build on the frame and the
+names stage 1 leaves in place.
 
 ## Open questions for the owner (defaults in bold)
 
