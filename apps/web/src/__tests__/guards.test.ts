@@ -362,7 +362,7 @@ describe("portal frame guards (redesign stage 1)", () => {
   });
 
   it("the portal has a loading screen and an error screen that leak nothing", () => {
-    const loading = readFileSync(join(SRC, "app/my/loading.tsx"), "utf8");
+    const loading = readFileSync(join(SRC, "member/components/PortalLoading.tsx"), "utf8");
     const error = readFileSync(join(SRC, "app/my/error.tsx"), "utf8");
     expect(loading).toMatch(/aria-busy/);
     expect(loading).not.toMatch(/supabase|requirePortalMember/);
@@ -454,6 +454,23 @@ describe("redesign stage 5", () => {
     const shell = read("member/components/MemberShell.tsx");
     for (const href of ["/privacy", "/terms"]) expect(shell).toMatch(new RegExp(`href="${href}" className="[^"]*min-h-\\[24px\\]`));
     expect(shell).toMatch(/showMessage=\{current !== "messages"\}/);
+  });
+  it("the loading placeholder only where the frame is", () => {
+    const my = join(SRC, "app/my");
+    expect(existsSync(join(my, "loading.tsx"))).toBe(false); // /my only redirects
+    expect(existsSync(join(my, "welcome/loading.tsx"))).toBe(false); // no frame there
+    const framed = readdirSync(my).filter(
+      (n) => statSync(join(my, n)).isDirectory() && [...files(join(my, n))].some((f) => f.endsWith("page.tsx") && /<MemberShell\b/.test(readFileSync(f, "utf8"))),
+    );
+    expect(framed.length).toBeGreaterThan(15);
+    const missing = framed.filter((n) => !/PortalLoading as default/.test(existsSync(join(my, n, "loading.tsx")) ? readFileSync(join(my, n, "loading.tsx"), "utf8") : ""));
+    expect(missing).toEqual([]);
+  });
+  it("the tab bar on search and listing pages asks for the menu only on a phone", () => {
+    const bar = read("member/components/MemberTabBar.tsx");
+    expect(bar).toMatch(/matchMedia\("\(max-width: 767px\)"\)/);
+    expect(bar).toMatch(/addEventListener\("change"/); // follows a rotation
+    expect(bar).toMatch(/enabled: signedIn === true && onPage && phone/);
   });
   it("initials live in one place", () => {
     for (const f of ["member/nav.ts", "../../va/src/lib/nav.ts"]) expect(read(f)).not.toMatch(/function initials/);

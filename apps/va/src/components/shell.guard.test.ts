@@ -56,6 +56,9 @@ describe("console frame", () => {
     const shell = read("components/console-shell.tsx");
     for (const needle of ["signOutAction", "The MLS sync is failing or late", "AI test mode", "Skip to content"]) expect(shell).toContain(needle);
   });
+  it("the console has the website's icon (redesign stage 5)", () => {
+    expect(read("app/icon.svg")).toBe(readFileSync(join(SRC, "../../web/src/app/icon.svg"), "utf8"));
+  });
   it("has More, loading and error screens that read no data", () => {
     expect(read("app/more/page.tsx")).toMatch(/current="more"/);
     expect(read("components/console-loading.tsx")).not.toMatch(/supabase/);
