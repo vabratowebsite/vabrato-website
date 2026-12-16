@@ -3002,6 +3002,24 @@ So the team can click through every part of the product before launch. Owner ans
 - **Screenshots:** `docs/screenshots/redesign-5/` (before and after; fictional data only).
 - **Not live yet.** Merging the pull request deploys both production sites; it waits for the owner's OK. Part 2 (the set-aside fixes, the console's icon, mockups) follows on top of it.
 
+### Portal and console redesign, stage 5, part 2: the set-aside fixes, the console's icon, mockups (built 2026-12-16; branch `feat/smaller-fixes`, on top of part 1; not live until merged)
+- **What changes:**
+  - **Price history** on a listing scrolls sideways in its own area on a phone (it used to run off the screen).
+  - **Page headers** are shorter below tablet width: a 24 px title and 12 px padding (28 px from tablet width). Pages with their own band (the seller and buyer homes, console Today) are unchanged.
+  - **The avatar button's spoken name starts with the initials it shows** ("OO, My profile, signed in as Olive Owner"). This clears the axe finding (`label-content-name-mismatch`) that every walk since stage 1 reported. `initials()` now lives once, in `@vabrato/ui`.
+  - **Portal footer:** Privacy and Terms are 24 px tall. **Agent card:** no Message button on the Messages page (it led to the page you were on). **What changed:** the IDX mark beside "Listing courtesy of …" for another broker's listing (MLS-2), and its title links are 24 px tall.
+  - **Loading placeholder only where the frame is:** each framed portal section has its own `loading.tsx` (as the console's sections do), so `/my` and `/my/welcome` redirect straight away instead of flashing the frame's outline first.
+  - **The tab bar on search and listing pages asks for the member's menu only at phone width** (the bar is hidden from tablet width up); it follows a rotation or a narrowed window.
+  - **The console has an icon:** the website's (still the placeholder until the real logo file arrives), so browsers no longer log a 404 for it.
+  - **Mockups:** `docs/mockups/12-menu.jpg` to `15-console-today.jpg`, cut from the redesign screenshots (made-up data and drawn houses only); the README says they are now the reference for those screens.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass, and both apps build.
+- **Walked in a real browser** (Chrome) against the local stand-in, 123 of 123 checks: buyer home, What changed, a listing, seller home, Messages and console Today at 320, 390 and 1440 px and 200% text (no sideways scrolling, axe clean with no avatar finding, the avatar's name starts with its initials, short headers, Privacy and Terms 24 px, the Message button only off the Messages page, the IDX mark in What changed, the price history scrolling in its region, no console errors and no icon 404 on the console); search makes no menu request on a computer, one on a phone, and shows the bar after narrowing the window; `/my` and `/my/welcome` redirect with nothing sent first while `/my/saved` still sends the placeholder; the console's icon answers signed out; `/demo` answers 404.
+- **Screenshots:** `docs/screenshots/redesign-5/4-part-2-phone.jpg`.
+- **Review:** by its author in a separate pass (no second reviewer).
+- **Found, not changed (it was so before stage 5, also on the live site):** the console's `/demo` with its link off answers 404, but its page source starts with the console's default title, while an unknown address starts with Next's own "404: This page could not be found." (in the browser both end on the 404 title). The page data also names the `demo` route. A locked device could tell the page exists from these. Making them identical would take a middleware rewrite; it is the owner's call.
+- **Not live yet.** Merge part 1 first, then this one; each deploys both production sites and waits for the owner's OK.
+- **The redesign's set-aside list is now empty.** Still open from the design: the owner questions on Ask Vabrato's place, the `both` role's third item, the wiring banner's wording and the fan panel before the MLS feed (defaults in use).
+
 ### Not started
 
 - Inbound email parsing for the buyer tracker (deterministic per-source per
