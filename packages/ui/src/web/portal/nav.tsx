@@ -70,7 +70,7 @@ export function TabBar({
     <nav
       aria-label={label}
       className={cx(
-        "border-t border-line bg-white pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:hidden",
+        "border-t border-line bg-white pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:hidden print:hidden",
         position === "fixed" && "app-tab-bar fixed inset-x-0 bottom-0 z-40",
       )}
     >
