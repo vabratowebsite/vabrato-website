@@ -21,6 +21,8 @@ export interface FeedItem {
   broker: string | null;
   at: string;
   seen: boolean;
+  /** The alert's listing, for badges on the buyer home's cards. */
+  listingKey: string;
 }
 
 const STATUS: Record<string, string> = { Active: "Back to active", Pending: "Now pending", ActiveUnderContract: "Now under contract" };
@@ -66,6 +68,7 @@ export async function alertFeed(db: SupabaseDb, limit = 50): Promise<FeedItem[]>
       broker: card && !card.is_own_listing ? (card.list_office_name ?? null) : null,
       at: r.created_at,
       seen: Boolean(r.seen_at),
+      listingKey: r.listing_key,
     };
   });
 }
