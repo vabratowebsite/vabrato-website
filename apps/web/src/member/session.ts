@@ -35,14 +35,14 @@ export async function requirePortalMember(next: string): Promise<Member & { role
   return { ...m, role };
 }
 
-export type AgentCard = Pick<AgentProfile, "slug" | "display_name" | "title" | "phone" | "email">;
+export type AgentCard = Pick<AgentProfile, "slug" | "display_name" | "title" | "phone" | "email" | "photo_path">;
 
 /** The member's agent, from the published agent profile (review item 12). */
 export async function assignedAgent(supabase: SupabaseDb, agentId: string | null): Promise<AgentCard | null> {
   if (!agentId) return null;
   const { data } = await supabase
     .from("agent_profiles")
-    .select("slug, display_name, title, phone, email")
+    .select("slug, display_name, title, phone, email, photo_path")
     .eq("profile_id", agentId)
     .eq("published", true)
     .maybeSingle();

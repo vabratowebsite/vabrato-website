@@ -41,11 +41,13 @@ import {
   MoreIcon,
   NeighborhoodTiles,
   NewsList,
+  NextUpCard,
   Panel,
   PanelAction,
   Pill,
   PortalPitch,
   ReviewCard,
+  SaleHero,
   SectionTitle,
   SiteHeader,
   SkillList,
@@ -58,6 +60,7 @@ import {
   Timeline,
   TodoItem,
   TodoList,
+  TodoStateList,
   UserPlusIcon,
   UsersIcon,
   VideoFeature,
@@ -114,6 +117,7 @@ const toc = [
   ["home", "Home sections"],
   ["agent", "Agent profile"],
   ["portal", "Portal"],
+  ["seller-home", "Seller home"],
 ] as const;
 
 export default function StyleguidePage() {
@@ -733,6 +737,38 @@ export default function StyleguidePage() {
                   <p className="font-body text-body-sm text-ink">Sample content. The console keeps a sidebar from tablet width up.</p>
                 </Panel>
               </AppShell>
+            </div>
+          </Wrap>
+        </Block>
+
+        <Block
+          id="seller-home"
+          title="Seller home"
+          note="The seller home's header (SaleHero), shown here without a listing photo: the fan panel stands in until there is one, and below tablet width the band alone shows. Under it, the next step and the seller's to-dos, which staff tick off. Sample data."
+        >
+          <SaleHero
+            headingLevel="h2"
+            eyebrow="Seller portal · 88 Fictional Dr, San Carlos (sample)"
+            count="14"
+            text="days to closing"
+            dateLine="Closing Wednesday, December 30"
+            status={{ label: "In escrow", tone: "green" }}
+            progress={{ done: 3, total: 7 }}
+            photo={null}
+          />
+          <Wrap className="mt-6">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <NextUpCard title="Appraisal contingency removal" date="Fri, Dec 18" />
+              <Panel title="Your to-dos">
+                <TodoStateList
+                  label="Your to-dos (sample)"
+                  items={[
+                    { title: "Confirm move-out date with movers", due: "Mon, Dec 21", done: false },
+                    { title: "Book notary for closing signing", due: "Wed, Dec 23", done: false },
+                    { title: "Sign seller disclosures (TDS, SPQ)", due: "Wed, Dec 2", done: true },
+                  ]}
+                />
+              </Panel>
             </div>
           </Wrap>
         </Block>

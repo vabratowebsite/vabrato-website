@@ -1,6 +1,10 @@
 import type { ListingPerformance, ListingPerformanceWeek } from "@vabrato/db";
 import { buildTimeline, diffDays, fmtShort, type SellerTimeline, type SupabaseDb } from "@vabrato/lib";
 import type { TimelineItem } from "@vabrato/ui/web";
+import { addressParts } from "@/app/(site)/listing/[key]/listing-data";
+import { listingPath } from "@/lib/format";
+import { resolveListingPhoto } from "@/lib/photos";
+import type { Listing } from "@/lib/public/listings";
 
 // Seller portal data (mockup 06). RLS: a seller reads only deals they're a
 // member of, and only that deal's contingencies and tasks. Listing activity
@@ -77,6 +81,97 @@ export function closingHeadline(deal: Pick<SellerDeal, "status">, coe: string, t
   if (days === 1) return "1 day to closing";
   if (days === 0) return "Closing today";
   return "Closing in progress";
+}
+
+/** The hero's countdown as the big number and its words: "14" + "days to closing", or words alone. Reads as closingHeadline. */
+export function closingCountdown(deal: Pick<SellerDeal, "status">, coe: string, today: string): { count: string | null; text: string } {
+  if (deal.status === "active") {
+    const days = diffDays(today, coe);
+    if (days > 1) return { count: String(days), text: "days to closing" };
+    if (days === 1) return { count: "1", text: "day to closing" };
+  }
+  return { count: null, text: closingHeadline(deal, coe, today) };
+}
+
+const longDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
+
+/** "Closing Wednesday, December 30"; none for a cancelled sale. */
+export function coeLine(status: SellerDeal["status"], coe: string): string | null {
+  if (status === "cancelled") return null;
+  return `${status === "closed" ? "Close of escrow" : "Closing"} ${longDay(coe)}`;
+}
+
+/** Steps done out of all milestones, and the next one; null when the timeline is empty or the sale was cancelled. */
+export function saleProgress(
+  t: SellerTimeline,
+  status: SellerDeal["status"] = "active",
+): { done: number; total: number; next: { title: string; date: string } | null } | null {
+  if (t.milestones.length === 0 || status === "cancelled") return null;
+  const next = t.nextIndex >= 0 ? t.milestones[t.nextIndex] : undefined;
+  return {
+    done: t.milestones.filter((m) => m.complete).length,
+    total: t.milestones.length,
+    next: next ? { title: next.label, date: fmtShort(next.date) } : null,
+  };
+}
+
+/** Open to-dos first, then done ones; each group by due date. */
+export function sortTodos(todos: SellerTodo[]): SellerTodo[] {
+  const byDue = (a: SellerTodo, b: SellerTodo) => a.due_date.localeCompare(b.due_date);
+  return [...todos.filter((t) => !t.done).sort(byDue), ...todos.filter((t) => t.done).sort(byDue)];
+}
+
+export interface ListingPhoto {
+  src: string;
+  alt: string;
+}
+
+const STRIP = 4;
+
+/**
+ * The seller's listing photos: the first that resolves for the hero, the next
+ * four for the strip. Only through resolveListingPhoto (review item 8), and
+ * only for our own listing, so no other broker's photo shows without its
+ * IDX line (MLS-2).
+ */
+export function listingPhotos(
+  listing: Pick<Listing, "is_own_listing" | "mls_media"> | null,
+  supabaseUrl: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL,
+): { hero: ListingPhoto | null; strip: ListingPhoto[] } {
+  if (!listing?.is_own_listing) return { hero: null, strip: [] };
+  const photos = [...listing.mls_media]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .flatMap((m) => {
+      const p = resolveListingPhoto(m, supabaseUrl);
+      return p ? [{ src: p.src, description: m.short_description?.trim() || null }] : [];
+    })
+    .slice(0, 1 + STRIP)
+    .map((p, i) => ({ src: p.src, alt: p.description ?? `Listing photo ${i + 1}` }));
+  return { hero: photos[0] ?? null, strip: photos.slice(1) };
+}
+
+/**
+ * The listing behind a sale, for the seller home: photos and the public
+ * listing page. Best effort: photos are decoration, so a failed read leaves
+ * the page without them instead of failing it.
+ */
+export async function sellerListing(
+  key: string | null,
+  load: (key: string) => Promise<Listing | null>,
+  supabaseUrl: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL,
+): Promise<{ hero: ListingPhoto | null; strip: ListingPhoto[]; href: string | null }> {
+  const empty = { hero: null, strip: [], href: null };
+  if (!key) return empty;
+  let listing: Listing | null;
+  try {
+    listing = await load(key);
+  } catch (e) {
+    console.error(`seller home: listing ${key} unavailable, showing no photos: ${(e as Error).message}`);
+    return empty;
+  }
+  const photos = listingPhotos(listing, supabaseUrl);
+  if (!listing || !photos.hero) return empty;
+  return { ...photos, href: listingPath(addressParts(listing)) };
 }
 
 export const STATUS_PILL: Record<SellerDeal["status"], { label: string; tone: "green" | "navy" | "outline" }> = {

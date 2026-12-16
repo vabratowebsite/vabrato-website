@@ -15,6 +15,17 @@ describe("AppShell", () => {
     expect(screen.getByText("Seller portal · 88 Hillcrest Dr (sample)")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("body");
   });
+  it("takes a page's own header in place of the title block", () => {
+    render(
+      <AppShell {...base} variant="top" eyebrow="Plain eyebrow" pageActions={<span>Pill</span>} header={<h1>Hero heading</h1>}>
+        body
+      </AppShell>,
+    );
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Hero heading"]);
+    expect(screen.queryByText("Plain eyebrow")).toBeNull();
+    expect(screen.queryByText("Pill")).toBeNull();
+    expect(screen.getByText("Hero heading").closest("[data-page-header]")).not.toBeNull();
+  });
   it("links the logo to the person's home", () => {
     render(<AppShell {...base} variant="top">body</AppShell>);
     expect(screen.getByRole("link", { name: "Vabrato Real Estate Services, home" })).toHaveAttribute("href", "/my/seller");
