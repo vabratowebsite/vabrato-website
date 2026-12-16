@@ -2908,6 +2908,34 @@ So the team can click through every part of the product before launch. Owner ans
   4. Until the MLS feed is live, a brand panel stands in for home photos, not the owner's own photos on demo listings (matters from stage 2).
 - **Next:** stage 2 seller home, stage 3 buyer home, stage 4 console Today and lists, stage 5 smaller fixes. Each gets its own plan.
 
+### Portal and console redesign, stage 2: the seller home (built 2026-12-16; branch `feat/seller-home`; not live until merged)
+- **Owner answers (2026-12-16):** "Ok start 2", then "Yes" to the plan.
+- **Plan:** `docs/superpowers/plans/2026-12-16-seller-home.md`; the spec's seller home section was revised with the plan's rulings.
+- **What changes on `/my/seller`:**
+  - A navy header in place of the plain title: the countdown set large ("15 days to closing"), the closing date in full, a bar and the words "2 of 6 steps done", the sale's status, and the home's photo. Without a photo the fan panel stands in on a computer; on a phone the band shows alone.
+  - The wiring banner, unchanged, straight under it.
+  - "Next up": the next milestone and its date (active sales only).
+  - The seller's to-dos as rows that show their state in words and a circle, open ones first. Nothing to tick: staff still mark them done.
+  - The four listing numbers when the listing is linked (the three fallback tiles are gone: the header and the to-dos carry them).
+  - Up to four more listing photos with "View the listing", then the full timeline with "Add to calendar", then the MLS notice whenever a listing photo or listing numbers show.
+  - The weekly views chart left the home; the Activity tab already has it.
+  - A cancelled sale shows no steps-done bar; a closed one shows all steps done and no "Next up".
+- **What changes on every portal page:** the agent card at the foot gains the agent's photo (only one uploaded in the console; otherwise initials) and a Message button. With no agent, the team card also gets Message. Panel header links (such as "Add to calendar") are now at least 24 px tall.
+- **How it is built:**
+  - `packages/ui`: `SaleHero`, `NextUpCard`, `TodoStateList`; `AppShell` takes a `header` that replaces the title block. The style guide shows a sample header (`/styleguide#seller-home`), so the look can be checked signed out.
+  - `apps/web/src/member/seller.ts`: pure helpers with tests (countdown, closing date, steps done, to-do order, listing photos, the best-effort listing read). `AgentContactCard` and `ListingPhotoStrip` in `member/components`. `MemberShell` takes an optional `hero`.
+  - Photos: one read through `getListing` (the public listing page's IDX reader, cached up to 15 minutes like that page), only through `resolveListingPhoto`, and only for our own listing. If the read fails, the page shows without photos. A guard test keeps the wiring banner first and the MLS notice and photo rules on the page.
+  - No migrations, no policy changes, no new dependencies.
+- **Rulings (each in the plan, with its cost):** one photo source instead of `listing_cards` (which returns only for-sale listings); photos only for our own listing (MLS-2); one agent card, upgraded on every page; no fallback tiles; "Next up" is not a link; the photo read is best effort; the hero in the style guide; on a phone no fan panel without a photo; on the navy band a closed or cancelled pill shows light; a cancelled sale shows no progress; panel header links at least 24 px.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,885 tests), and the web app builds.
+- **Walked in a real browser** (Chrome) against a local stand-in for Supabase with a fictional seller, a made-up linked listing and drawn images: photo, no photo, another broker's listing, not linked, closed, cancelled, several sales, test sale, no agent and an agent without a photo; at 320, 390 and 1440 px and at 200% text. No sideways scrolling, no broken images, one `h1`, focus never under a bar, no console errors; the style guide sample shows signed out.
+- **Screenshots:** `docs/screenshots/redesign-2/` (before and after; fictional data and drawn images only).
+- **Review:** the whole branch was reviewed by its author in a separate pass, not by a second reviewer. No critical or important findings.
+- **Found, not changed (for stage 5):**
+  - axe flags the avatar link in the top bar (stage 1, every page): its spoken name "Account and alerts, signed in as …" does not include the initials shown (WCAG 2.5.3, label in name).
+  - On `/my/messages` the agent card's Message button links to the page you are on.
+- **Not live yet.** Merging the pull request deploys both production sites; it waits for the owner's OK. On the live site the fan panel shows until the MLS feed supplies photos, and the agent card shows initials until a photo is uploaded in the console.
+
 ### Not started
 
 - Inbound email parsing for the buyer tracker (deterministic per-source per
