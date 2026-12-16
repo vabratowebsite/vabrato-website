@@ -1,19 +1,20 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AppShell, AvatarLink, BellIcon, EqualHousingIcon, SparkleIcon, cx, focusLight } from "@vabrato/ui/web";
-import { BROKER_DISCLOSURE, ORG } from "@/lib/org";
+import { BROKER_DISCLOSURE } from "@/lib/org";
+import { AgentContactCard } from "./AgentContactCard";
 import { MemberQueryProvider } from "./MemberQueryProvider";
 import { memberFrame } from "../frame";
 import { type PortalPage } from "../nav";
 import { memberNavData } from "../nav-data";
 import { navIcon } from "../nav-icons";
 import { type MemberRole } from "../roles";
-import { type assignedAgent, type Member } from "../session";
+import { type Member } from "../session";
 
 // Portal frame for every /my page (redesign stage 1): five items by role in
 // a bottom bar on a phone and across the top on a computer, a section row
 // where pages belong together, the Ask Vabrato entry, the bell and the
-// avatar, then the agent card and the broker disclosure + Equal Housing line
+// avatar, then the agent card (photo and Message, stage 2) and the broker disclosure + Equal Housing line
 // that every vabrato.com page carries (S4 review item 2).
 
 export async function MemberShell({
@@ -23,6 +24,7 @@ export async function MemberShell({
   eyebrow,
   title,
   topRight,
+  hero,
   children,
 }: {
   member: Member;
@@ -31,6 +33,8 @@ export async function MemberShell({
   eyebrow?: string;
   title: string;
   topRight?: ReactNode;
+  /** A page's own header in place of the title block (the seller home's hero). It carries the page's h1. */
+  hero?: ReactNode;
   children: ReactNode;
 }) {
   const { opts, unseenAlerts, agent, aiTestMode } = await memberNavData(member, role);
@@ -54,6 +58,7 @@ export async function MemberShell({
         logoSrc="/brand/vabrato-logo.png"
         LinkComponent={Link}
         pageActions={topRight}
+        header={hero}
         topRight={
           <>
             {askVabrato && (
@@ -93,7 +98,7 @@ export async function MemberShell({
           <MemberQueryProvider>{children}</MemberQueryProvider>
         </div>
         <footer className="mt-12 space-y-6 border-t border-line pt-6">
-          <AgentCard agent={agent} />
+          <AgentContactCard agent={agent} />
           <div className="flex flex-wrap items-center gap-3 font-body text-caption text-muted">
             <EqualHousingIcon size={20} />
             <span>{BROKER_DISCLOSURE}</span>
@@ -110,47 +115,5 @@ export async function MemberShell({
         </footer>
       </AppShell>
     </>
-  );
-}
-
-/** The member's agent (or the team), at the foot of every portal page. */
-function AgentCard({ agent }: { agent: Awaited<ReturnType<typeof assignedAgent>> }) {
-  const box = "max-w-md space-y-1 border border-line bg-white p-4 font-body text-body-sm text-ink";
-  const eyebrow = "font-body text-label font-medium uppercase tracking-wide text-gold-ink";
-  const link = "block py-1 text-navy underline";
-  if (!agent) {
-    const phone = ORG.phones[0];
-    return (
-      <div className={box}>
-        <p className={eyebrow}>Your team</p>
-        <p className="font-medium">{ORG.name}</p>
-        {phone && (
-          <a href={`tel:${phone.number.replace(/[^0-9+]/g, "")}`} className={link}>
-            {phone.number}
-          </a>
-        )}
-      </div>
-    );
-  }
-  return (
-    <div className={box}>
-      <p className={eyebrow}>Your agent</p>
-      <p className="font-medium">
-        <a href={`/team/${agent.slug}`} className="text-navy underline">
-          {agent.display_name}
-        </a>
-      </p>
-      {agent.title && <p className="text-muted">{agent.title}</p>}
-      {agent.phone && (
-        <a href={`tel:${agent.phone.replace(/[^0-9+]/g, "")}`} className={link}>
-          {agent.phone}
-        </a>
-      )}
-      {agent.email && (
-        <a href={`mailto:${agent.email}`} className={cx(link, "break-all")}>
-          {agent.email}
-        </a>
-      )}
-    </div>
   );
 }
