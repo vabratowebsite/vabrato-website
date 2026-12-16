@@ -34,3 +34,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Portal and console frame (AppShell): keep anchors and keyboard focus clear
+   of the sticky top bar and the fixed bottom bar (WCAG 2.4.11). Scoped to
+   pages that render the frame, so public pages scroll as before. */
+html:has(.app-shell) {
+  scroll-padding-top: 72px;
+  scroll-padding-bottom: 88px;
+}

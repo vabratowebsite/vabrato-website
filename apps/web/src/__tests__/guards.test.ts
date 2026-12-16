@@ -326,4 +326,13 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(src).toMatch(/current="more"/);
     expect(src).not.toMatch(/\.from\(/);
   });
+
+  it("the portal has a loading screen and an error screen that leak nothing", () => {
+    const loading = readFileSync(join(SRC, "app/my/loading.tsx"), "utf8");
+    const error = readFileSync(join(SRC, "app/my/error.tsx"), "utf8");
+    expect(loading).toMatch(/aria-busy/);
+    expect(loading).not.toMatch(/supabase|requirePortalMember/);
+    expect(error).toMatch(/^"use client"/);
+    expect(error).not.toMatch(/error\.(message|stack|digest)/);
+  });
 });
