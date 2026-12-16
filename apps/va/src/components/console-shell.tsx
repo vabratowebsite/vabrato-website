@@ -21,6 +21,7 @@ export async function ConsoleShell({
   title,
   topRight,
   sections = true,
+  hero,
   children,
 }: {
   profile: Profile;
@@ -31,6 +32,8 @@ export async function ConsoleShell({
   topRight?: ReactNode;
   /** The section row under the title. A deal page turns it off: it has its own tabs. */
   sections?: boolean;
+  /** A page's own header in place of the title block (Today's band, redesign stage 4). It carries the page's h1. */
+  hero?: ReactNode;
   children: ReactNode;
 }) {
   const [unread, newLeads, syncDown, aiTest] = await Promise.all([unreadMemberMessages(), newLeadCount(), syncIncidentOpen(), aiTestModeForMe()]);
@@ -64,6 +67,7 @@ export async function ConsoleShell({
         logoSrc="/brand/vabrato-logo.png"
         LinkComponent={Link}
         pageActions={topRight}
+        header={hero}
         topRight={
           <>
             <Link

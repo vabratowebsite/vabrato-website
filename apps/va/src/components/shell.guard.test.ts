@@ -16,6 +16,23 @@ function* pages(dir: string): Generator<string> {
 }
 
 describe("console frame", () => {
+  it("Today leads with the band and what needs you (redesign stage 4)", () => {
+    const page = read("app/(today)/page.tsx");
+    expect(read("components/console-shell.tsx")).toMatch(/header=\{hero\}/);
+    expect(page).toMatch(/hero=\{\s*<PortalBand\b/);
+    const at = (s: string) => page.indexOf(s);
+    for (const [a, b] of [
+      ["needsYouToday(", "closingSoon("],
+      ['title="Needs you today"', 'title="Closing soon"'],
+      ['title="Closing soon"', 'title="Open houses this week"'],
+      ['title="Open houses this week"', "Missing documents"],
+    ] as const) {
+      expect(at(a)).toBeGreaterThan(-1);
+      expect(at(a)).toBeLessThan(at(b));
+    }
+    expect(page).not.toMatch(/Newest leads/);
+    expect(page).toMatch(/Routing settings/); // the routing line moved, not lost
+  });
   it("a deal page turns the section row off; the shell shows it by default", () => {
     expect(read("components/deal-shell.tsx")).toMatch(/sections=\{false\}/);
     expect(read("components/console-shell.tsx")).toMatch(/sections = true/);

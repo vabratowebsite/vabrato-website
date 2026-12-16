@@ -83,7 +83,7 @@ export interface Thread {
 
 /** Unread messages the member sent (a staff reply never counts), one entry per member, longest waiting first. */
 export function waitingThreads(
-  rows: { member_id: string; sender_id: string; created_at: string }[],
+  rows: { member_id: string; sender_id: string | null; created_at: string }[],
   people: Map<string, { name: string; role: string }>,
 ): Thread[] {
   const by = new Map<string, Thread>();
@@ -201,7 +201,7 @@ export function closingSoon(
     .sort((a, b) => a.days - b.days);
 }
 
-/** Our open houses from now until `days` days ahead, earliest first; times in Pacific. */
+/** Our open houses on now or starting within `days` days, earliest first; times in Pacific. */
 export function openHousesWithin(
   events: { open_house_key: string; listing_key: string; start_time: string | null; end_time: string | null; address: string | null }[],
   now: Date,
@@ -209,7 +209,7 @@ export function openHousesWithin(
 ): { key: string; title: string; when: string }[] {
   const end = now.getTime() + days * 86_400_000;
   return events
-    .filter((e) => e.start_time && Date.parse(e.start_time) >= now.getTime() && Date.parse(e.start_time) < end)
+    .filter((e) => e.start_time && Date.parse(e.end_time ?? e.start_time) >= now.getTime() && Date.parse(e.start_time) < end)
     .sort((a, b) => Date.parse(a.start_time!) - Date.parse(b.start_time!))
     .map((e) => ({
       key: e.open_house_key,

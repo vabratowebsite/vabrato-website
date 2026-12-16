@@ -100,4 +100,10 @@ describe("Today, stage 4", () => {
     expect(rows.map((r) => r.key)).toEqual(["a", "b"]);
     expect(rows[1]!.when).toBe("Sun, Nov 15, 1:00 PM");
   });
+
+  it("keeps an open house that is on right now", () => {
+    const on = { open_house_key: "on", listing_key: "FX-on", start_time: "2026-11-11T19:00:00Z", end_time: "2026-11-11T22:00:00Z", address: null };
+    const done = { ...on, open_house_key: "done", end_time: "2026-11-11T19:30:00Z" };
+    expect(openHousesWithin([on, done], NOW).map((r) => [r.key, r.title])).toEqual([["on", "FX-on"]]);
+  });
 });
