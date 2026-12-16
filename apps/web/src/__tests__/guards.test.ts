@@ -424,6 +424,10 @@ describe("portal frame guards (redesign stage 1)", () => {
 
 describe("redesign stage 5", () => {
   const read = (p: string) => readFileSync(join(SRC, p), "utf8");
+  it("the price history scrolls in its own region on a phone", () => {
+    const src = read("member/components/PriceHistory.tsx");
+    expect(src.slice(src.indexOf("function History"))).toMatch(/<div className="mt-4 overflow-x-auto[^"]*" tabIndex=\{0\} role="region" aria-label="Price and sale history"/);
+  });
   it("Messages works as a chat", () => {
     const page = read("app/my/messages/page.tsx");
     expect(page).toMatch(/loadChat\(supabase, profile\.id\)/); // the newest 200, marked read only when the team's are unread

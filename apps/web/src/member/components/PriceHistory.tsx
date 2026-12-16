@@ -80,31 +80,34 @@ function History({ data }: { data: HistoryResponse }) {
   const rows = events.map((e, i) => ({ date: fmtDate(e.at), event: label(e.status, i, events), price: formatPrice(e.price) }));
   if (data.sold) rows.push({ date: fmtDate(data.sold.date), event: "Sold", price: formatPrice(data.sold.price) });
   if (rows.length === 0) return <p className="mt-4 font-body text-body-sm text-muted">No price changes recorded yet.</p>;
+  // Its own scrolling region on a narrow phone, so the page never scrolls sideways (redesign stage 5).
   return (
-    <table className="mt-4 w-full border border-line font-body text-body-sm text-ink">
-      <caption className="sr-only">Price and sale history</caption>
-      <thead>
-        <tr className="border-b border-line text-left text-label uppercase tracking-label text-muted">
-          <th scope="col" className="px-4 py-2 font-medium">
-            Date
-          </th>
-          <th scope="col" className="px-4 py-2 font-medium">
-            Event
-          </th>
-          <th scope="col" className="px-4 py-2 text-right font-medium">
-            Price
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i} className="border-b border-line last:border-0">
-            <td className="px-4 py-3">{r.date}</td>
-            <td className="px-4 py-3">{r.event}</td>
-            <td className="px-4 py-3 text-right">{r.price}</td>
+    <div className="mt-4 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy" tabIndex={0} role="region" aria-label="Price and sale history">
+      <table className="w-full min-w-[420px] border border-line font-body text-body-sm text-ink">
+        <caption className="sr-only">Price and sale history</caption>
+        <thead>
+          <tr className="border-b border-line text-left text-label uppercase tracking-label text-muted">
+            <th scope="col" className="px-4 py-2 font-medium">
+              Date
+            </th>
+            <th scope="col" className="px-4 py-2 font-medium">
+              Event
+            </th>
+            <th scope="col" className="px-4 py-2 text-right font-medium">
+              Price
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-b border-line last:border-0">
+              <td className="px-4 py-3">{r.date}</td>
+              <td className="px-4 py-3">{r.event}</td>
+              <td className="px-4 py-3 text-right">{r.price}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

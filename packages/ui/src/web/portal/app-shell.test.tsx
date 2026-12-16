@@ -26,6 +26,13 @@ describe("AppShell", () => {
     expect(screen.queryByText("Pill")).toBeNull();
     expect(screen.getByText("Hero heading").closest("[data-page-header]")).not.toBeNull();
   });
+  it("keeps the page title short on a phone (redesign stage 5)", () => {
+    render(<AppShell {...base} variant="top" eyebrow="E">body</AppShell>);
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.className).toMatch(/\btext-subhead-lg\b/);
+    expect(h1.className).toMatch(/\bmd:text-display-sm\b/);
+    expect(h1.closest("[data-page-header] > div")!.className).toMatch(/\bpy-3\b.*\bmd:py-5\b/);
+  });
   it("links the logo to the person's home", () => {
     render(<AppShell {...base} variant="top">body</AppShell>);
     expect(screen.getByRole("link", { name: "Vabrato Real Estate Services, home" })).toHaveAttribute("href", "/my/seller");
