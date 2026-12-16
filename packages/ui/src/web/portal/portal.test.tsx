@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AIConceptBadge, AIDraftLabel } from "./AILabels";
 import { OwnerChip, ownerTone } from "./OwnerChip";
+import { PanelAction } from "./Panel";
 import { StatusLadder } from "./StatusLadder";
 import { Timeline } from "./Timeline";
 import { WiringBanner } from "./WiringBanner";
@@ -71,5 +72,12 @@ describe("OwnerChip", () => {
     expect(ownerTone("Someone new")).toBe("outline");
     render(<OwnerChip owner="TC" />);
     expect(screen.getByText("TC").className).toMatch(/bg-green-50 text-green/);
+  });
+});
+
+describe("PanelAction", () => {
+  it("is at least 24 px tall, the WCAG 2.2 AA target size", () => {
+    render(<PanelAction href="/api/my/seller/calendar">Add to calendar</PanelAction>);
+    expect(screen.getByRole("link", { name: "Add to calendar" }).className).toMatch(/min-h-\[24px\]/);
   });
 });

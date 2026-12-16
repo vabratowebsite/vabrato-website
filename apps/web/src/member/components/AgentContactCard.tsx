@@ -70,7 +70,7 @@ export function AgentContactCard({
       <div className="min-w-0 flex-1 space-y-1">
         <p className={eyebrow}>Your agent</p>
         <p className="font-medium">
-          <a href={`/team/${agent.slug}`} className="text-navy underline">
+          <a href={`/team/${agent.slug}`} className="inline-block py-1 text-navy underline">
             {agent.display_name}
           </a>
         </p>

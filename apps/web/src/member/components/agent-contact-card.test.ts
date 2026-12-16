@@ -17,7 +17,7 @@ describe("AgentContactCard", () => {
     expect(out).toContain('alt="Photo of Pat Example"');
     expect(out).toMatch(MESSAGE);
     expect(out).toContain('href="tel:6505550100"');
-    expect(out).toContain('href="/team/pat-example"');
+    expect(out).toMatch(/<a href="\/team\/pat-example" class="[^"]*\bpy-1\b/); // a 24 px target
   });
   it("falls back to initials, never to another site's headshot", () => {
     const out = html({ ...agent, photo_path: null });

@@ -38,7 +38,7 @@ export function PanelAction({
   onClick?: () => void;
 }) {
   const cls = cx(
-    "font-body text-label font-medium uppercase tracking-label text-navy hover:underline",
+    "inline-flex min-h-[24px] items-center font-body text-label font-medium uppercase tracking-label text-navy hover:underline",
     focusLight,
   );
   return href ? (
