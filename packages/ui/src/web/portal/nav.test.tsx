@@ -63,3 +63,42 @@ describe("SectionTabs", () => {
     expect(within(screen.getByRole("navigation", { name: "Saved" })).getAllByRole("link")).toHaveLength(3);
   });
 });
+
+describe("focus ring on edge-to-edge menu links", () => {
+  it("is drawn inside the link, so a scrolling row, the sidebar or the screen edge cannot clip it", () => {
+    // Found in review: the usual ring sits 4 px outside the link. The section
+    // row and the sidebar scroll (overflow clips it) and the tab bar touches
+    // the bottom of the screen, so parts of the ring disappeared there.
+    render(
+      <>
+        <TabBar items={items} label="Tabs" />
+        <TopNav items={items} label="Top" />
+        <SideNav items={items} label="Side" />
+        <SectionTabs items={items} label="Section" />
+      </>,
+    );
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(items.length * 4);
+    for (const l of links) {
+      const cls = l.className.split(" ");
+      expect(cls).toContain("focus-visible:outline-2");
+      expect(cls).toContain("focus-visible:-outline-offset-2");
+      expect(cls).not.toContain("focus-visible:outline-offset-2");
+    }
+  });
+});
+
+describe("TopNav at tablet width", () => {
+  it("keeps its links narrow until lg, where the bar has room", () => {
+    // Found in review, measured at 768 px: logo, five links, Ask Vabrato, the
+    // bell and the avatar were 12 px wider than the screen. From md to lg the
+    // links take less side padding.
+    render(<TopNav items={items} label="Portal" />);
+    for (const l of screen.getAllByRole("link")) {
+      const cls = l.className.split(" ");
+      expect(cls).toContain("px-2");
+      expect(cls).toContain("lg:px-3");
+      expect(cls).not.toContain("px-3");
+    }
+  });
+});
