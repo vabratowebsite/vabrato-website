@@ -101,9 +101,12 @@ export function coeLine(status: SellerDeal["status"], coe: string): string | nul
   return `${status === "closed" ? "Close of escrow" : "Closing"} ${longDay(coe)}`;
 }
 
-/** Steps done out of all milestones, and the next one; null when the timeline is empty. */
-export function saleProgress(t: SellerTimeline): { done: number; total: number; next: { title: string; date: string } | null } | null {
-  if (t.milestones.length === 0) return null;
+/** Steps done out of all milestones, and the next one; null when the timeline is empty or the sale was cancelled. */
+export function saleProgress(
+  t: SellerTimeline,
+  status: SellerDeal["status"] = "active",
+): { done: number; total: number; next: { title: string; date: string } | null } | null {
+  if (t.milestones.length === 0 || status === "cancelled") return null;
   const next = t.nextIndex >= 0 ? t.milestones[t.nextIndex] : undefined;
   return {
     done: t.milestones.filter((m) => m.complete).length,

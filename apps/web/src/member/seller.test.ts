@@ -123,6 +123,12 @@ describe("seller home helpers (redesign stage 2)", () => {
     expect(saleProgress({ coe: "2026-11-25", nextIndex: -1, milestones: [] })).toBeNull();
   });
 
+  it("shows no progress for a cancelled sale", () => {
+    const milestones = [{ key: "ratified", label: "Contract ratified", date: "2026-11-04", complete: true }];
+    expect(saleProgress({ coe: "2026-11-25", nextIndex: -1, milestones }, "cancelled")).toBeNull();
+    expect(saleProgress({ coe: "2026-11-25", nextIndex: -1, milestones }, "closed")).toEqual({ done: 1, total: 1, next: null });
+  });
+
   it("lists open to-dos first, each group by due date", () => {
     const t = (title: string, due_date: string, done: boolean) => ({ title, due_date, done });
     expect(sortTodos([t("B", "2026-11-20", true), t("C", "2026-11-18", false), t("A", "2026-11-12", false), t("D", "2026-11-01", true)]).map((x) => x.title)).toEqual(["A", "C", "D", "B"]);

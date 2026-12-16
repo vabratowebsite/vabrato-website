@@ -68,7 +68,7 @@ export default async function SellerHome({ searchParams }: { searchParams: Promi
     sellerListing(deal.listing_key, getListing),
   ]);
   const linked = perf?.linked ? perf : null;
-  const progress = saleProgress(timeline);
+  const progress = saleProgress(timeline, deal.status);
   const next = deal.status === "active" ? progress?.next : null;
   const showsMls = Boolean(linked || listing.hero || listing.strip.length > 0);
 
