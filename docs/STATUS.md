@@ -2850,7 +2850,7 @@ So the team can click through every part of the product before launch. Owner ans
   - Seller and Buyer open the website at the address in the console's `PUBLIC_SITE_URL` (today the longer `…-vabrato-real-estate.vercel.app` address, which is public), so that is where the portal session lives.
 - **Removal (S9, before launch):** delete the code listed above and the Settings panel line, add a migration that drops the two tables and seven functions, and delete the guard test last.
 
-### Portal and console redesign, stage 1: the menu (built 2026-12-16; pull requests #87 to #90; live only after the owner's OK)
+### Portal and console redesign, stage 1: the menu (built and merged 2026-12-16; pull requests #87 to #90; live)
 - **Why:** the owner asked for a look at the buyer and seller portals and the console: "The menu, it seems a bit long and complicated, is there a way to simplify it". A phone showed the whole menu before any content: 8 to 13 rows for a member, 18 for staff.
 - **Owner answers (2026-12-16):** "Sure, do your improvements. Look further for more improvements. Write it up as a design and build plan", then "ok stage 1".
 - **Design and plan:** `docs/superpowers/specs/2026-12-16-portal-console-redesign-design.md` (five stages, nine pull requests; the three ways considered) and `docs/superpowers/plans/2026-12-16-portal-menu.md` (stage 1).
@@ -2893,8 +2893,14 @@ So the team can click through every part of the product before launch. Owner ans
 - **Found on the way, not changed (they existed before):**
   - The console counts "days to close" and overdue flags from the server's date (`todayISO` in `packages/lib`, UTC on Vercel); the portal uses Pacific time. From late afternoon Pacific until midnight, staff see one day fewer than the seller.
   - The console has no favicon.
+  - On the draft address the pictures carried over from the WordPress site do not load. They are still linked from `www.vabrato.com` (the fallback until `NEXT_PUBLIC_MEDIA_BASE_URL` is set), and the browser blocks them there (`ERR_BLOCKED_BY_RESPONSE.NotSameOrigin`). Seen on the home page on 2026-12-16; the links did not change in this stage. The fix is the image upload already listed under "Needs you".
 - **Small things left for stage 5:** `initials()` exists in both apps; the footer's Privacy and Terms links are 14 px tall; on a computer a signed-in member on search or a listing page makes one small unused `/api/my/nav` request; `/my` and `/my/welcome` briefly show the frame-shaped loading placeholder.
-- **Not live yet.** Merge order: #87, #88, #89, #90. After each merge: the draft site and `console.vabrato.com` at phone and computer width, and the Vercel logs.
+- **Live since 2026-12-16** (the owner's OK: "Merge"). Merged into `main` in order: #87 as `806b2f7`, #88 as `b8d8645`, #89 as `a69026d`, #90 as `61a3426`. After each merge the CI check and both production builds (website and console) passed.
+- **Checked on the live sites after the merges, signed out:**
+  - Vercel showed no runtime errors for either project;
+  - draft site, in a real browser at 375 and 1440 px: the styleguide's frame examples show five tabs on a phone, and the top menu and the eight-row sidebar on a computer; `/search` has no bar and makes no `/api/my/nav` request; the home page has no bar; `/api/my/nav` answers 401; `/my/more` shows the placeholder and then goes to sign-in; no sideways scrolling;
+  - `console.vabrato.com` at 375 and 1440 px: `/` and `/more` go to `/login`; `/demo` still answers 404.
+- **Not checked on the live sites: the signed-in screens.** The builder cannot sign in there. The owner looks at them on a phone and on a computer; the demo link, once created, opens all five roles.
 - **Open questions for the owner** (the default is used until she says otherwise):
   1. Ask Vabrato as its own entry in the top bar, not inside Messages (built this way).
   2. A member who does both gets Documents as the third item, not Saved (built this way).
