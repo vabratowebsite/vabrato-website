@@ -419,3 +419,17 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("redesign stage 5", () => {
+  const read = (p: string) => readFileSync(join(SRC, p), "utf8");
+  it("Messages works as a chat", () => {
+    const page = read("app/my/messages/page.tsx");
+    expect(page).toMatch(/order\("created_at", \{ ascending: false \}\)\.limit\(200\)/); // the newest 200
+    expect(page).toMatch(/newestFirstToChat\(/);
+    expect(page).toMatch(/!m\.read_at/); // marks read only when one from the team is unread
+    expect(page).toMatch(/<LiveRefresh every=\{30_000\}/);
+    expect(page).toMatch(/<ChatLog\b/);
+    expect(page.indexOf("<WiringBanner")).toBeLessThan(page.indexOf("<ChatLog")); // the banner stays above
+    expect(page).toMatch(/sticky bottom-\[calc\(4rem\+env\(safe-area-inset-bottom\)\)\] md:bottom-0/); // the box to write in stays above the tab bar
+  });
+});
