@@ -25,6 +25,11 @@ export interface AppShellProps {
   topRight?: ReactNode;
   /** The page's own status pill or action. Sits beside the title and wraps under it on a narrow screen. */
   pageActions?: ReactNode;
+  /**
+   * A page's own header (the seller home's hero), in place of the eyebrow,
+   * title and pageActions block. Full width; it must carry the page's heading.
+   */
+  header?: ReactNode;
   /** Signed-in box at the foot of the sidebar; variant "side" only. */
   sideFooter?: ReactNode;
   /** Where the logo links to: the person's home screen. */
@@ -56,6 +61,7 @@ export function AppShell({
   title,
   topRight,
   pageActions,
+  header,
   sideFooter,
   homeHref,
   logoSrc,
@@ -94,19 +100,23 @@ export function AppShell({
             <div className="ml-auto flex items-center gap-1 md:gap-3">{topRight}</div>
           </div>
         </header>
-        <div data-page-header="" className="border-b border-line bg-white">
-          <div className={cx("flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 py-4 md:px-9 md:py-5", column)}>
-            <div className="min-w-0">
-              {eyebrow && <p className="font-body text-label font-medium uppercase tracking-wide text-gold-ink">{eyebrow}</p>}
-              <H className="font-display text-display-sm uppercase text-navy">{title}</H>
-            </div>
-            {pageActions && (
-              <div data-page-actions="" className="flex max-w-full flex-wrap items-center gap-3">
-                {pageActions}
+        {header ? (
+          <div data-page-header="">{header}</div>
+        ) : (
+          <div data-page-header="" className="border-b border-line bg-white">
+            <div className={cx("flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 py-4 md:px-9 md:py-5", column)}>
+              <div className="min-w-0">
+                {eyebrow && <p className="font-body text-label font-medium uppercase tracking-wide text-gold-ink">{eyebrow}</p>}
+                <H className="font-display text-display-sm uppercase text-navy">{title}</H>
               </div>
-            )}
+              {pageActions && (
+                <div data-page-actions="" className="flex max-w-full flex-wrap items-center gap-3">
+                  {pageActions}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         {sections && sections.length > 1 && (
           <div className="border-b border-line bg-white print:hidden">
             <div className={column}>
