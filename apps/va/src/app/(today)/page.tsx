@@ -86,6 +86,8 @@ export default async function Today() {
   const emailOn = Boolean(process.env.RESEND_API_KEY);
   const newLeadCount = newLeads.count ?? newLeads.data?.length ?? 0;
   const unreadCount = threads.reduce((n, t) => n + t.count, 0);
+  // An overdue or due-today to-do the list had no room for: it heads the to-do panel instead.
+  const cutTodos = needs.laterThisWeek.filter((t) => t.overdue || t.due_date === today).length;
   const dateLine = now.toLocaleDateString("en-US", { timeZone: PT, weekday: "short", month: "short", day: "numeric" });
 
   return (
@@ -147,14 +149,17 @@ export default async function Today() {
             <Link href="/messages" className="text-navy underline">
               Messages
             </Link>
-            .
+            {cutTodos > 0 && `, and ${cutTodos} in the to-do list below`}.
           </p>
         )}
       </Panel>
 
       {todos.ready && needs.laterThisWeek.length > 0 && (
-        <Panel title={`Later this week (${needs.laterThisWeek.length})`}>
-          <p className={`${mutedCls} mb-3`}>Due in the next 7 days, then undated, on the leads and transactions you work. Staff only.</p>
+        <Panel title={`${cutTodos > 0 ? "More to-dos" : "Later this week"} (${needs.laterThisWeek.length})`}>
+          <p className={`${mutedCls} mb-3`}>
+            {cutTodos > 0 ? "Overdue and due today that had no room above, then " : ""}
+            {cutTodos > 0 ? "due" : "Due"} in the next 7 days, then undated, on the leads and transactions you work. Staff only.
+          </p>
           <TodoList todos={needs.laterThisWeek} showAdd={false} empty="" />
         </Panel>
       )}

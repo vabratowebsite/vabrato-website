@@ -24,6 +24,8 @@ describe("console frame", () => {
     const tabs = read("components/deal-shell.tsx");
     expect(tabs).toMatch(/aria-label="Deal sections" className="[^"]*\boverflow-x-auto\b/);
     expect(tabs).not.toMatch(/aria-label="Deal sections" className="[^"]*\bflex-wrap\b/);
+    // A scrolling row clips a ring drawn outside the tab: the tabs draw theirs inside.
+    expect(tabs.slice(tabs.indexOf('aria-label="Deal sections"'))).toMatch(/focusLightInset,/);
     const calls = read("components/calls.tsx");
     const todo = calls.slice(calls.indexOf("export function TodoList"));
     expect(todo).toMatch(/className=\{btnSmall\}[^>]*onClick=\{\(\) => run\(\(\) => setTodoDoneAction/);

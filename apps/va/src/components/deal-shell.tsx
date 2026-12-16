@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Deal, Profile } from "@vabrato/db";
 import { computeCoe, diffDays, fmtLong, fmtShort, todayISO } from "@vabrato/lib";
-import { Pill, cx, focusLight } from "@vabrato/ui/web";
+import { Pill, cx, focusLightInset } from "@vabrato/ui/web";
 import { ConsoleShell } from "./console-shell";
 
 export type DealTab = "tasks" | "calendar" | "documents" | "repairs" | "receipts";
@@ -72,7 +72,7 @@ export async function DealShell({
                 className={cx(
                   "inline-flex min-h-[44px] flex-none items-center whitespace-nowrap border-b-2 px-4 font-body text-body-sm font-medium",
                   isActive ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy",
-                  focusLight,
+                  focusLightInset,
                 )}
               >
                 {tab.label}

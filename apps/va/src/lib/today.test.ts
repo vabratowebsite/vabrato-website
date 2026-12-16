@@ -81,6 +81,14 @@ describe("Today, stage 4", () => {
     expect(needsYouToday({ todos: [], leads: [], threads: [], today: "2026-11-11", now: NOW })).toEqual({ items: [], more: 0, laterThisWeek: [] });
   });
 
+  it("never loses a to-do: one cut from a busy list joins the to-do list below", () => {
+    const leads = Array.from({ length: 8 }, (_, i) => ({ id: `L${i}`, kind: "contact", name: null, email: `p${i}@example.test`, created_at: "2026-11-11T17:00:00Z" }));
+    const r = needsYouToday({ todos: [todo("today", "2026-11-11", false), todo("later", "2026-11-13", false)], leads, threads: [], today: "2026-11-11", now: NOW });
+    expect([r.items.length, r.more]).toEqual([8, 1]);
+    expect(r.items.some((i) => i.key === "todo-today")).toBe(false);
+    expect(r.laterThisWeek.map((t) => t.id)).toEqual(["today", "later"]);
+  });
+
   it("lists deals closing within 14 days, late ones first", () => {
     const deal = (id: string, ratification_date: string, days_to_close: number) => ({ id, address: `${id} Sample St (sample)`, ratification_date, days_to_close, is_test: id === "t" });
     // Checked against computeCoe: far → Dec 17, soon → Nov 20, late → Oct 31 rolled to Mon Nov 2, t → Nov 12.

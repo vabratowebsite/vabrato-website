@@ -115,7 +115,8 @@ const byCreated = <T extends { created_at: string }>(a: T, b: T) => (a.created_a
 /**
  * One list, most urgent first: to-dos past due, new leads, members waiting on
  * a reply, to-dos due today. The rest of the week's to-dos come back as
- * laterThisWeek, in the order given.
+ * laterThisWeek, in the order given, after any urgent to-do the list had no
+ * room for.
  */
 export function needsYouToday(
   input: {
@@ -130,7 +131,7 @@ export function needsYouToday(
   const { todos, leads, threads, today, now = new Date() } = input;
   const overdue = todos.filter((t) => t.overdue);
   const dueToday = todos.filter((t) => !t.overdue && t.due_date === today);
-  const laterThisWeek = todos.filter((t) => !t.overdue && t.due_date !== today);
+  const later = todos.filter((t) => !t.overdue && t.due_date !== today);
   const todoItem = (t: TodoView, late: boolean): NeedsItem => ({
     key: `todo-${t.id}`,
     label: late ? "Overdue" : "Due today",
@@ -159,7 +160,11 @@ export function needsYouToday(
     })),
     ...dueToday.map((t) => todoItem(t, false)),
   ];
-  return { items: all.slice(0, max), more: Math.max(0, all.length - max), laterThisWeek };
+  const items = all.slice(0, max);
+  // A to-do cut from a busy list is not lost: it joins the list below, first (it is the more urgent).
+  const shown = new Set(items.map((i) => i.key));
+  const cut = [...overdue, ...dueToday].filter((t) => !shown.has(`todo-${t.id}`));
+  return { items, more: Math.max(0, all.length - max), laterThisWeek: [...cut, ...later] };
 }
 
 export interface ClosingRow {
