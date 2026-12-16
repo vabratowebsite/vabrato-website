@@ -352,6 +352,14 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(shell).toMatch(/aria-label="Ask Vabrato"/);
   });
 
+  it("a printed flyer is the flyer alone: its print rules drop the frame's title block too", () => {
+    // The frame hides its own bars in print. The page title used to sit inside
+    // <header>, which the flyer's rules hide; it is now marked data-page-header.
+    const flyer = readFileSync(join(SRC, "app/my/flyers/[id]/page.tsx"), "utf8");
+    const rules = flyer.slice(flyer.indexOf("@media print"), flyer.indexOf("}`;"));
+    expect(rules).toMatch(/\[data-page-header\][^{]*\{ display: none !important; \}/);
+  });
+
   it("no portal page repeats a menu item as a button in the top bar", () => {
     // The top bar has little room on a phone (logo, Ask Vabrato, bell, avatar).
     // A page's own topRight is for that page's status or action, never a second
