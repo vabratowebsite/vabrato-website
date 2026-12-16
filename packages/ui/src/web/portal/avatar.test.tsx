@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BrandFan } from "../site/BrandFan";
-import { HomeIcon, MoreIcon } from "../icons";
+import { HomeIcon, MoreIcon, SlidersIcon } from "../icons";
 import { AvatarLink } from "./Avatar";
 
 describe("AvatarLink", () => {
@@ -21,9 +21,9 @@ describe("AvatarLink", () => {
 
 describe("decorative marks", () => {
   it("hides icons and the fan from assistive technology", () => {
-    const { container } = render(<><HomeIcon /><MoreIcon /><BrandFan /></>);
+    const { container } = render(<><HomeIcon /><MoreIcon /><SlidersIcon /><BrandFan /></>);
     const svgs = [...container.querySelectorAll("svg")];
-    expect(svgs).toHaveLength(3);
+    expect(svgs).toHaveLength(4);
     for (const s of svgs) expect(s).toHaveAttribute("aria-hidden", "true");
   });
 });

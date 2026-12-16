@@ -39,7 +39,7 @@ export async function DealShell({
     .join(" · ");
 
   return (
-    <ConsoleShell profile={profile} current="deals" eyebrow={sub ? `Deal · ${sub}` : "Deal"} title={deal.address}>
+    <ConsoleShell profile={profile} current="deals" eyebrow={sub ? `Deal · ${sub}` : "Deal"} title={deal.address} sections={false}>
       <section aria-label="Deal summary" className="border border-line bg-white">
         {deal.is_test && (
           <p className="flex flex-wrap items-center gap-2 border-b border-line bg-gold-50 px-5 py-2 font-body text-body-sm text-gold-ink">

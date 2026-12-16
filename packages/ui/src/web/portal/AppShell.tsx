@@ -78,7 +78,7 @@ export function AppShell({
   return (
     <div className={cx("bg-soft", !embedded && "app-shell min-h-screen pb-[calc(64px+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-0 print:pb-0", side && "md:flex")}>
       {side && (
-        <Side className="hidden bg-navy text-white md:flex md:w-60 md:flex-none md:flex-col print:hidden">
+        <Side className={cx("hidden bg-navy text-white md:flex md:w-60 md:flex-none md:flex-col print:hidden", !embedded && "md:sticky md:top-0 md:h-screen md:self-start md:overflow-y-auto")}>
           <div className="m-4 flex justify-center bg-white px-4 py-2">{logo()}</div>
           <div className="flex-1">
             <SideNav items={desktop} label={navLabel} LinkComponent={L} />

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@vabrato/ui/tokens.css";
 import "./globals.css";
@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   description: "Vabrato staff console: leads, members, transactions and the MLS feed",
   robots: { index: false, follow: false },
 };
+
+// The frame pads its fixed bottom bar by the safe-area inset, which needs
+// viewport-fit=cover (the console is staff-only, so it is set for every page).
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
