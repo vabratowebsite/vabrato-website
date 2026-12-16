@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { MessageIcon, buttonClasses, cx } from "@vabrato/ui/web";
+import { MessageIcon, buttonClasses, cx, initials } from "@vabrato/ui/web";
 import { agentPhotoUrl } from "@vabrato/lib";
 import { ORG } from "@/lib/org";
-import { initials } from "../nav";
 import type { AgentCard } from "../session";
 
 const tel = (phone: string) => `tel:${phone.replace(/[^0-9+]/g, "")}`;

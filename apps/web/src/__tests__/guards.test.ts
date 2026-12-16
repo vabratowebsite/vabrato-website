@@ -450,4 +450,7 @@ describe("redesign stage 5", () => {
     expect(form).toMatch(/rows=\{2\}/);
     expect(form).toMatch(/<div className="flex items-end gap-3">/);
   });
+  it("initials live in one place", () => {
+    for (const f of ["member/nav.ts", "../../va/src/lib/nav.ts"]) expect(read(f)).not.toMatch(/function initials/);
+  });
 });

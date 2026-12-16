@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { consoleHrefs, consoleMenu, initials, signedInAs } from "./nav";
+import { consoleHrefs, consoleMenu, signedInAs } from "./nav";
 
 const TODAY = ["/", "/leads", "/members", "/messages", "/listings", "/open-houses", "/mls", "/assistant", "/content", "/featured", "/reports", "/stats", "/cmas", "/presentations", "/deals", "/vendors", "/profile", "/settings"];
 
@@ -85,13 +85,6 @@ describe("console menu details", () => {
     const hrefs = consoleHrefs();
     expect(new Set(hrefs).size).toBe(hrefs.length);
     expect(hrefs).toContain("/more");
-  });
-
-  it("makes avatar initials from the name, or from the email when there is no name", () => {
-    expect(initials("Mark Martinho", "m@example.test")).toBe("MM");
-    expect(initials("Avery Lee Agent", "a@example.test")).toBe("AA");
-    expect(initials("Val", "va@example.test")).toBe("V");
-    expect(initials("  ", "va@example.test")).toBe("V");
   });
 
   it("labels the signed-in person", () => {

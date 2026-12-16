@@ -1,4 +1,5 @@
-import { initials, memberNav, memberSectionLabel, memberSections, memberTab, type MemberNavEntry, type NavOpts, type PortalPage } from "./nav";
+import { initials } from "@vabrato/ui/web";
+import { memberNav, memberSectionLabel, memberSections, memberTab, type MemberNavEntry, type NavOpts, type PortalPage } from "./nav";
 import { buys, homeFor, type MemberRole } from "./roles";
 
 // What the portal frame shows for one member on one page: which of the five
