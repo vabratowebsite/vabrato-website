@@ -62,6 +62,14 @@ describe("AppShell", () => {
     const { container } = render(<AppShell {...base} variant="top">body</AppShell>);
     expect(container.querySelector("[data-page-actions]")).toBeNull();
   });
+  it("keeps the sidebar in view while a long page scrolls (side variant, not in the style guide)", () => {
+    // The top bar already stays put; a menu that scrolls away under it would leave an empty navy column.
+    const { container, rerender } = render(<AppShell {...base} variant="side">body</AppShell>);
+    const aside = container.querySelector("aside");
+    for (const cls of ["md:sticky", "md:top-0", "md:h-screen", "md:self-start", "md:overflow-y-auto"]) expect(aside?.className.split(" ")).toContain(cls);
+    rerender(<AppShell {...base} variant="side" embedded>body</AppShell>);
+    expect(container.querySelector(".md\\:sticky")).toBeNull();
+  });
   it("embedded: no main landmark and the title is an h2", () => {
     render(<AppShell {...base} variant="top" embedded>body</AppShell>);
     expect(screen.queryByRole("main")).not.toBeInTheDocument();

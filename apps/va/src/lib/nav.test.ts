@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { consoleHrefs, consoleMenu, consoleNav, signedInAs } from "./nav";
+import { consoleHrefs, consoleMenu, initials, signedInAs } from "./nav";
 
 const TODAY = ["/", "/leads", "/members", "/messages", "/listings", "/open-houses", "/mls", "/assistant", "/content", "/featured", "/reports", "/stats", "/cmas", "/presentations", "/deals", "/vendors", "/profile", "/settings"];
 
@@ -87,37 +87,15 @@ describe("console menu details", () => {
     expect(hrefs).toContain("/more");
   });
 
+  it("makes avatar initials from the name, or from the email when there is no name", () => {
+    expect(initials("Mark Martinho", "m@example.test")).toBe("MM");
+    expect(initials("Avery Lee Agent", "a@example.test")).toBe("AA");
+    expect(initials("Val", "va@example.test")).toBe("V");
+    expect(initials("  ", "va@example.test")).toBe("V");
+  });
+
   it("labels the signed-in person", () => {
     expect(signedInAs("Mark Martinho", "m@example.test", "admin")).toBe("Mark Martinho · Admin");
     expect(signedInAs(" ", "va@example.test", "va")).toBe("va@example.test · VA");
-  });
-});
-
-// The old grouped list stays tested until the shell stops using it (Task 10).
-describe("console nav (old list)", () => {
-  it("lists the existing pages in Staff, Website, Reports, Transactions and Account groups", () => {
-    const nav = consoleNav("deals");
-    expect(nav.map((g) => g.label)).toEqual(["Staff", "Website", "Reports", "Transactions", "Account"]);
-    expect(nav.flatMap((g) => g.items.map((i) => i.href))).toEqual([
-      "/",
-      "/leads",
-      "/members",
-      "/messages",
-      "/listings",
-      "/open-houses",
-      "/mls",
-      "/assistant",
-      "/content",
-      "/featured",
-      "/reports",
-      "/stats",
-      "/cmas",
-      "/presentations",
-      "/deals",
-      "/vendors",
-      "/profile",
-      "/settings",
-    ]);
-    expect(nav.flatMap((g) => g.items).filter((i) => i.current).map((i) => i.key)).toEqual(["deals"]);
   });
 });

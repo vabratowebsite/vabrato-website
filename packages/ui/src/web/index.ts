@@ -41,7 +41,6 @@ export * from "./agent/ContactForm";
 export * from "./agent/ReviewCard";
 
 // Portal
-export * from "./portal/PortalShell";
 export * from "./portal/Avatar";
 export * from "./portal/nav";
 export * from "./portal/MoreList";
