@@ -16,6 +16,38 @@ function* pages(dir: string): Generator<string> {
 }
 
 describe("console frame", () => {
+  it("lists work on a phone: lead cards, one row of deal tabs, real Done and Delete buttons (redesign stage 4)", () => {
+    const leads = read("app/leads/page.tsx");
+    expect(leads).toMatch(/leadView\(/);
+    expect(leads).toMatch(/className="[^"]*(?<![:\w-])hidden\b[^"]*\bmd:block\b/); // the table from tablet width up
+    expect(leads).toMatch(/className="[^"]*\bmd:hidden\b/); // the cards below it
+    const tabs = read("components/deal-shell.tsx");
+    expect(tabs).toMatch(/aria-label="Deal sections" className="[^"]*\boverflow-x-auto\b/);
+    expect(tabs).not.toMatch(/aria-label="Deal sections" className="[^"]*\bflex-wrap\b/);
+    // A scrolling row clips a ring drawn outside the tab: the tabs draw theirs inside.
+    expect(tabs.slice(tabs.indexOf('aria-label="Deal sections"'))).toMatch(/focusLightInset,/);
+    const calls = read("components/calls.tsx");
+    const todo = calls.slice(calls.indexOf("export function TodoList"));
+    expect(todo).toMatch(/className=\{btnSmall\}[^>]*onClick=\{\(\) => run\(\(\) => setTodoDoneAction/);
+    expect(todo).toMatch(/className=\{btnSmallDanger\}[^>]*onClick=\{\(\) => window\.confirm\(/);
+  });
+  it("Today leads with the band and what needs you (redesign stage 4)", () => {
+    const page = read("app/(today)/page.tsx");
+    expect(read("components/console-shell.tsx")).toMatch(/header=\{hero\}/);
+    expect(page).toMatch(/hero=\{\s*<PortalBand\b/);
+    const at = (s: string) => page.indexOf(s);
+    for (const [a, b] of [
+      ["needsYouToday(", "closingSoon("],
+      ['title="Needs you today"', 'title="Closing soon"'],
+      ['title="Closing soon"', 'title="Open houses this week"'],
+      ['title="Open houses this week"', "Missing documents"],
+    ] as const) {
+      expect(at(a)).toBeGreaterThan(-1);
+      expect(at(a)).toBeLessThan(at(b));
+    }
+    expect(page).not.toMatch(/Newest leads/);
+    expect(page).toMatch(/Routing settings/); // the routing line moved, not lost
+  });
   it("a deal page turns the section row off; the shell shows it by default", () => {
     expect(read("components/deal-shell.tsx")).toMatch(/sections=\{false\}/);
     expect(read("components/console-shell.tsx")).toMatch(/sections = true/);

@@ -28,6 +28,12 @@ describe("PortalBand", () => {
     expect(screen.getByText("Buyer portal")).toBeInTheDocument();
     expect(screen.getByText("numbers")).toBeInTheDocument();
   });
+  it("keeps its text in the site column, or lines it up with a full-width page (the console)", () => {
+    const { container, rerender } = render(<PortalBand eyebrow="E" title="T" />);
+    expect(container.querySelector(".max-w-site")).not.toBeNull();
+    rerender(<PortalBand eyebrow="E" title="T" contained={false} />);
+    expect(container.querySelector(".max-w-site")).toBeNull();
+  });
 });
 
 describe("StatLinks", () => {

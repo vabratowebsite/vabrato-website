@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Deal, Profile } from "@vabrato/db";
 import { computeCoe, diffDays, fmtLong, fmtShort, todayISO } from "@vabrato/lib";
-import { Pill, cx, focusLight } from "@vabrato/ui/web";
+import { Pill, cx, focusLightInset } from "@vabrato/ui/web";
 import { ConsoleShell } from "./console-shell";
 
 export type DealTab = "tasks" | "calendar" | "documents" | "repairs" | "receipts";
@@ -61,7 +61,7 @@ export async function DealShell({
             </dd>
           </div>
         </dl>
-        <nav aria-label="Deal sections" className="flex flex-wrap gap-x-1 border-t border-line px-3">
+        <nav aria-label="Deal sections" className="flex gap-x-1 overflow-x-auto border-t border-line px-3">
           {TABS.map((tab) => {
             const isActive = tab.key === active;
             return (
@@ -70,9 +70,9 @@ export async function DealShell({
                 href={`/deals/${deal.id}${tab.path}`}
                 aria-current={isActive ? "page" : undefined}
                 className={cx(
-                  "inline-flex min-h-[44px] items-center border-b-2 px-4 font-body text-body-sm font-medium",
+                  "inline-flex min-h-[44px] flex-none items-center whitespace-nowrap border-b-2 px-4 font-body text-body-sm font-medium",
                   isActive ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy",
-                  focusLight,
+                  focusLightInset,
                 )}
               >
                 {tab.label}

@@ -287,9 +287,34 @@ deals within 14 days of COE); "This weekend" (open houses); then the existing
 missing-documents panel as a count per sale, MLS feed, automations, and the
 30-day figures that are KPI tiles today.
 
+Console Today rulings (revised for the stage 4 plan, 2026-12-16):
+
+- "Today" is California's date across the console: `todayISO()` reads
+  America/Los_Angeles, not the server clock (UTC on Vercel), so days to
+  close, overdue and Closing soon agree after 4 PM Pacific.
+- Needs you today, in order: to-dos past due (oldest first), new leads
+  (waiting longest first), member threads waiting on a reply (waiting
+  longest first), to-dos due today. At most 8 rows, then "N more" with
+  links to Leads and Messages. The rest of the 7-day to-do list stays as
+  "Later this week", with its Done and Delete buttons.
+- Closing soon also lists active deals past their close of escrow, first
+  and in red.
+- One window for open houses: our listings' open houses in the next 7
+  days, for both the number and the list ("Open houses this week").
+- Closing soon and open houses are text rows; no listing photos in the
+  console.
+- The "Newest leads" table leaves Today; new leads are in Needs you today,
+  and the routing line moves to Automations.
+- Missing documents shows counts per sale; the names stay on the sale's
+  Documents tab.
+
 **Console lists below `md`:** leads render as cards, not a table; deal tabs
 scroll horizontally in one row; "Done" and "Delete" become buttons with
 44 px targets and Delete confirms.
+
+- (revised for the stage 4 plan, 2026-12-16) One view helper feeds both
+  the table (from `md`) and the cards (below it). Done and Delete are small
+  outlined buttons, 44 px tall, with space between.
 
 ### Stage 5
 
@@ -311,9 +336,10 @@ shorter page headers below `md`; MLS-safe mockups and `docs/STATUS.md`.
 
 Stage 1 is planned in `docs/superpowers/plans/2026-12-16-portal-menu.md`,
 stage 2 in `docs/superpowers/plans/2026-12-16-seller-home.md`, stage 3 in
-`docs/superpowers/plans/2026-12-16-buyer-home.md`. Stages 4 and 5 get their
-plans when their turn comes; they build on the frame and the
-names stage 1 leaves in place.
+`docs/superpowers/plans/2026-12-16-buyer-home.md`, stage 4 in
+`docs/superpowers/plans/2026-12-16-console-today.md`. Stage 5 gets its
+plan when its turn comes; it builds on the frame and the names stage 1
+leaves in place.
 
 ## Open questions for the owner (defaults in bold)
 

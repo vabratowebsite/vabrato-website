@@ -2906,7 +2906,7 @@ So the team can click through every part of the product before launch. Owner ans
   2. A member who does both gets Documents as the third item, not Saved (built this way).
   3. The wiring banner's wording stays as it is (matters from stage 2).
   4. Until the MLS feed is live, a brand panel stands in for home photos, not the owner's own photos on demo listings (matters from stage 2).
-- **Next:** stage 2 seller home, stage 3 buyer home, stage 4 console Today and lists, stage 5 smaller fixes. Each gets its own plan.
+- **Next:** stage 2 seller home, stage 3 buyer home, stage 4 console Today and lists, stage 5 smaller fixes. Each gets its own plan. (Stages 2 and 3 are live; stage 4 is built, below.)
 
 ### Portal and console redesign, stage 2: the seller home (built and merged 2026-12-16; pull request #92; live)
 - **Owner answers (2026-12-16):** "Ok start 2", then "Yes" to the plan.
@@ -2936,7 +2936,7 @@ So the team can click through every part of the product before launch. Owner ans
   - On `/my/messages` the agent card's Message button links to the page you are on.
 - **Live since 2026-12-16** (owner's "Merge"; merge commit `5211081`). Both production builds ready on it, CI green, no runtime errors afterwards; the style guide's seller header sample shows on the live draft, signed out; `/my/seller` still sends a signed-out visitor to sign-in. Not checked on the live site: the signed-in seller home (the owner's look). The fan panel shows until the MLS feed supplies photos, and the agent card shows initials until a photo is uploaded in the console.
 
-### Portal and console redesign, stage 3: the buyer home (built 2026-12-16; branch `feat/buyer-home`; not live until merged)
+### Portal and console redesign, stage 3: the buyer home (built and merged 2026-12-16; pull request #93; live)
 - **Owner answers (2026-12-16):** "Ok" after stage 2, then "Yes" to the plan.
 - **Plan:** `docs/superpowers/plans/2026-12-16-buyer-home.md`; its rulings are recorded in the spec's buyer home section.
 - **What changes on `/my/buyer`:**
@@ -2960,6 +2960,31 @@ So the team can click through every part of the product before launch. Owner ans
 - **Found, not changed (for stage 5):**
   - The "What changed" list names another broker in words but without the IDX mark.
   - Its address links are text-height inside a sentence (allowed, but small to tap).
+- **Live since 2026-12-16** (owner's OK to merge; merge commit `437b6b0`). Both production builds ready on it, CI green, no runtime errors for 30 minutes afterwards; the style guide's buyer sample shows on the live draft, signed out. Not checked on the live site: the signed-in buyer home (the owner's look).
+
+### Portal and console redesign, stage 4: the console's Today and lists (built 2026-12-16; branch `feat/console-today`; not live until merged)
+- **Owner answers (2026-12-16):** "Ok" after stage 3 (write the plan), then "Ok" to the plan.
+- **Plan:** `docs/superpowers/plans/2026-12-16-console-today.md`; its rulings are recorded in the spec's console sections.
+- **What changes on Today (`/` in the console):**
+  - A navy band in place of the plain title: "Agent console" and the date in California, then four numbers that are links: New leads (to Leads), Unread messages (to Messages), Active deals (to Deals), Open houses this week (to Open houses). New leads and unread messages turn gold when above zero.
+  - "Needs you today", most urgent first: to-dos past due, new leads (waiting longest first), members waiting on a reply (the member's own unread messages; a staff reply never counts), to-dos due today. Each row is one link. At most 8, then "N more in Leads and Messages".
+  - "Later this week": the rest of the week's to-dos with Done and Delete. On a busy day an overdue or due-today to-do that had no room above heads this list, which is then called "More to-dos".
+  - "Closing soon": active deals closing within 14 days, with a sale past its closing date first, marked Late in red. Test deals keep their mark.
+  - "Open houses this week": our listings' open houses on now or in the next 7 days.
+  - Then missing documents as a count per sale (names stay on the sale's Documents tab), the MLS feed, Automations (the "New leads go to …" line and Routing settings moved here from the old Newest leads table, which left Today), and the 30-day figures.
+- **What changes on the lists:** Leads show as cards on a phone and as the table from tablet width, both from one view of each lead. A deal's tabs stay in one row that scrolls sideways on a phone, with the focus ring drawn inside each tab. A to-do's Done and Delete are small outlined buttons, 44 px tall; Delete still asks first.
+- **"Today" is California's date across the console.** `todayISO()` read the server's clock, which is UTC on Vercel, so from 4 PM (5 PM in summer) Pacific days to close, overdue to-dos, receipt dates and seller email dates were a day ahead. It now reads America/Los_Angeles.
+- **How it is built:**
+  - `apps/va/src/lib/today.ts`: pure helpers with tests (`waitingThreads`, `needsYouToday`, `closingSoon`, `openHousesWithin`). `apps/va/src/lib/leads.ts`: `leadView`. `ConsoleShell` takes an optional `hero`. `ui.ts` gains `btnSmall` and `btnSmallDanger`.
+  - `packages/ui`: `PortalBand` gains `contained` (the console passes false, so the band's text lines up with full-width pages). `packages/lib`: `todayISO(now?)`.
+  - Guard tests keep the band, the order of the panels, the moved routing line, the lead cards, the one-row tabs and their inside focus ring, and the to-do buttons.
+  - No migrations, no policy changes, no new dependencies.
+- **Rulings (each in the plan or the ledger, with its cost):** California's date; what Needs you today holds and its order; at most 8 rows; the rest of the week's to-dos stay; late sales in Closing soon; one 7-day window for open houses ("this week", not "this weekend"); text rows, no photos; Newest leads leaves Today and the routing line moves; missing documents as counts; one view for table and cards; small outlined buttons; the band's `contained` option; an open house that has started but not ended still shows; a to-do with no room above joins the to-do list.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass, and the console builds.
+- **Walked in a real browser** (Chrome) against a local stand-in for Supabase, as a fictional owner (and on Today as an agent and a VA): a normal day, a busy day and a day with nothing waiting; Leads; a deal's tabs; at 320, 390 and 1440 px and at 200% text. No sideways scrolling, one `h1`, axe clean apart from the known avatar finding, focus never under a bar, targets at least 24 px, no console errors (apart from the console's missing icon, below). The band's numbers, the order of Needs you today, the late sale first, Delete asking first and No keeping the to-do, cards below tablet width and the table above, and the tabs in one scrolling row were each checked.
+- **Screenshots:** `docs/screenshots/redesign-4/` (before and after; fictional data only).
+- **Review:** the whole branch was reviewed by its author in a separate pass, not by a second reviewer. Two important findings, both fixed with a test that failed first: the deal tabs' focus ring was cut off at the top and bottom by the new scrolling row; on a busy day a to-do due today could drop off Today.
+- **Found, not changed (for stage 5):** the console has no icon, so browsers log a 404 for `/favicon.ico` (known since stage 1).
 - **Not live yet.** Merging the pull request deploys both production sites; it waits for the owner's OK.
 
 ### Not started

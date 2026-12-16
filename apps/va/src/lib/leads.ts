@@ -1,4 +1,5 @@
 // Pure helpers for the leads inbox and lead page (S6 PR 2b).
+import { fmtWhen, leadKindLabel, shortName } from "./today";
 
 export const LEAD_VIEWS = ["new", "mine", "all", "closed"] as const;
 export type LeadView = (typeof LEAD_VIEWS)[number];
@@ -79,3 +80,35 @@ export function medianDuration(pairs: { start: string; end: string | null }[]): 
 }
 
 export const STATUS_LABEL: Record<string, string> = { new: "New", assigned: "In progress", closed: "Closed" };
+
+export interface LeadRowView {
+  id: string;
+  href: string;
+  name: string;
+  kind: string;
+  site: string;
+  owner: string;
+  received: string;
+  status: { label: string; tone: "red" | "gold" | "outline" };
+  escalated: boolean;
+}
+
+/** One view of a lead for the inbox: the table (from tablet width) and the phone cards show the same (redesign stage 4). */
+export function leadView(
+  l: { id: string; kind: string; name: string | null; email: string; site: string; status: string; created_at: string; assigned_to: string | null; first_reply_at: string | null; escalated_at: string | null },
+  me: string,
+  owners: Map<string, string>,
+  now: Date = new Date(),
+): LeadRowView {
+  return {
+    id: l.id,
+    href: `/leads/${l.id}`,
+    name: shortName(l.name, l.email),
+    kind: leadKindLabel(l.kind),
+    site: l.site === "sancarloslife" ? "homes.sancarloslife.com" : "vabrato.com",
+    owner: l.assigned_to ? (l.assigned_to === me ? "You" : (owners.get(l.assigned_to) ?? "Staff")) : "Unassigned",
+    received: fmtWhen(l.created_at, now),
+    status: { label: STATUS_LABEL[l.status] ?? l.status, tone: l.status === "new" ? "red" : l.status === "assigned" ? "gold" : "outline" },
+    escalated: Boolean(l.escalated_at && !l.first_reply_at),
+  };
+}

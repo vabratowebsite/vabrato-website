@@ -15,6 +15,10 @@ const base = cx("inline-flex min-h-[44px] items-center justify-center gap-2 px-5
 export const btnPrimary = cx(base, "border border-navy bg-navy text-white hover:bg-navy-deep");
 export const btnSecondary = cx(base, "border border-navy bg-white text-navy hover:bg-navy-50");
 export const btnDanger = cx(base, "border border-red bg-white text-red hover:bg-red-50");
+const small = cx("inline-flex min-h-[44px] items-center justify-center px-3 font-body text-body-sm font-medium disabled:opacity-60", focusLight);
+/** Small outlined buttons for actions in a list row (a to-do's Done and Delete): 44 px tall (redesign stage 4). */
+export const btnSmall = cx(small, "border border-navy bg-white text-navy hover:bg-navy-50");
+export const btnSmallDanger = cx(small, "border border-red bg-white text-red hover:bg-red-50");
 /** Small text-style action inside lists (Remove, Messages). */
 export const linkAction = cx("inline-flex min-h-[44px] items-center px-2 font-body text-body-sm text-navy underline", focusLight);
 export const linkDanger = cx("inline-flex min-h-[44px] items-center px-2 font-body text-body-sm text-red underline", focusLight);

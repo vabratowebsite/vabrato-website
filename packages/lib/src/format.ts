@@ -26,9 +26,13 @@ export function fmtShort(iso: string): string {
   });
 }
 
-/** Today as local-calendar ISO yyyy-mm-dd. */
-export function todayISO(): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const CALIFORNIA_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" });
+
+/**
+ * Today as yyyy-mm-dd in California, where every deal is. The server's own
+ * clock is UTC on Vercel, which turns to tomorrow at 4 PM Pacific (5 PM in
+ * summer) and put days to close and overdue tasks a day off (redesign stage 4).
+ */
+export function todayISO(now: Date = new Date()): string {
+  return CALIFORNIA_DAY.format(now);
 }
