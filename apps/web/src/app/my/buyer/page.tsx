@@ -35,7 +35,7 @@ export default async function BuyerHome() {
   const searchList = searches.data ?? [];
 
   return (
-    <MemberShell member={member} role={member.role} current="buyer" eyebrow="Buyer portal" title={first ? `Welcome, ${first}` : "Welcome"} topRight={<Button href="/search" size="sm">Search homes</Button>}>
+    <MemberShell member={member} role={member.role} current="buyer" eyebrow="Buyer portal" title={first ? `Welcome, ${first}` : "Welcome"}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <KpiTile value={String(saved.keys.length)} label="Saved homes" />
         <KpiTile value={String(searchList.length)} label="Saved searches" />

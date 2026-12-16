@@ -318,3 +318,60 @@ describe("form submit guards", () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe("portal frame guards (redesign stage 1)", () => {
+  it("the More page keeps Sign out and is not a place for new data", () => {
+    const src = readFileSync(join(SRC, "app/my/more/page.tsx"), "utf8");
+    expect(src).toMatch(/signOutAction/);
+    expect(src).toMatch(/current="more"/);
+    expect(src).not.toMatch(/\.from\(/);
+  });
+
+  it("the portal has a loading screen and an error screen that leak nothing", () => {
+    const loading = readFileSync(join(SRC, "app/my/loading.tsx"), "utf8");
+    const error = readFileSync(join(SRC, "app/my/error.tsx"), "utf8");
+    expect(loading).toMatch(/aria-busy/);
+    expect(loading).not.toMatch(/supabase|requirePortalMember/);
+    expect(error).toMatch(/^"use client"/);
+    expect(error).not.toMatch(/error\.(message|stack|digest)/);
+  });
+
+  it("the member shell puts a page's own topRight beside the title, not in the top bar", () => {
+    // Found at 320 px: logo, status pill, Ask Vabrato, bell and avatar do not fit in one bar.
+    const shell = readFileSync(join(SRC, "member/components/MemberShell.tsx"), "utf8");
+    expect(shell).toMatch(/pageActions=\{topRight\}/);
+    const topBar = shell.slice(shell.indexOf("topRight={"), shell.indexOf("</AppShell>"));
+    expect(topBar).not.toMatch(/\{topRight\}/);
+  });
+
+  it("Ask Vabrato keeps its short label wherever the top bar is tight: phones, and tablets up to lg", () => {
+    // Measured at 768 px with the menu across the top: the full label made the page scroll sideways.
+    const shell = readFileSync(join(SRC, "member/components/MemberShell.tsx"), "utf8");
+    expect(shell).toMatch(/<span className="sm:hidden md:inline lg:hidden">Ask<\/span>/);
+    expect(shell).toMatch(/<span className="hidden sm:inline md:hidden lg:inline">Ask Vabrato<\/span>/);
+    expect(shell).toMatch(/aria-label="Ask Vabrato"/);
+  });
+
+  it("a printed flyer is the flyer alone: its print rules drop the frame's title block too", () => {
+    // The frame hides its own bars in print. The page title used to sit inside
+    // <header>, which the flyer's rules hide; it is now marked data-page-header.
+    const flyer = readFileSync(join(SRC, "app/my/flyers/[id]/page.tsx"), "utf8");
+    const rules = flyer.slice(flyer.indexOf("@media print"), flyer.indexOf("}`;"));
+    expect(rules).toMatch(/\[data-page-header\][^{]*\{ display: none !important; \}/);
+  });
+
+  it("no portal page repeats a menu item as a button in the top bar", () => {
+    // The top bar has little room on a phone (logo, Ask Vabrato, bell, avatar).
+    // A page's own topRight is for that page's status or action, never a second
+    // link to something already in the five-item menu.
+    const MENU = ["/search", "/my/saved", "/my/messages", "/my/documents", "/my/more", "/my/seller", "/my/buyer"];
+    const offenders: string[] = [];
+    for (const file of files(join(SRC, "app/my"))) {
+      const src = readFileSync(file, "utf8");
+      for (const m of src.matchAll(/topRight=\{([^\n]*)/g)) {
+        for (const href of MENU) if (m[1]!.includes(`href="${href}"`)) offenders.push(`${relative(SRC, file)}: ${href}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

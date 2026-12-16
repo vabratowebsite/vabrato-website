@@ -1,5 +1,5 @@
 import type { ElementType, ReactNode } from "react";
-import { cx, focusDark, focusLight } from "../cx";
+import { cx, focusDarkInset, focusLightInset } from "../cx";
 
 // Navigation pieces for the portal and the console (redesign stage 1):
 // a bottom tab bar below md, a top bar or a sidebar from md up, and a row of
@@ -70,7 +70,7 @@ export function TabBar({
     <nav
       aria-label={label}
       className={cx(
-        "border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden",
+        "border-t border-line bg-white pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:hidden print:hidden",
         position === "fixed" && "fixed inset-x-0 bottom-0 z-40",
       )}
     >
@@ -83,7 +83,7 @@ export function TabBar({
               className={cx(
                 "relative flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1 border-t-[3px] px-1 pb-1 font-body text-[11px] leading-tight",
                 it.current ? "border-gold font-bold text-navy" : "border-transparent font-medium text-muted hover:text-navy",
-                focusLight,
+                focusLightInset,
               )}
             >
               {it.icon && (
@@ -101,7 +101,11 @@ export function TabBar({
   );
 }
 
-/** The same links across the top bar, from md up (members). */
+/**
+ * The same links across the top bar, from md up (members). From md to lg the
+ * bar also holds the logo, Ask Vabrato, the bell and the avatar in under
+ * 1024 px, so the links take less side padding there.
+ */
 export function TopNav({ items, label, LinkComponent: L = "a" }: NavProps) {
   return (
     <nav aria-label={label} className="hidden md:block">
@@ -112,9 +116,9 @@ export function TopNav({ items, label, LinkComponent: L = "a" }: NavProps) {
               href={it.href}
               aria-current={it.current ? "page" : undefined}
               className={cx(
-                "flex min-h-[64px] items-center gap-2 border-y-[3px] border-t-transparent px-3 font-body text-body-sm",
+                "flex min-h-[64px] items-center gap-2 border-y-[3px] border-t-transparent px-2 font-body lg:px-3 text-body-sm",
                 it.current ? "border-b-gold font-bold text-navy" : "border-b-transparent font-medium text-ink hover:text-navy",
-                focusLight,
+                focusLightInset,
               )}
             >
               <span>{it.label}</span>
@@ -140,7 +144,7 @@ export function SideNav({ items, label, LinkComponent: L = "a" }: NavProps) {
               className={cx(
                 "flex min-h-[44px] items-center gap-3 border-l-4 px-5 font-body text-body-sm",
                 it.current ? "border-gold bg-white/10 font-medium text-white" : "border-transparent text-white/90 hover:bg-white/5",
-                focusDark,
+                focusDarkInset,
               )}
             >
               {it.icon && (
@@ -172,7 +176,7 @@ export function SectionTabs({ items, label, LinkComponent: L = "a" }: NavProps) 
               className={cx(
                 "flex min-h-[48px] items-center gap-2 border-y-[3px] border-t-transparent px-3 font-body text-body-sm",
                 it.current ? "border-b-gold font-bold text-navy" : "border-b-transparent font-medium text-ink hover:text-navy",
-                focusLight,
+                focusLightInset,
               )}
             >
               <span>{it.label}</span>

@@ -605,14 +605,12 @@ export default function StyleguidePage() {
                   { key: "messages", label: "Messages", href: "#portal", count: 2, countLabel: "unread", icon: <MessageIcon size={22} /> },
                   { key: "more", label: "More", href: "#portal", icon: <MoreIcon size={22} /> },
                 ]}
-                topRight={
-                  <>
-                    <Pill tone="green" dot>
-                      In escrow
-                    </Pill>
-                    <AvatarLink initials="SC" label="Account and alerts, signed in as Sample Client" href="#portal" />
-                  </>
+                pageActions={
+                  <Pill tone="green" dot>
+                    In escrow
+                  </Pill>
                 }
+                topRight={<AvatarLink initials="SC" label="Account and alerts, signed in as Sample Client" href="#portal" />}
               >
                 <div className="space-y-6">
                   <WiringBanner salePrice="$2,850,000" />

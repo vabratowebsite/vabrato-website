@@ -13,7 +13,7 @@ import { requirePortalMember } from "@/member/session";
 // from our records, never the assistant. Printed from the browser.
 
 const PRINT_CSS = `@media print {
-  aside, header, nav, footer, [data-no-print] { display: none !important; }
+  aside, header, nav, footer, [data-no-print], [data-page-header] { display: none !important; }
   body, main { background: #fff !important; }
   [data-flyer] { border: none !important; padding: 0 !important; }
 }`;
