@@ -11,6 +11,8 @@ import { CALENDAR_FLAG } from "@/lib/team-calendar";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Appointment" };
+
 // One appointment draft (S6b PR 8): check and approve it, then add it to a
 // calendar with the file and send the confirmation yourself. RLS: the person
 // who drafted it, and once approved, staff who work the lead or the deal.

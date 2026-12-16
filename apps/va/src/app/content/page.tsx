@@ -8,6 +8,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Content" };
+
 // Website content (S6 PR 4): city guides, Insights posts and testimonials.
 // Staff write drafts and send them for approval; Mark (or Viv while Mark is
 // away) publishes. Agent profiles and featured listings have their own pages

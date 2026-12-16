@@ -8,6 +8,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { leadKindLabel } from "@/lib/today";
 
+export const metadata = { title: "Leads" };
+
 // Leads inbox (SPEC <lead_routing>). RLS decides the rows: the acting lead
 // admin (Mark, or Viv while Mark is away) sees every lead; everyone else
 // sees leads assigned to them. Contact details only on the lead page.

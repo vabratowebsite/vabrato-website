@@ -9,6 +9,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Seller weekly reports" };
+
 // Seller weekly reports (S6 PR 5): last week's numbers for every active deal
 // you can see that's linked to its MLS listing. Open one to review the email
 // and send it to the sellers (once per deal per week).

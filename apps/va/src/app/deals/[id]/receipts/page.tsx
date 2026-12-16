@@ -13,6 +13,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { ReceiptForm } from "./receipt-form";
 
+export const metadata = { title: "Deal receipts" };
+
 export const dynamic = "force-dynamic";
 // The receipt reader's server action runs under this page's limit.
 export const maxDuration = 300;

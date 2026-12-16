@@ -12,6 +12,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Listing kit" };
+
 // Launch kit for one of our own listings (S6b PR 5): the assistant writes the
 // MLS description, social posts, email blast and flyer text; the agent edits
 // and approves them, then copies or prints. Nothing is posted or sent.

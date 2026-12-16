@@ -13,6 +13,8 @@ import { cards, savedListings } from "@/member/listings";
 import { buys } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "Buying" };
+
 const FEED = 20; // latest alerts read: three show, all feed the cards' price badges
 
 // Buyer portal home (redesign stage 3): "where does each home stand and what

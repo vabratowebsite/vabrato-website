@@ -17,6 +17,8 @@ import { cmaRange, fmtMoney, missingComps } from "@/lib/stats";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "CMA" };
+
 // A saved CMA, rebuilt from the feed by listing key (nothing from the MLS is
 // stored with it). Printable. Comparables that left the feed are listed as
 // missing. The range is a comparison of recent sales, not an appraisal.

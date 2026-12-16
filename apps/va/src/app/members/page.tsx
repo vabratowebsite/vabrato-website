@@ -7,6 +7,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Members" };
+
 // Members (G5): clients with portal accounts. RLS (can_see_member): admins see
 // everyone; an agent sees members assigned to them and clients on their deals.
 export const dynamic = "force-dynamic";

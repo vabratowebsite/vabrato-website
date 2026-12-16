@@ -2962,7 +2962,7 @@ So the team can click through every part of the product before launch. Owner ans
   - Its address links are text-height inside a sentence (allowed, but small to tap).
 - **Live since 2026-12-16** (owner's OK to merge; merge commit `437b6b0`). Both production builds ready on it, CI green, no runtime errors for 30 minutes afterwards; the style guide's buyer sample shows on the live draft, signed out. Not checked on the live site: the signed-in buyer home (the owner's look).
 
-### Portal and console redesign, stage 4: the console's Today and lists (built 2026-12-16; branch `feat/console-today`; not live until merged)
+### Portal and console redesign, stage 4: the console's Today and lists (built and merged 2026-12-16; pull request #94; live)
 - **Owner answers (2026-12-16):** "Ok" after stage 3 (write the plan), then "Ok" to the plan.
 - **Plan:** `docs/superpowers/plans/2026-12-16-console-today.md`; its rulings are recorded in the spec's console sections.
 - **What changes on Today (`/` in the console):**
@@ -2985,7 +2985,22 @@ So the team can click through every part of the product before launch. Owner ans
 - **Screenshots:** `docs/screenshots/redesign-4/` (before and after; fictional data only).
 - **Review:** the whole branch was reviewed by its author in a separate pass, not by a second reviewer. Two important findings, both fixed with a test that failed first: the deal tabs' focus ring was cut off at the top and bottom by the new scrolling row; on a busy day a to-do due today could drop off Today.
 - **Found, not changed (for stage 5):** the console has no icon, so browsers log a 404 for `/favicon.ico` (known since stage 1).
-- **Not live yet.** Merging the pull request deploys both production sites; it waits for the owner's OK.
+- **Live since 2026-12-16** (owner's "Merge"; merge commit `e3a6686`). Both production builds ready on it, CI green, no runtime errors afterwards; signed out, the console still goes to sign-in and `/demo` still answers 404. Not checked on the live site: the signed-in Today screen (the owner's look).
+
+### Portal and console redesign, stage 5, part 1: page titles and Messages as a chat (built 2026-12-16; branch `feat/titles-chat`; not live until merged)
+- **Owner answers (2026-12-16):** "Ok" after stage 4 (write the plan), then "Yes" to the plan (two pull requests).
+- **Plan:** `docs/superpowers/plans/2026-12-16-smaller-fixes.md`; its rulings are recorded in the spec's stage 5 section.
+- **Page titles:** every portal and console page names itself in the browser tab ("Saved homes | My portal | Vabrato", "Leads | Vabrato Console"). Titles are fixed words, never a person's name or an address ("Lead", "Deal", "Listing"), because tab titles end up in browser history. `/my` (it only redirects) and `/demo` keep the default title.
+- **Messages as a chat:**
+  - It shows the newest 200 messages; it used to show the oldest 200, so a long conversation never showed its latest messages.
+  - The conversation has its own scrolling area that opens at the newest message and is sized to the screen, so the wiring banner stays at the top and the box to write in (now two lines with Send beside it) sits just above the tab bar on a phone's first screen.
+  - New messages are fetched every 30 seconds while the page is in view and when the member comes back to it; a sent message shows at once; what the member is typing is kept. Messages are marked read only when one from the team is unread (it used to call that on every load).
+  - New endpoint `GET /api/my/messages`: members who have finished joining only, private and never cached, read through the member's own session (RLS). The page and the endpoint share one read (`member/messages.ts`).
+- **Changed from the plan while building (each in the ledger with its cost):** no sticky box (in the browser it lay over the newest messages; the conversation is sized to fit instead); no page re-render to refresh (in the browser `router.refresh()` sometimes sat for 60 seconds before showing a new message, about one load in three, so new messages are fetched through the endpoint instead); the box to write in is compact; the "latest 200" note sits at the top of the conversation.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass, and both apps build.
+- **Walked in a real browser** (Chrome) against a local stand-in for Supabase with fictional people: 19 portal pages as a seller, a buyer and a member who does both, and 21 console pages as the owner, each with its tab title; `/demo` with its link off and a made-up address answer 404 with the same title; Messages with 3 and with 230 made-up messages at 320, 390 and 1440 px and at 200% text (opens at the newest, its last message whole, the box and Send above the tab bar at 390 and 1440 px, no sideways scrolling, focus never covered, targets at least 24 px, axe clean apart from the known avatar finding, no console errors); a refresh keeps what is being typed; a new message from the team appears within 30 seconds on its own (checked four times in a row); a member reading older messages is not pulled down; a sent message shows at once.
+- **Screenshots:** `docs/screenshots/redesign-5/` (before and after; fictional data only).
+- **Not live yet.** Merging the pull request deploys both production sites; it waits for the owner's OK. Part 2 (the set-aside fixes, the console's icon, mockups) follows on top of it.
 
 ### Not started
 

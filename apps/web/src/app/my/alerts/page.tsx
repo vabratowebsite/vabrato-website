@@ -8,6 +8,8 @@ import { MemberShell } from "@/member/components/MemberShell";
 import { buys } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "What changed" };
+
 // Everything that changed for the member's saved homes and searches. Opening
 // the page marks the feed seen (clears the bell); the RPC touches only the
 // member's own rows.

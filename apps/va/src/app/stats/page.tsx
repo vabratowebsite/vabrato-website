@@ -12,6 +12,8 @@ import { requireSignIn } from "@/lib/staff";
 import { fmtMoney, fmtRatio, fmtStat, monthLabel } from "@/lib/stats";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Market stats" };
+
 // Market statistics (S6 PR 5): sold-listing aggregates per city, computed in
 // the database (0025 market_stats). Off until MLSListings confirms sold data
 // in writing (market_stats_enabled). Medians from fewer than 5 sales are

@@ -25,6 +25,8 @@ import {
 } from "@/member/seller";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "My sale" };
+
 const money = (n: number) => `$${Number(n).toLocaleString("en-US")}`;
 
 // Seller portal home (redesign stage 2): "when do we close and what is next".

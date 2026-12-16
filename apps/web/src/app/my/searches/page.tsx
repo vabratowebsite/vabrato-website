@@ -12,6 +12,8 @@ import { buys } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 import { deleteSearchAction } from "./actions";
 
+export const metadata = { title: "Saved searches" };
+
 // Saved searches (mockup 05 panel): name, alert frequency, how many homes
 // match right now, and a link back to the search. Alerts themselves are
 // sent by the alert job (S5 PR 3) when alert emails are on.

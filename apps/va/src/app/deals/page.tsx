@@ -8,6 +8,8 @@ import { fmtLong } from "@/lib/dates";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Deals" };
+
 // Transactions list (the former VA desk home). RLS: deals this person can access.
 export const dynamic = "force-dynamic";
 

@@ -324,6 +324,34 @@ composer pinned above the tab bar, refresh on an interval and on focus);
 `overflow-x-auto` around the price-history table in `/my/listing/[key]`;
 shorter page headers below `md`; MLS-safe mockups and `docs/STATUS.md`.
 
+Stage 5 rulings (revised for the stage 5 plan, 2026-12-16):
+
+- Page titles are fixed words per page (`metadata`, not `generateMetadata`),
+  never a person's name or an address: "Lead", "Deal", "Listing". Patterns:
+  "Saved homes | My portal | Vabrato" and "Leads | Vabrato Console". `/my`
+  (it only redirects) and `/demo` keep the layout's default title.
+- Messages shows the newest 200 messages (it showed the oldest 200), oldest
+  first, in a scrolling log that opens at the newest; the wiring banner stays
+  above it. The box to write in stays on screen just above the tab bar on a
+  phone and at the bottom of the window on a computer. The page refreshes
+  every 30 seconds while in view and when the member returns (never twice
+  within 2 seconds), keeps what is being typed, and marks messages read only
+  when one from the team is unread.
+- Page title 24 px below `md`, 28 px from it; title block padding 12 px
+  below `md`.
+- Set-aside items from stages 1 to 4 join this stage: the avatar's spoken
+  name starts with its initials (WCAG 2.5.3); `initials()` lives once, in
+  `packages/ui`; the portal footer's Privacy and Terms links are 24 px tall;
+  no Message button on the Messages page; "What changed" shows the IDX mark
+  for another broker's listing and 24 px title links; the portal's loading
+  placeholder moves to each framed section (none on `/my` or
+  `/my/welcome`); the tab bar on search and listing pages asks for the menu
+  only on phones; the console gets the website's icon.
+- Mockups: four MLS-safe pictures (menu, seller home, buyer home, console
+  Today) cut from the redesign screenshots already in the repo.
+- Two pull requests: page titles and Messages first; the set-aside fixes,
+  icon and mockups second, on top of the first.
+
 ## Stages
 
 | Stage | Scope | PRs |
@@ -337,9 +365,8 @@ shorter page headers below `md`; MLS-safe mockups and `docs/STATUS.md`.
 Stage 1 is planned in `docs/superpowers/plans/2026-12-16-portal-menu.md`,
 stage 2 in `docs/superpowers/plans/2026-12-16-seller-home.md`, stage 3 in
 `docs/superpowers/plans/2026-12-16-buyer-home.md`, stage 4 in
-`docs/superpowers/plans/2026-12-16-console-today.md`. Stage 5 gets its
-plan when its turn comes; it builds on the frame and the names stage 1
-leaves in place.
+`docs/superpowers/plans/2026-12-16-console-today.md`, stage 5 in
+`docs/superpowers/plans/2026-12-16-smaller-fixes.md`.
 
 ## Open questions for the owner (defaults in bold)
 

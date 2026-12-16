@@ -11,6 +11,8 @@ import { requireSignIn } from "@/lib/staff";
 import { fmtMoney } from "@/lib/stats";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "New CMA" };
+
 // New CMA: describe the subject and search recent sales (GET), then choose up
 // to 12 comparables and save (keys only).
 export const dynamic = "force-dynamic";

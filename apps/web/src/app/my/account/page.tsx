@@ -7,6 +7,8 @@ import { MemberShell } from "@/member/components/MemberShell";
 import { requirePortalMember } from "@/member/session";
 import { signOutAction } from "../actions";
 
+export const metadata = { title: "Account and alerts" };
+
 // Account: details, alert emails, portal role, VOW terms (only while
 // vow_enabled is on), sign out and account deletion (review item 14).
 export default async function AccountPage() {

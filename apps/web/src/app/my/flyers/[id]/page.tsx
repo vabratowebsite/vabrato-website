@@ -8,6 +8,8 @@ import { ORG } from "@/lib/org";
 import { sells } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 
+export const metadata = { title: "Flyer" };
+
 // An approved flyer (S5b PR 6). The words are the seller's, approved by their
 // agent; the address, price, rooms, photo, open-house time and agent card come
 // from our records, never the assistant. Printed from the browser.

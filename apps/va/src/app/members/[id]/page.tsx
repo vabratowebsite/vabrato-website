@@ -13,6 +13,8 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen, leadKindLabel } from "@/lib/today";
 import { fmtLong } from "@vabrato/lib";
 
+export const metadata = { title: "Member" };
+
 // One member: account, agent, saved homes and searches, homes they're
 // pursuing, tours, documents and deals. Read-only except the agent (acting
 // lead admin). RLS: only members this person may see; others get a 404.

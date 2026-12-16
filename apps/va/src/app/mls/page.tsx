@@ -7,6 +7,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { feedRows, fmtWhen, type SyncHealth, type SyncRun } from "@/lib/today";
 
+export const metadata = { title: "MLS sync" };
+
 // MLS sync health (SPEC <mls_data>): last runs from the Render jobs, with
 // counts and sanitized errors. While the feed is live, a failed or late sync
 // alerts admins once per incident (0023). Runs start on Render; "run now"

@@ -8,6 +8,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Our listings" };
+
 // Our listings: Vabrato's own listings (office filter from MLS_OFFICE_ID in
 // the sync). IDX fields for every staff member. FULL fields (private remarks,
 // showing instructions) only for agents verified at sign-in (ACC-1) and only

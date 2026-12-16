@@ -11,6 +11,8 @@ import { AwayFields } from "./away-fields";
 import { ConnectedAccounts } from "./connected-accounts";
 import { DemoSignIn } from "./demo-sign-in";
 
+export const metadata = { title: "Settings" };
+
 // Connected accounts (Integrations PR 1): each person's Google Calendar.
 // Lead routing (SPEC <lead_routing>): who gets new leads, the backup while
 // the lead admin is away, escalation and the hourly email cap. Mark, Viv

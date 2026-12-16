@@ -6,6 +6,8 @@ import { PRINT_CSS, listingPhotoUrl } from "@/lib/print";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Flyer" };
+
 // The printable flyer for an approved launch kit (S6b PR 5). The facts
 // (address, price, rooms, size, photo, the agent's name and phone) come from
 // our records; only the headline, highlights and short description are the

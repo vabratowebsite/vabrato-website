@@ -13,6 +13,8 @@ import { getDealWithProgress } from "@/lib/queries";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Repair items" };
+
 // Repairs (S6b PR 7b): repair item lists read from the deal's inspection
 // reports, and the responses to the buyer's request written from them. Read
 // as the signed-in person (0028 policies: their own drafts, and approved

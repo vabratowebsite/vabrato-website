@@ -25,6 +25,8 @@ import { TaskDate } from "./task-date";
 import { TaskRename } from "./task-rename";
 import { TeamForm } from "./team-form";
 
+export const metadata = { title: "Deal" };
+
 export const dynamic = "force-dynamic";
 
 const PHASES: { key: TaskPhase; label: string }[] = [

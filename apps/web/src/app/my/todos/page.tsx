@@ -5,6 +5,8 @@ import { requirePortalMember } from "@/member/session";
 import { fmtDay } from "@/member/view";
 import { fmtLong } from "@vabrato/lib";
 
+export const metadata = { title: "My to-dos" };
+
 // "My to-dos" (S5b PR 2; owner answers 2026-11-13): to-dos the member added
 // from Ask Vabrato's suggestions. Each waits for their agent's approval, then
 // is theirs to tick off. The sale's own schedule stays on My sale.

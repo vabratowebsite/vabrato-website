@@ -7,6 +7,8 @@ import { sells } from "@/member/roles";
 import { requirePortalMember } from "@/member/session";
 import { fmtDay } from "@/member/view";
 
+export const metadata = { title: "My flyers" };
+
 // "My flyers" (S5b PR 6; owner answers 2026-11-14): open-house flyers and
 // posts a seller sent from Ask Vabrato. Each waits for their agent, who
 // approves it and attaches our listing (and the open house), or declines it

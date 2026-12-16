@@ -9,6 +9,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { ReplyForm } from "./reply-form";
 
+export const metadata = { title: "Conversation" };
+
 // One member: conversation, tour requests (staff confirm; never automatic),
 // and the buyer agreement on file (review item 16). Messages are shown as
 // plain text. Wiring instructions are never sent by message.

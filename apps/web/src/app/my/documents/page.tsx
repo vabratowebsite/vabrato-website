@@ -7,6 +7,8 @@ import { docRef, listMemberDocuments } from "@/member/documents-list";
 import { requirePortalMember } from "@/member/session";
 import { fmtDay } from "@/member/view";
 
+export const metadata = { title: "Documents" };
+
 // Documents: the member's own uploads (member-docs) and anything the
 // transaction desk shared on their deal (deal-docs). Downloads are
 // short-lived signed URLs (review item 8). Money is never arranged here, so

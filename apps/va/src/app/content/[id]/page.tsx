@@ -12,6 +12,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 
+export const metadata = { title: "Content draft" };
+
 // One revision: preview, Fair Housing check, and the next step (send for
 // approval, or publish / send back for the acting lead admin).
 export const dynamic = "force-dynamic";

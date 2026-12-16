@@ -8,6 +8,8 @@ import { addFeaturedAction, removeFeaturedAction } from "@/lib/featured-actions"
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Featured listings" };
+
 // Featured listings on the website's home page. Pinned listings show first
 // (in order), then our own listings, then the newest others (three in all).
 export const dynamic = "force-dynamic";

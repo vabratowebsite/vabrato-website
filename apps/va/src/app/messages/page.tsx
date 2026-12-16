@@ -6,6 +6,8 @@ import { mutedCls } from "@/components/ui";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Member messages" };
+
 // Member messages. Threads the signed-in staff member may see: members
 // assigned to them, clients on their deals, everyone for admins (RLS).
 export const dynamic = "force-dynamic";

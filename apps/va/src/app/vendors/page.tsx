@@ -4,6 +4,8 @@ import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 import { VendorsView } from "./vendors-view";
 
+export const metadata = { title: "Vendors" };
+
 export const dynamic = "force-dynamic";
 
 export default async function VendorsPage() {

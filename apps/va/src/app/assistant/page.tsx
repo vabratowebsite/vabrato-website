@@ -16,6 +16,8 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { fmtWhen } from "@/lib/today";
 import type { AiDraftKind } from "@vabrato/db";
 
+export const metadata = { title: "Assistant" };
+
 // The VA assistant (S6b): what it can do and whether it's on, for all staff;
 // the switches, limits and this month's spend, for admins. Every change goes
 // through the 0026/0027 database functions (admin only, audited).

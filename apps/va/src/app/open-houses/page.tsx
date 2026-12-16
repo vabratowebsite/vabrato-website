@@ -6,6 +6,8 @@ import { createSigninLinkAction } from "@/lib/listing-actions";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Open houses" };
+
 // Open-house sign-in links (S5 PR 5): one link per open house on Vabrato's own
 // listings. Open it on the tablet at the event; it accepts sign-ins only on
 // the day. Sign-ins arrive as leads (kind open_house_signin).

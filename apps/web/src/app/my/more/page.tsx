@@ -8,6 +8,8 @@ import { navIcon } from "@/member/nav-icons";
 import { requirePortalMember } from "@/member/session";
 import { signOutAction } from "../actions";
 
+export const metadata = { title: "More" };
+
 // "More" (redesign stage 1): every portal page that is not one of the five
 // items on the bar, by role and by the same switches the old menu used, then
 // Sign out. It reads nothing of its own: the frame's menu data is shared.

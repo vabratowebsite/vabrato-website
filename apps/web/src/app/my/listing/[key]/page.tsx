@@ -12,6 +12,8 @@ import { LISTING_KEY } from "@/member/saved";
 import { requirePortalMember } from "@/member/session";
 import { fmtDay, historyRows, memberListingParts } from "@/member/view";
 
+export const metadata = { title: "Listing" };
+
 // Member view of a sold (or any visible) listing: IDX facts plus the VOW
 // sold price, original price, days on market and price history (MLS-6).
 // 404 while vow_enabled is off (review item 1).

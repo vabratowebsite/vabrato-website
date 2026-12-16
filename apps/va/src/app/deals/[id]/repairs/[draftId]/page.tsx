@@ -14,6 +14,8 @@ import { getDealWithProgress } from "@/lib/queries";
 import { requireSignIn } from "@/lib/staff";
 import { supabaseServer } from "@/lib/supabase-server";
 
+export const metadata = { title: "Repair list" };
+
 // One repair items list (S6b PR 7b): while a draft, the agent edits and
 // approves it; once approved, the bid list by trade and the response to the
 // buyer's request are made from it. Revise copies it into a new draft.
