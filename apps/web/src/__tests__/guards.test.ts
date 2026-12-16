@@ -306,7 +306,9 @@ describe("member records guards", () => {
   });
 
   it("renders messages as plain text (review item 9)", () => {
-    for (const f of ["app/my/messages/page.tsx", "../../va/src/app/messages/[memberId]/page.tsx"]) {
+    // The member's conversation is drawn by ChatThread since redesign stage 5; the page must not draw any either.
+    expect(read("app/my/messages/page.tsx")).not.toMatch(/dangerouslySetInnerHTML|<Markdown\b/);
+    for (const f of ["member/components/ChatThread.tsx", "../../va/src/app/messages/[memberId]/page.tsx"]) {
       const text = read(f);
       expect(text, f).not.toMatch(/dangerouslySetInnerHTML|<Markdown\b/);
       expect(text, f).toMatch(/whitespace-pre-wrap/);
@@ -424,12 +426,17 @@ describe("redesign stage 5", () => {
   const read = (p: string) => readFileSync(join(SRC, p), "utf8");
   it("Messages works as a chat", () => {
     const page = read("app/my/messages/page.tsx");
-    expect(page).toMatch(/order\("created_at", \{ ascending: false \}\)\.limit\(200\)/); // the newest 200
-    expect(page).toMatch(/newestFirstToChat\(/);
-    expect(page).toMatch(/!m\.read_at/); // marks read only when one from the team is unread
-    expect(page).toMatch(/<LiveRefresh every=\{30_000\}/);
-    expect(page).toMatch(/<ChatLog\b/);
-    expect(page.indexOf("<WiringBanner")).toBeLessThan(page.indexOf("<ChatLog")); // the banner stays above
+    expect(page).toMatch(/loadChat\(supabase, profile\.id\)/); // the newest 200, marked read only when the team's are unread
+    expect(page).toMatch(/<ChatThread\b/);
+    expect(page.indexOf("<WiringBanner")).toBeLessThan(page.indexOf("<ChatThread")); // the banner stays above
+    const thread = read("member/components/ChatThread.tsx");
+    // New messages are fetched, not the whole page re-rendered: a page refresh could sit for 60 seconds before showing.
+    expect(thread).toMatch(/refetchInterval: 30_000/);
+    expect(thread).toMatch(/refetchOnWindowFocus: "always"/);
+    expect(thread).toMatch(/"\/api\/my\/messages"/);
+    expect(thread).toMatch(/<ChatLog\b/);
+    expect(thread).not.toMatch(/router\.refresh/);
+    expect(read("member/components/MessageForm.tsx")).toMatch(/invalidateQueries\(\{ queryKey: \["my", "messages"\] \}\)/); // a sent message shows at once
     // The box to write in sits above the tab bar on the first screen: the conversation is sized to fit
     // (a sticky box covered the newest messages, so there is none).
     expect(read("member/components/ChatLog.tsx")).toMatch(/fitLogHeight\(/);
