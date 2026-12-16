@@ -109,6 +109,18 @@ describe("public site guards", () => {
 describe("member and account guards", () => {
   const read = (p: string) => readFileSync(join(SRC, p), "utf8");
 
+  it("keeps the buyer home's MLS rules and layout (redesign stage 3)", () => {
+    const page = read("app/my/buyer/page.tsx");
+    expect(page).toMatch(/hero=\{\s*<PortalBand\b/);
+    expect(page).toMatch(/<MlsAttribution\b/);
+    expect(page).toMatch(/pursuitViews\(/);
+    // Photos only through the helpers (resolveListingPhoto), never raw fields.
+    expect(page).not.toMatch(/\bphoto_url\b|\bphoto_storage_path\b/);
+    // Track a home sits behind a disclosure; the saved panels left the home.
+    expect(page).toMatch(/<details\b[\s\S]*<TrackForm\b[\s\S]*<\/details>/);
+    expect(page).not.toMatch(/title="Saved homes"|title="Saved searches"/);
+  });
+
   it("keeps the seller home's money and MLS rules (redesign stage 2)", () => {
     const page = read("app/my/seller/page.tsx");
     const body = page.slice(page.indexOf("const today")); // the deal branch
