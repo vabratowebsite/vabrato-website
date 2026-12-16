@@ -302,9 +302,14 @@ describe("member records guards", () => {
   });
 
   it("never confirms a tour from the website (review item 16)", () => {
+    // Only these may read a tour's status (the Tours page; the buyer home's count of open tours), and none may write it.
+    const READERS = /my\/tours\/page\.tsx$|my\/buyer\/page\.tsx$|member\/buyer\.ts$|__tests__/;
     for (const f of files(SRC)) {
       const text = readFileSync(f, "utf8");
-      expect(/tour_status|set_tour_status/.test(text) && !/my\/tours\/page\.tsx$|__tests__/.test(f), relative(SRC, f)).toBe(false);
+      if (!/tour_status/.test(text)) continue;
+      expect(READERS.test(f), `${relative(SRC, f)} reads a tour's status`).toBe(true);
+      if (/__tests__/.test(f)) continue;
+      expect(/set_tour_status|\.(update|upsert|insert)\(/.test(text), `${relative(SRC, f)} could write a tour's status`).toBe(false);
     }
   });
 });
