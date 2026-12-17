@@ -2,7 +2,7 @@ import { listingForAi, listingOptedOutOfAi, wrapData, type InputPart } from "@va
 import type { SupabaseDb } from "@vabrato/lib";
 import type { Fields } from "@vabrato/mls";
 
-// Listing data for Ask Vabrato's "Compare homes" and "Ask about a home" (S5b
+// Listing data for the AI Assistant's "Compare homes" and "Ask about a home" (S5b
 // PR 4). Our code picks the records and the fields; the model only reads
 // them. Records are read with the member's own client (RLS: sold homes only
 // for VOW members), cut to the member's data level by listingForAi (IDX, or

@@ -6,7 +6,7 @@ import { askCompareAction } from "@/app/my/assistant/actions";
 import type { AskCard } from "../assistant/kinds";
 import { CompareAnswer } from "./ListingAnswers";
 
-// "Compare with Ask Vabrato" under the compare table (S5b PR 4). Only shown
+// "Compare with the AI Assistant" under the compare table (S5b PR 4). Only shown
 // while the feature is on; nothing is sent until the member presses the
 // button, and the answer isn't saved.
 
@@ -29,7 +29,7 @@ export function CompareWithAskVabrato({ keys }: { keys: string[] }) {
   );
 
   return (
-    <section aria-label="Compare with Ask Vabrato" className="space-y-4">
+    <section aria-label="Compare with the AI Assistant" className="space-y-4">
       <div className="flex flex-wrap items-center gap-4 font-body">
         <button
           type="button"
@@ -38,7 +38,7 @@ export function CompareWithAskVabrato({ keys }: { keys: string[] }) {
           className="inline-flex min-h-[44px] items-center justify-center gap-2 bg-navy px-6 text-label font-medium uppercase tracking-label text-white hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-60"
         >
           <SparkleIcon size={14} />
-          Compare with Ask Vabrato
+          Compare with the AI Assistant
         </button>
         <p className="text-caption text-muted">Uses only these homes&apos; listing facts. Nothing is saved.</p>
         {pending && (

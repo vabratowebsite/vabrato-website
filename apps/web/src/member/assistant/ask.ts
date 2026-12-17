@@ -5,25 +5,25 @@ import type { MemberFile } from "./files";
 import { ASK_LIMITS, type AskCard, type AskKind, type TextKind } from "./kinds";
 import { summaryView } from "./summary";
 
-// Ask Vabrato's two first features end to end, given the pipeline's deps
+// AI Assistant's two first features end to end, given the pipeline's deps
 // (the actions pass the member's own; tests pass a fake model and store).
 // Server-side only. Nothing here is stored: the answer goes back to the page.
 
 /** What a member reads when a request doesn't go through (packages/ai's own messages are worded for staff). */
 export const MEMBER_MESSAGES: Record<AiFailure, string> = {
-  off: "Ask Vabrato isn't switched on right now.",
-  test_only: "Ask Vabrato is in test mode: it works only on test homes and your own typed text.",
-  daily_requests: "You've reached today's limit for Ask Vabrato. It resets at midnight Pacific time.",
-  daily_tokens: "You've reached today's limit for Ask Vabrato. It resets at midnight Pacific time.",
-  monthly_budget: "Ask Vabrato isn't available for the rest of this month. Your agent is happy to help: send them a message.",
+  off: "The AI Assistant isn't switched on right now.",
+  test_only: "The AI Assistant is in test mode: it works only on test homes and your own typed text.",
+  daily_requests: "You've reached today's limit for the AI Assistant. It resets at midnight Pacific time.",
+  daily_tokens: "You've reached today's limit for the AI Assistant. It resets at midnight Pacific time.",
+  monthly_budget: "The AI Assistant isn't available for the rest of this month. Your agent is happy to help: send them a message.",
   fair_housing_input:
     "We can't search for, describe or rate homes or areas by who lives there, or rate areas as safe or good (Fair Housing). Ask about the home itself, distances, transit or parks. For schools, see the school district's own website or the California Department of Education; for fair housing, see hud.gov.",
   fair_housing_output: "The answer used wording we can't use under Fair Housing rules, so it isn't shown. Try asking another way.",
-  payment_instructions: "The answer isn't shown because it mentioned payment or wiring details. Ask Vabrato never gives those. Always call your escrow officer to verify wiring instructions.",
-  refused: "Ask Vabrato couldn't help with that. Try asking another way, or ask your agent.",
+  payment_instructions: "The answer isn't shown because it mentioned payment or wiring details. The AI Assistant never gives those. Always call your escrow officer to verify wiring instructions.",
+  refused: "The AI Assistant couldn't help with that. Try asking another way, or ask your agent.",
   invalid_output: "The answer didn't come through properly. Please try again.",
-  busy: "Ask Vabrato is busy right now. Please try again in a minute.",
-  too_large: "That's too long for Ask Vabrato. Try a shorter question.",
+  busy: "The AI Assistant is busy right now. Please try again in a minute.",
+  too_large: "That's too long for the AI Assistant. Try a shorter question.",
   error: "Something went wrong. Please try again.",
 };
 
@@ -124,7 +124,7 @@ export function filterChips(f: SearchFilters, sold: boolean, cities: { slug: str
 
 /** File-specific wording where the general one would mislead. */
 const FILE_FAILURES: Partial<Record<AiFailure, string>> = {
-  too_large: "This document is too long for Ask Vabrato to read in one go. Your agent can help with it.",
+  too_large: "This document is too long for the AI Assistant to read in one go. Your agent can help with it.",
   invalid_output: "The summary didn't come through properly. Please try again.",
 };
 
@@ -138,6 +138,6 @@ export async function summarizeDocument(deps: AiDeps, file: MemberFile): Promise
   if (!r.ok) return error("summarize", question, FILE_FAILURES[r.reason] ?? MEMBER_MESSAGES[r.reason]);
   if (!r.data) return error("summarize", question, FILE_FAILURES.invalid_output!);
   const view = summaryView(r.data, file.pages);
-  if (!view.points.length) return error("summarize", question, "Ask Vabrato couldn't find anything to summarize in this file. If it's a scan, try a clearer copy, or ask your agent.");
+  if (!view.points.length) return error("summarize", question, "The AI Assistant couldn't find anything to summarize in this file. If it's a scan, try a clearer copy, or ask your agent.");
   return { kind: "summary", question, docName: file.name, pages: file.pages, ...view };
 }

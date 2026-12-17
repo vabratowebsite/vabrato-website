@@ -90,7 +90,7 @@ describe("focus ring on edge-to-edge menu links", () => {
 
 describe("TopNav at tablet width", () => {
   it("keeps its links narrow until lg, where the bar has room", () => {
-    // Found in review, measured at 768 px: logo, five links, Ask Vabrato, the
+    // Found in review, measured at 768 px: logo, five links, AI Assistant, the
     // bell and the avatar were 12 px wider than the screen. From md to lg the
     // links take less side padding.
     render(<TopNav items={items} label="Portal" />);

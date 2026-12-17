@@ -1,4 +1,4 @@
-// S5b PR 1: Ask Vabrato, the member assistant, end to end on the local stack
+// S5b PR 1: AI Assistant, the member assistant, end to end on the local stack
 // with the fake Claude server (scripts/qa/fake-claude.mjs). Fictional members
 // only; everything it adds is removed and every switch it touches is put back.
 //
@@ -55,7 +55,7 @@ sql(`update app_settings set ai_zdr_confirmed_at = coalesce(ai_zdr_confirmed_at,
 await revalidate();
 
 const newPage = async () => (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-const assistantLink = (page) => page.getByRole("link", { name: "Ask Vabrato" });
+const assistantLink = (page) => page.getByRole("link", { name: "AI Assistant" });
 
 /** Ask a question on /my/assistant and wait for its answer card; returns the newest card. */
 async function ask(page, text, mode) {
@@ -73,9 +73,9 @@ const buyerEmail = `jordan.${stamp}@example.test`;
 await joinAs(buyer, { email: buyerEmail, name: "Jordan Example", role: "buyer" });
 const callsAtStart = memberCalls();
 await buyer.goto(`${BASE}/my/buyer`);
-check("off: no Ask Vabrato in the menu", (await assistantLink(buyer).count()) === 0);
+check("off: no AI Assistant in the menu", (await assistantLink(buyer).count()) === 0);
 await buyer.goto(`${BASE}/my/assistant`);
-check("off: the page says it isn't available", await buyer.getByRole("heading", { name: "Ask Vabrato isn't available yet" }).isVisible());
+check("off: the page says it isn't available", await buyer.getByRole("heading", { name: "The AI Assistant isn't available yet" }).isVisible());
 check("off: no question box", (await buyer.getByRole("textbox").count()) === 0);
 await axeAll(buyer, "/my/assistant (off)");
 
@@ -89,7 +89,7 @@ await staff.getByText(/Check your email/).waitFor();
 await staff.goto(await linkFor(STAFF_EMAIL, m));
 await staff.waitForURL(`${VA}/`, { timeout: 15000 });
 await staff.goto(`${VA}/assistant`);
-check("console: a Member assistant panel", await staff.getByRole("heading", { name: "Member assistant (Ask Vabrato)" }).isVisible());
+check("console: a Member assistant panel", await staff.getByRole("heading", { name: "Member AI Assistant" }).isVisible());
 for (const name of ["Explain a term (members)", "Search by sentence (members)"]) {
   await staff.getByRole("button", { name: `Turn on: ${name}` }).click();
   await staff.getByRole("button", { name: `Turn off: ${name}` }).waitFor({ timeout: 15000 });
@@ -102,7 +102,7 @@ await axeAll(staff, "console /assistant");
 
 // --- 3. Explain a term ---------------------------------------------------------------------------
 await buyer.goto(`${BASE}/my/buyer`);
-check("on: Ask Vabrato in the menu", await assistantLink(buyer).isVisible());
+check("on: AI Assistant in the menu", await assistantLink(buyer).isVisible());
 await assistantLink(buyer).click();
 await buyer.waitForURL(`${BASE}/my/assistant`);
 check("on: both features offered", (await buyer.getByRole("radio").count()) === 2);
@@ -225,7 +225,7 @@ const seller = await newPage();
 const sellerEmail = `riley.${stamp}@example.test`;
 await joinAs(seller, { email: sellerEmail, name: "Riley Example", role: "seller" });
 await seller.goto(`${BASE}/my/seller`);
-check("seller: Ask Vabrato in the menu", await assistantLink(seller).isVisible());
+check("seller: AI Assistant in the menu", await assistantLink(seller).isVisible());
 await seller.goto(`${BASE}/my/assistant`);
 setFlags(true, ["vow_enabled"]);
 sql(`update profiles set vow_accepted_at = now() where email = '${sellerEmail}'`);

@@ -4,7 +4,7 @@ import { askMyAgentHref, type AskCard } from "../assistant/kinds";
 // Answer cards for "Compare homes" and "Ask about a home" (S5b PR 4). Labelled
 // as AI, with the listing data's source and each home's listing broker (MLS
 // attribution), "not legal or tax advice; not an appraisal", and "Ask my
-// agent". No model code; used by Ask Vabrato and the compare page.
+// agent". No model code; used by the AI Assistant and the compare page.
 
 type CompareCard = Extract<AskCard, { kind: "compare" }>;
 type ListingCard = Extract<AskCard, { kind: "listing" }>;

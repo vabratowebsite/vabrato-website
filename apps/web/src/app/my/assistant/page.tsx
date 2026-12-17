@@ -17,9 +17,9 @@ import { buys, sells } from "@/member/roles";
 import { pacificToday, sellerDeals } from "@/member/seller";
 import { requirePortalMember } from "@/member/session";
 
-export const metadata = { title: "Ask Vabrato" };
+export const metadata = { title: "AI Assistant" };
 
-// Ask Vabrato, the member assistant (S5b; mockup 11). Each feature has its
+// AI Assistant, the member assistant (S5b; mockup 11). Each feature has its
 // own switch on top of the master switch; with none on, the menu item is
 // hidden and this page says so. Answers aren't kept (owner decision
 // 2026-11-13); the agent never sees the conversation. Drafts are stored only
@@ -82,11 +82,11 @@ export default async function AssistantPage({ searchParams }: Props) {
   const left = Math.max(0, limit - (u.success ? (u.data.requests ?? 0) : 0));
 
   return (
-    <MemberShell member={member} role={member.role} current="assistant" eyebrow="Assistant" title="Ask Vabrato">
+    <MemberShell member={member} role={member.role} current="assistant" eyebrow="Assistant" title="AI Assistant">
       {kinds.length === 0 ? (
-        <Panel title="Ask Vabrato isn't available yet">
+        <Panel title="The AI Assistant isn't available yet">
           <p className="font-body text-body text-ink">
-            Ask Vabrato, our assistant, isn&apos;t switched on yet. Your agent is happy to help in the meantime:{" "}
+            The AI Assistant isn&apos;t switched on yet. Your agent is happy to help in the meantime:{" "}
             <a href="/my/messages" className="text-navy underline">
               send them a message
             </a>
@@ -94,7 +94,7 @@ export default async function AssistantPage({ searchParams }: Props) {
           </p>
         </Panel>
       ) : !aiKeyConfigured() ? (
-        <Panel title="Ask Vabrato isn't set up yet">
+        <Panel title="The AI Assistant isn't set up yet">
           <p className="font-body text-body text-ink">
             It isn&apos;t ready on our side yet. Your agent is happy to help:{" "}
             <a href="/my/messages" className="text-navy underline">
@@ -119,7 +119,7 @@ export default async function AssistantPage({ searchParams }: Props) {
           </section>
           {limit === 0 ? (
             <p role="note" className="border border-gold bg-gold-50 p-4 font-body text-body-sm text-ink">
-              Ask Vabrato isn&apos;t available on your account right now.
+              The AI Assistant isn&apos;t available on your account right now.
             </p>
           ) : (
             <AskVabrato kinds={kinds} left={left} limit={limit} docs={docs} initialDoc={initialDoc} homes={{ message: messageHomes, cover_letter: letterHomes }} listingHomes={listingHomes} initialListing={initialListing} sale={sale} today={today} initialMode={initialMode} />

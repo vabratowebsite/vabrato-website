@@ -10,7 +10,7 @@ import { fmtDay } from "@/member/view";
 export const metadata = { title: "My flyers" };
 
 // "My flyers" (S5b PR 6; owner answers 2026-11-14): open-house flyers and
-// posts a seller sent from Ask Vabrato. Each waits for their agent, who
+// posts a seller sent from the AI Assistant. Each waits for their agent, who
 // approves it and attaches our listing (and the open house), or declines it
 // with a note. Approved flyers print with facts from our records.
 
@@ -41,7 +41,7 @@ export default async function FlyersPage() {
           <p className="font-body text-body-sm text-ink">
             Flyers and posts you sent from{" "}
             <a href="/my/assistant?mode=flyer" className="text-navy underline">
-              Ask Vabrato
+              AI Assistant
             </a>
             . Your agent approves each one and adds your listing&apos;s facts, photo, the open-house time and their details. Nothing is posted for you.
           </p>
@@ -84,7 +84,7 @@ export default async function FlyersPage() {
           ) : (
             <Panel title="No flyers yet">
               <p className="font-body text-body text-ink">
-                Ask Vabrato can write an open-house flyer and posts from your own words.{" "}
+                The AI Assistant can write an open-house flyer and posts from your own words.{" "}
                 <a href="/my/assistant?mode=flyer" className="text-navy underline">
                   Write one
                 </a>

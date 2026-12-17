@@ -1,7 +1,7 @@
 import { colors as brand, contrastRatio } from "@vabrato/ui";
 import type { MoodTile, PaletteColor, PromoKind } from "./assistant/kinds";
 
-// Our own SVG templates for Ask Vabrato's design features (S5b PR 6; owner
+// Our own SVG templates for the AI Assistant's design features (S5b PR 6; owner
 // answer 2026-11-14: our templates, never markup the model writes). Every
 // text is escaped and every color is a checked #RRGGBB, so the files are safe
 // to show (as an <img>), print and download. No images, links or scripts.

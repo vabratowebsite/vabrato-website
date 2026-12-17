@@ -13,7 +13,7 @@ import {
 } from "./drafts";
 import { DRAFT_LIMITS, MAX_AGENT_LINK, sendToAgentHref } from "./kinds";
 
-// Ask Vabrato's drafts (S5b PR 3) without the network: what's sent, what's
+// AI Assistant's drafts (S5b PR 3) without the network: what's sent, what's
 // shown, and what's refused. Every name, address and number is fictional.
 
 const SALE: DraftHome = {

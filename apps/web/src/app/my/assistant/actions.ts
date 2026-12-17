@@ -20,18 +20,18 @@ import { buys, sells } from "@/member/roles";
 import { assignedAgent, requirePortalMember } from "@/member/session";
 import { firstName } from "@vabrato/lib";
 
-// Ask Vabrato (S5b PR 1). Each request is answered on its own and the answer
+// AI Assistant (S5b PR 1). Each request is answered on its own and the answer
 // goes back to the page only: nothing is stored (owner decision 2026-11-13).
 // The pipeline checks the switches and the member's daily limits in the
 // database (ai_begin) before anything is sent.
 
-const NOT_SET_UP = "Ask Vabrato isn't set up yet.";
+const NOT_SET_UP = "The AI Assistant isn't set up yet.";
 
 export async function askExplainAction(text: string): Promise<AskCard> {
   const member = await requirePortalMember("/my/assistant");
   const question = String(text ?? "").slice(0, 2000);
   if (!aiKeyConfigured()) return { kind: "error", feature: "explain", question, message: NOT_SET_UP };
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_explain")) return { kind: "error", feature: "explain", question, message: "Ask Vabrato can't explain terms right now." };
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_explain")) return { kind: "error", feature: "explain", question, message: "The AI Assistant can't explain terms right now." };
   return explainTerm(aiDeps(member.supabase), question);
 }
 
@@ -39,7 +39,7 @@ export async function askSearchAction(text: string): Promise<AskCard> {
   const member = await requirePortalMember("/my/assistant");
   const question = String(text ?? "").slice(0, 2000);
   if (!aiKeyConfigured()) return { kind: "error", feature: "search", question, message: NOT_SET_UP };
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_search")) return { kind: "error", feature: "search", question, message: "Ask Vabrato can't search right now." };
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_search")) return { kind: "error", feature: "search", question, message: "The AI Assistant can't search right now." };
   const [cities, vow] = await Promise.all([listCities(), flagEnabled("vow_enabled")]);
   const soldAllowed = buys(member.role) && memberDataLevel(member, vow) === "VOW";
   return searchBySentence(aiDeps(member.supabase), question, { cities: cities.map(({ slug, name }) => ({ slug, name })), soldAllowed });
@@ -50,7 +50,7 @@ export async function askSummarizeAction(ref: string): Promise<AskCard> {
   const parsed = parseDocRef(ref);
   const question = "Summarize a document";
   if (!aiKeyConfigured()) return { kind: "error", feature: "summarize", question, message: NOT_SET_UP };
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_summarize")) return { kind: "error", feature: "summarize", question, message: "Ask Vabrato can't summarize documents right now." };
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_summarize")) return { kind: "error", feature: "summarize", question, message: "The AI Assistant can't summarize documents right now." };
   if (!parsed) return { kind: "error", feature: "summarize", question, message: "Choose one of your documents." };
   // Read with the member's own client: someone else's file is simply not found.
   const loaded = await loadMemberFile(member.supabase, parsed);
@@ -113,7 +113,7 @@ export async function askDraftAction(ask: DraftAsk): Promise<AskCard> {
   });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_draft"))
-    return fail("Ask Vabrato can't write drafts right now.");
+    return fail("The AI Assistant can't write drafts right now.");
   if (!isRecipient(ask?.recipient)) return fail("Choose who the message is for.");
   const home = await resolveHome(member.supabase, member.profile.id, ask.home, null, "message");
   if (home === null) return fail(DRAFT_MESSAGES.home);
@@ -141,7 +141,7 @@ export async function askCoverLetterAction(ask: DraftAsk): Promise<AskCard> {
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!buys(member.role)) return fail(DRAFT_MESSAGES.coverOnly);
   if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_cover_letter"))
-    return fail("Ask Vabrato can't write cover letters right now.");
+    return fail("The AI Assistant can't write cover letters right now.");
   const home = await resolveHome(
     member.supabase,
     member.profile.id,
@@ -179,7 +179,7 @@ export async function askCompareAction(keys: string[]): Promise<AskCard> {
   const fail = (message: string): AskCard => ({ kind: "error", feature: "compare", question, message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!buys(member.role)) return fail("Comparing homes is for buyers.");
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_compare")) return fail("Ask Vabrato can't compare homes right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_compare")) return fail("The AI Assistant can't compare homes right now.");
   const list = (Array.isArray(keys) ? keys : []).filter((k): k is string => typeof k === "string" && LISTING_KEY.test(k)).slice(0, MAX_COMPARE);
   const loaded = await memberListingsForAi(member.supabase, list, await listingLevel(member));
   return compareHomes(aiDeps(member.supabase), loaded);
@@ -191,7 +191,7 @@ export async function askListingAction(key: string, text: string): Promise<AskCa
   const fail = (message: string): AskCard => ({ kind: "error", feature: "listing", question, message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!buys(member.role)) return fail("Asking about homes is for buyers.");
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_listing")) return fail("Ask Vabrato can't answer questions about homes right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_listing")) return fail("The AI Assistant can't answer questions about homes right now.");
   if (typeof key !== "string" || !LISTING_KEY.test(key)) return fail("Choose a home first.");
   const loaded = await memberListingsForAi(member.supabase, [key], await listingLevel(member));
   return askAboutHome(aiDeps(member.supabase), loaded, text);
@@ -215,7 +215,7 @@ export async function askMovingAction(ask: MovingAsk): Promise<AskCard> {
   const question = "Moving plan";
   const fail = (message: string): AskCard => ({ kind: "error", feature: "moving", question, message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_moving")) return fail("Ask Vabrato can't make moving plans right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_moving")) return fail("The AI Assistant can't make moving plans right now.");
   const today = pacificToday();
   let anchor: MovingAnchor;
   if (ask?.source === "sale") {
@@ -242,7 +242,7 @@ export async function askPrelistingAction(ask: { listDate?: string; occupancy?: 
   const fail = (message: string): AskCard => ({ kind: "error", feature: "prelisting", question, message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!sells(member.role)) return fail("Pre-listing checklists are for sellers.");
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_prelisting")) return fail("Ask Vabrato can't make checklists right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_prelisting")) return fail("The AI Assistant can't make checklists right now.");
   const today = pacificToday();
   const d = memberDate(ask?.listDate, today);
   if ("error" in d) return fail(d.error);
@@ -255,7 +255,7 @@ export async function askTourAction(ask: { keys?: string[]; date?: string }): Pr
   const fail = (message: string): AskCard => ({ kind: "error", feature: "tour", question, message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!buys(member.role)) return fail("Tour days are for buyers.");
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_tour")) return fail("Ask Vabrato can't plan tour days right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_tour")) return fail("The AI Assistant can't plan tour days right now.");
   const today = pacificToday();
   const d = memberDate(ask?.date, today, 60);
   if ("error" in d) return fail(d.error);
@@ -273,7 +273,7 @@ export async function askPaletteAction(ask: { notes?: string }): Promise<AskCard
   const member = await requirePortalMember("/my/assistant");
   const fail = (message: string): AskCard => ({ kind: "error", feature: "palette", question: "Colors and moodboard", message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_palette")) return fail("Ask Vabrato can't make palettes right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_palette")) return fail("The AI Assistant can't make palettes right now.");
   return palette(aiDeps(member.supabase), ask?.notes);
 }
 
@@ -282,7 +282,7 @@ export async function askStagingAction(ask: { room?: string; notes?: string }): 
   const fail = (message: string): AskCard => ({ kind: "error", feature: "staging", question: "Staging ideas", message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!sells(member.role)) return fail("Staging ideas are for sellers.");
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_staging")) return fail("Ask Vabrato can't suggest staging right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_staging")) return fail("The AI Assistant can't suggest staging right now.");
   if (!isRoomType(ask?.room)) return fail("Choose the room.");
   return staging(aiDeps(member.supabase), ask.room, ask?.notes);
 }
@@ -292,7 +292,7 @@ export async function askFlyerAction(ask: { kind?: string; notes?: string }): Pr
   const fail = (message: string): AskCard => ({ kind: "error", feature: "flyer", question: "Open-house flyer and posts", message });
   if (!aiKeyConfigured()) return fail(NOT_SET_UP);
   if (!sells(member.role)) return fail("Flyers are for sellers.");
-  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_flyer")) return fail("Ask Vabrato can't write flyers right now.");
+  if (!(await memberAiStatus(member.supabase)).on.includes("ai_member_flyer")) return fail("The AI Assistant can't write flyers right now.");
   return flyer(aiDeps(member.supabase), isPromoKind(ask?.kind) ? ask.kind : "open_house", ask?.notes);
 }
 

@@ -6,7 +6,7 @@ import { AIDraftLabel } from "@vabrato/ui/web";
 import { addTodosAction } from "@/app/my/assistant/actions";
 import { askMyAgentHref, type AskCard } from "../assistant/kinds";
 
-// Answer cards for Ask Vabrato's schedules (S5b PR 5). Every date shown was
+// Answer cards for the AI Assistant's schedules (S5b PR 5). Every date shown was
 // worked out by our code; a seller's dates of record come from their agent's
 // schedule and are shown as fixed. The member can add steps to their to-dos
 // (their agent approves them) or download a calendar file. Nothing is kept.
@@ -66,7 +66,7 @@ export function PlanAnswer({ card, heading }: { card: PlanCard; heading: React.R
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-caption text-muted">Ask Vabrato never changes these. Confirm them with your agent.</p>
+          <p className="mt-1 text-caption text-muted">The AI Assistant never changes these. Confirm them with your agent.</p>
         </section>
       )}
       <fieldset className="space-y-1" disabled={added || saving}>

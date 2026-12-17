@@ -16,8 +16,8 @@
 
 insert into public.feature_flags (key, description) values
   ('ai_mls_approved', 'MLSListings has approved AI on listing data (written confirmation). Required by "Compare homes" and "Ask about a home"; turning it off turns both off.'),
-  ('ai_member_compare', 'Ask Vabrato: compares 2-4 of a member''s saved homes from the listing fields they may see. Needs ai_mls_approved.'),
-  ('ai_member_listing', 'Ask Vabrato: answers a member''s question about one home from the listing fields they may see. Needs ai_mls_approved.')
+  ('ai_member_compare', 'AI Assistant: compares 2-4 of a member''s saved homes from the listing fields they may see. Needs ai_mls_approved.'),
+  ('ai_member_listing', 'AI Assistant: answers a member''s question about one home from the listing fields they may see. Needs ai_mls_approved.')
 on conflict (key) do nothing;
 
 create function public.feature_flags_mls_ai_gate()

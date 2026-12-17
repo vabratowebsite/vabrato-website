@@ -1,4 +1,4 @@
-// S5b PR 2: Ask Vabrato's document summary and "My to-dos", end to end on
+// S5b PR 2: AI Assistant's document summary and "My to-dos", end to end on
 // the local stack with the fake Claude (scripts/qa/fake-claude.mjs) and the
 // QA storage shim. Fictional members and files only; everything it adds is
 // removed and every switch and setting it touches is put back.

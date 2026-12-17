@@ -6,7 +6,7 @@
 // - Off by default: no listing modes, no compare button, no listing-page link.
 // - The MLSListings approval switch: the two switches are locked until it's
 //   on (console and database), and turning it off turns them off.
-// - Compare from /my/compare and from Ask Vabrato; ask about a home from the
+// - Compare from /my/compare and from the AI Assistant; ask about a home from the
 //   listing page's link. Only listing facts at the member's level are sent:
 //   no FULL fields, contacts or internal notes; sold fields only for a VOW
 //   buyer. FX-013 (seller opted out of AVM and comments) is never sent.
@@ -99,10 +99,10 @@ const label = (key) => {
 // --- 1. Off by default -------------------------------------------------------------------------
 const callsAtStart = memberCalls();
 await buyer.goto(`${BASE}/my/compare`);
-check("off: no Compare with Ask Vabrato button", (await buyer.getByRole("button", { name: "Compare with Ask Vabrato" }).count()) === 0);
+check("off: no Compare with the AI Assistant button", (await buyer.getByRole("button", { name: "Compare with the AI Assistant" }).count()) === 0);
 await buyer.goto(`${BASE}/listing/FX-001/x`);
 await buyer.waitForLoadState("networkidle");
-check("off: no Ask Vabrato link on the listing page", (await buyer.getByRole("link", { name: /Ask Vabrato about this home/ }).count()) === 0);
+check("off: no AI Assistant link on the listing page", (await buyer.getByRole("link", { name: /Ask the AI Assistant about this home/ }).count()) === 0);
 
 // --- 2. The console: the approval locks the switches --------------------------------------------
 const staff = await newPage();
@@ -136,14 +136,14 @@ sql(`update feature_flags set enabled = true where key = 'ai_enabled'`);
 
 // --- 3. Compare from /my/compare ----------------------------------------------------------------
 await buyer.goto(`${BASE}/my/compare?key=FX-001&key=FX-002&key=FX-013`);
-await buyer.getByRole("button", { name: "Compare with Ask Vabrato" }).click();
+await buyer.getByRole("button", { name: "Compare with the AI Assistant" }).click();
 await buyer.getByRole("heading", { name: "Comparing 3 homes" }).waitFor({ timeout: 15000 });
 let e = last("member_compare");
 check("compare: only FX-001 and FX-002 sent (FX-013 opted out)", JSON.stringify(e?.requestListingKeys) === '["FX-001","FX-002"]', JSON.stringify(e?.requestListingKeys));
 check("compare: no FULL fields, contacts, internal notes or sold fields; JSON, no tools", e && !e.requestHasPrivateListingFields && !e.requestHasInternalNote && !e.requestHasEmail && !e.requestHasPhone && !e.requestHasSoldFields && e.format === "json_schema" && e.tools === 0, JSON.stringify(e));
 check("compare: the opted-out home is listed as not included", await buyer.getByText(/^Not included: .*The seller asked that the listing not be used by AI tools/).isVisible());
 check("compare: brokers, source and disclaimer shown", (await buyer.getByText(/Listing broker:/).count()) >= 2 && (await buyer.getByText(/Listing data: MLSListings\. .*not an appraisal/).isVisible()));
-await axeAll(buyer, "/my/compare (with Ask Vabrato)");
+await axeAll(buyer, "/my/compare (with the AI Assistant)");
 for (const width of [390, 320]) {
   const w = await sideScroll(buyer, width);
   check(`/my/compare: no sideways scroll @${width}`, w <= width, `${w}px`);
@@ -159,19 +159,19 @@ for (const [mode, text] of [
 ]) {
   setRemarks(`Fictional remarks. QA-MODE: ${mode}`);
   await buyer.goto(`${BASE}/my/compare?key=FX-001&key=FX-002`);
-  await buyer.getByRole("button", { name: "Compare with Ask Vabrato" }).click();
+  await buyer.getByRole("button", { name: "Compare with the AI Assistant" }).click();
   await buyer.getByRole("heading", { name: "No comparison" }).waitFor({ timeout: 15000 });
   check(`compare: a ${mode} answer isn't shown`, (await buyer.getByText(text).isVisible()) && !(await buyer.content()).includes("999999999") && !(await buyer.content()).includes("underpriced"));
 }
 setRemarks(remarksBefore);
 
-// --- 4. Ask Vabrato: compare mode, and ask about a home ------------------------------------------
+// --- 4. AI Assistant: compare mode, and ask about a home ------------------------------------------
 await buyer.goto(`${BASE}/my/assistant`);
 let card = await compareInAssistant(buyer, [label("FX-001"), label("FX-002")]);
 check("assistant: compare mode", await card.getByRole("heading", { name: "Comparing 2 homes" }).isVisible());
 
 await buyer.goto(`${BASE}/listing/FX-001/x`);
-const askLink = buyer.getByRole("link", { name: /Ask Vabrato about this home/ });
+const askLink = buyer.getByRole("link", { name: /Ask the AI Assistant about this home/ });
 await askLink.waitFor({ timeout: 15000 });
 check("listing page: the link for a signed-in buyer", await askLink.isVisible());
 await askLink.click();
@@ -221,7 +221,7 @@ sql(`update feature_flags set enabled = true where key = 'vow_enabled'`);
 await revalidate();
 sql(`update profiles set vow_accepted_at = now() where id = '${riley}'`);
 await vowBuyer.goto(`${BASE}/my/compare?key=FX-001&key=FX-002`);
-await vowBuyer.getByRole("button", { name: "Compare with Ask Vabrato" }).click();
+await vowBuyer.getByRole("button", { name: "Compare with the AI Assistant" }).click();
 await vowBuyer.getByRole("heading", { name: "Comparing 2 homes" }).waitFor({ timeout: 15000 });
 e = last("member_compare");
 check("VOW buyer: VOW fields (price history) are sent", e?.requestHasSoldFields === true && JSON.stringify(e.requestListingKeys) === '["FX-001","FX-002"]', JSON.stringify(e));
@@ -238,8 +238,8 @@ const publicRequests = [];
 anon.on("request", (r) => r.url().includes("/api/my/assistant") && publicRequests.push(r.url()));
 await anon.goto(`${BASE}/listing/FX-001/x`);
 await anon.waitForLoadState("networkidle");
-check("signed out: no link, and no assistant request", (await anon.getByRole("link", { name: /Ask Vabrato about this home/ }).count()) === 0 && publicRequests.length === 0);
-check("signed out: the public page carries no AI text", !/Ask Vabrato|AI draft/.test(await anon.content()));
+check("signed out: no link, and no assistant request", (await anon.getByRole("link", { name: /Ask the AI Assistant about this home/ }).count()) === 0 && publicRequests.length === 0);
+check("signed out: the public page carries no AI text", !/AI Assistant|AI draft/.test(await anon.content()));
 before = memberCalls();
 for (const p of ["/my/assistant", "/my/compare", "/listing/FX-001/x"]) await buyer.goto(`${BASE}${p}`);
 check("page loads send nothing to the model", memberCalls() === before);
@@ -248,7 +248,7 @@ await staff.getByRole("button", { name: "Turn off: MLSListings approved AI on li
 await staff.getByRole("button", { name: "Turn on: MLSListings approved AI on listing data" }).waitFor({ timeout: 15000 });
 check("turning the approval off turns both off", sql(`select string_agg(key || '=' || enabled, ',' order by key) from feature_flags where key in ('ai_mls_approved', 'ai_member_compare', 'ai_member_listing')`) === "ai_member_compare=false,ai_member_listing=false,ai_mls_approved=false");
 await buyer.goto(`${BASE}/my/compare`);
-check("…and the compare button is gone", (await buyer.getByRole("button", { name: "Compare with Ask Vabrato" }).count()) === 0);
+check("…and the compare button is gone", (await buyer.getByRole("button", { name: "Compare with the AI Assistant" }).count()) === 0);
 check("model calls: only the asks that should send", memberCalls() - callsAtStart === 11, String(memberCalls() - callsAtStart));
 
 // --- Clean up and put everything back -----------------------------------------------------------

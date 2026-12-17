@@ -1,4 +1,4 @@
-// Ask Vabrato, the member assistant in /my (S5b). The member features, in the
+// AI Assistant, the member assistant in /my (S5b). The member features, in the
 // order shown: the website uses the list for its menu and buttons, the console
 // for its switches, so the names can't drift. Each has its own switch
 // (feature_flags, 0036 onward) on top of the master switch ai_enabled.

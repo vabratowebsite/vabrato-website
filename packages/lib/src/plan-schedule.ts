@@ -1,7 +1,7 @@
 import { addDays, assertISODate, diffDays } from "./holidays";
 import { icsEscape, icsJoin, icsStamp } from "./ics";
 
-// Ask Vabrato's schedules (S5b PR 5), pure helpers: a plan item's date from
+// AI Assistant's schedules (S5b PR 5), pure helpers: a plan item's date from
 // an anchor date, the order of a tour day, and a calendar file. The anchor
 // for a sale comes from the schedule engine (dates of record); this file
 // never moves it. No network, no model code.

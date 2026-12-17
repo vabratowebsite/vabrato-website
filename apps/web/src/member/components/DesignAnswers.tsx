@@ -8,7 +8,7 @@ import { DESIGN_LIMITS, PROMO_KINDS, ROOM_TYPES, askMyAgentHref, type AskCard, t
 import { moodboardSvg, paletteSvg, svgDataUrl } from "../design-svg";
 import { downloadPng, downloadSvg } from "./svg-download";
 
-// Answer cards for Ask Vabrato's design features (S5b PR 6). Every swatch and
+// Answer cards for the AI Assistant's design features (S5b PR 6). Every swatch and
 // tile is drawn by our own template from checked colors; the model's words are
 // shown as plain text. Colors and staging ideas aren't kept; a flyer is kept
 // only when the seller sends it to their agent for approval.

@@ -5,7 +5,7 @@ import { EXPLAIN_TERM, SEARCH_BY_SENTENCE, type SearchAnswer } from "./features"
 import { askMyAgentHref } from "./kinds";
 import { parseSearchParams, SEARCH_FILTER_KEYS } from "@/lib/search-params";
 
-// Ask Vabrato (S5b PR 1) without the network: a fake model and store. Fictional
+// AI Assistant (S5b PR 1) without the network: a fake model and store. Fictional
 // questions only.
 
 const CITIES = [
@@ -44,7 +44,7 @@ const answer = (over: Partial<SearchAnswer> = {}): SearchAnswer => ({
 
 const requestText = (req: ModelRequest) => JSON.stringify(req);
 
-describe("Ask Vabrato features", () => {
+describe("AI Assistant features", () => {
   it("are member features with tight limits", () => {
     for (const f of [EXPLAIN_TERM, SEARCH_BY_SENTENCE]) {
       expect(f.key.startsWith("member_")).toBe(true);
@@ -173,6 +173,6 @@ describe("ask my agent", () => {
   it("opens Messages with the question filled in; the member still sends it", () => {
     const href = askMyAgentHref('What is a "contingency"?');
     expect(href.startsWith("/my/messages?draft=")).toBe(true);
-    expect(decodeURIComponent(href.split("draft=")[1]!.split("#")[0]!)).toBe('I asked Ask Vabrato: "What is a "contingency"?" Could you help me with this?');
+    expect(decodeURIComponent(href.split("draft=")[1]!.split("#")[0]!)).toBe('I asked the AI Assistant: "What is a "contingency"?" Could you help me with this?');
   });
 });

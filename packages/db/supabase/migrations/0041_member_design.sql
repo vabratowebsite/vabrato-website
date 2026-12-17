@@ -19,9 +19,9 @@
 -- (can_see_member, 0016). Decisions go through decide_member_promo.
 
 insert into public.feature_flags (key, description) values
-  ('ai_member_palette', 'Ask Vabrato: a color palette and moodboard from a member''s notes about a room or style. Our code draws the swatches; nothing is kept.'),
-  ('ai_member_staging', 'Ask Vabrato: staging ideas for a room a seller describes in words. Ideas the seller adds to their to-dos wait for their agent''s approval.'),
-  ('ai_member_flyer', 'Ask Vabrato: an open-house flyer and social posts written from the seller''s own words. The agent approves each one and attaches our listing; the facts come from our records.')
+  ('ai_member_palette', 'AI Assistant: a color palette and moodboard from a member''s notes about a room or style. Our code draws the swatches; nothing is kept.'),
+  ('ai_member_staging', 'AI Assistant: staging ideas for a room a seller describes in words. Ideas the seller adds to their to-dos wait for their agent''s approval.'),
+  ('ai_member_flyer', 'AI Assistant: an open-house flyer and social posts written from the seller''s own words. The agent approves each one and attaches our listing; the facts come from our records.')
 on conflict (key) do nothing;
 
 create table public.member_promos (

@@ -10,7 +10,7 @@ import { LISTING_MESSAGES } from "../member/assistant/listing-ask";
 import { SCHEDULE_MESSAGES } from "../member/assistant/schedules";
 
 // Mark's review sheet (S5b PR 7, owner answer 2026-11-14): every member-facing
-// wording of Ask Vabrato in one place, plus his pending S6b sign-offs. Built
+// wording of the AI Assistant in one place, plus his pending S6b sign-offs. Built
 // from the code itself (message constants, the modes' hints, and the notes
 // written in the pages, each checked against its file), so the sheet can't
 // drift: wording-sheet.test.ts fails until docs/review/member-ai-wording.md is
@@ -35,11 +35,11 @@ const read = (rel: string) => readFileSync(resolve(REPO, rel), "utf8");
 
 /** Notes written straight into the pages: [where it shows, the file, the text]. Each must still be in its file. */
 export const PAGE_NOTES: [string, string, string][] = [
-  ["Ask Vabrato page (top)", "apps/web/src/app/my/assistant/page.tsx", "Answers are written by AI and can be wrong. Check anything important with your agent."],
-  ["Ask Vabrato page (top)", "apps/web/src/app/my/assistant/page.tsx", "Nothing you type is kept unless you save a draft, add a to-do or send a flyer: leaving this page clears the rest. Your agent doesn't see your questions or drafts, only to-dos you add, flyers you send and messages you send them."],
-  ["Ask Vabrato page (top)", "apps/web/src/app/my/assistant/page.tsx", "It never gives legal, tax or wiring advice. Always call your escrow officer to verify wiring instructions."],
-  ["Ask Vabrato page, switched off", "apps/web/src/app/my/assistant/page.tsx", "Ask Vabrato, our assistant, isn't switched on yet. Your agent is happy to help in the meantime:"],
-  ["Ask Vabrato page, daily limit 0", "apps/web/src/app/my/assistant/page.tsx", "Ask Vabrato isn't available on your account right now."],
+  ["AI Assistant page (top)", "apps/web/src/app/my/assistant/page.tsx", "Answers are written by AI and can be wrong. Check anything important with your agent."],
+  ["AI Assistant page (top)", "apps/web/src/app/my/assistant/page.tsx", "Nothing you type is kept unless you save a draft, add a to-do or send a flyer: leaving this page clears the rest. Your agent doesn't see your questions or drafts, only to-dos you add, flyers you send and messages you send them."],
+  ["AI Assistant page (top)", "apps/web/src/app/my/assistant/page.tsx", "It never gives legal, tax or wiring advice. Always call your escrow officer to verify wiring instructions."],
+  ["AI Assistant page, switched off", "apps/web/src/app/my/assistant/page.tsx", "The AI Assistant isn't switched on yet. Your agent is happy to help in the meantime:"],
+  ["AI Assistant page, daily limit 0", "apps/web/src/app/my/assistant/page.tsx", "The AI Assistant isn't available on your account right now."],
   ["Explain a term (answer)", "apps/web/src/member/components/AskVabrato.tsx", "Written by AI and can be wrong. Not legal or tax advice: ask your agent about your own situation."],
   ["Search by sentence (answer)", "apps/web/src/member/components/AskVabrato.tsx", 'Check the filters before you run it. Nothing is saved: to get alerts, use "Save search" on the results.'],
   ["Summarize a document (answer)", "apps/web/src/member/components/AskVabrato.tsx", "Written by AI from your document and can be wrong. Not legal, engineering or tax advice. Your agent sees to-dos you add, not this summary."],
@@ -48,7 +48,7 @@ export const PAGE_NOTES: [string, string, string][] = [
   ["Compare homes and Ask about a home (answer)", "apps/web/src/member/components/ListingAnswers.tsx", "Written by AI from the listing and can be wrong. Not legal or tax advice, and not an appraisal or price opinion: ask your agent."],
   ["Compare page", "apps/web/src/member/components/CompareWithAskVabrato.tsx", "Uses only these homes' listing facts. Nothing is saved."],
   ["Moving plan and pre-listing checklist (answer)", "apps/web/src/member/components/PlanAnswers.tsx", "Written by AI and can be wrong. Not legal or tax advice. Dates from your sale come from your agent's schedule; confirm anything important with your agent."],
-  ["Moving plan (dates of record)", "apps/web/src/member/components/PlanAnswers.tsx", "Ask Vabrato never changes these. Confirm them with your agent."],
+  ["Moving plan (dates of record)", "apps/web/src/member/components/PlanAnswers.tsx", "The AI Assistant never changes these. Confirm them with your agent."],
   ["Moving plan and pre-listing checklist (dropped steps)", "apps/web/src/member/components/PlanAnswers.tsx", "Some suggestions were left out because they named contract dates, costs or price opinions. Your agent handles those."],
   ["Plan a tour day (answer)", "apps/web/src/member/components/PlanAnswers.tsx", "Order worked out by our code from open-house times and straight-line distance. Listing data: MLSListings."],
   ["Colors and moodboard (answer)", "apps/web/src/member/components/DesignAnswers.tsx", "AI concept for planning only. Screen colors vary: test a sample on the wall first. Listing photos must always show the real home."],
@@ -57,7 +57,7 @@ export const PAGE_NOTES: [string, string, string][] = [
   ["Open-house flyer and posts (card)", "apps/web/src/member/components/DesignAnswers.tsx", "Written by AI from your words and can be wrong. Nothing is posted for you: once approved, you copy the posts and print the flyer yourself."],
   ["Open-house flyer and posts (sent)", "apps/web/src/member/components/DesignAnswers.tsx", "Sent to your agent. They approve it and add your listing, the open-house time and their details."],
   ["My flyers (approved flyer, posts)", "apps/web/src/app/my/flyers/[id]/page.tsx", "Approved by your agent. The brokerage line is added at the end. Post them yourself, with your own photos of the home."],
-  ["Test mode note (every /my page, testers only, 0044, 0046)", "apps/web/src/member/components/MemberShell.tsx", "Ask Vabrato test mode: use only made-up details. It works on test homes, on your own typed text and uploads and, before launch, on the made-up practice listings."],
+  ["Test mode note (every /my page, testers only, 0044, 0046)", "apps/web/src/member/components/MemberShell.tsx", "AI Assistant test mode: use only made-up details. It works on test homes, on your own typed text and uploads and, before launch, on the made-up practice listings."],
   ["Seller portal, test sale (testers only, 0044)", "apps/web/src/app/my/seller/page.tsx", "Made-up details, for trying the portal. Nothing here is a real sale."],
   ["Delete my assistant data (confirmation)", "apps/web/src/member/components/MemberTodos.tsx", "Delete your assistant data? Your saved drafts, your flyers, and to-dos waiting for your agent or declined are removed. Approved to-dos stay."],
 ];
@@ -65,7 +65,7 @@ export const PAGE_NOTES: [string, string, string][] = [
 /** The labels on AI output (packages/ui AILabels): mockup 11. */
 const LABELS = ["AI draft", "AI draft · You send it", "Suggested", "AI concept"];
 
-/** Each mode's button name and hint, read from the Ask Vabrato form. */
+/** Each mode's button name and hint, read from the AI Assistant form. */
 export function modeHints(): { label: string; field: string; hint: string }[] {
   const src = read("apps/web/src/member/components/AskVabrato.tsx");
   const block = src.slice(src.indexOf("const MODES"), src.indexOf("};", src.indexOf("const MODES")));
@@ -93,9 +93,9 @@ const signOff = "Mark: ☐ keep as is  ☐ change (note below)";
 
 export function buildWordingSheet(): string {
   const parts: string[] = [];
-  parts.push(`# Ask Vabrato: member wording for Mark's review
+  parts.push(`# AI Assistant: member wording for Mark's review
 
-Every message, label and note members see from Ask Vabrato, the assistant in /my, grouped by where it shows. Generated from the code (\`apps/web/src/review/wording-sheet.ts\`), so it matches what members see. Answers themselves are written by the model and checked by our code; they aren't listed here. No AI feature is switched on yet.
+Every message, label and note members see from the AI Assistant, the assistant in /my, grouped by where it shows. Generated from the code (\`apps/web/src/review/wording-sheet.ts\`), so it matches what members see. Answers themselves are written by the model and checked by our code; they aren't listed here. No AI feature is switched on yet.
 
 For each group, tick "keep" or write the change. Pending items from the staff assistant (S6b) are at the end.`);
 
@@ -125,7 +125,7 @@ ${table(
 
 ${signOff}`);
 
-  parts.push(`## 4. When Ask Vabrato can't answer
+  parts.push(`## 4. When the AI Assistant can't answer
 
 General (any mode):
 

@@ -90,7 +90,7 @@ export async function handleDeletionAction(requestId: string, form: FormData) {
 }
 
 /**
- * Approve or decline a to-do a member added from Ask Vabrato (S5b PR 2,
+ * Approve or decline a to-do a member added from the AI Assistant (S5b PR 2,
  * 0037 decide_member_todo: staff who can see the member, pending only;
  * audited). The form carries the to-do and the decision.
  */

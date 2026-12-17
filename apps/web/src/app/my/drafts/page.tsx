@@ -9,7 +9,7 @@ import { fmtDay } from "@/member/view";
 export const metadata = { title: "My drafts" };
 
 // "My drafts" (S5b PR 3; owner answers 2026-11-14): drafts the member saved
-// from Ask Vabrato. Private to the member (their agent doesn't see them) and
+// from the AI Assistant. Private to the member (their agent doesn't see them) and
 // deleted 30 days after the last edit (purge_member_drafts, 0038). The member
 // edits and sends them; AI never sends.
 
@@ -34,7 +34,7 @@ export default async function DraftsPage() {
       <p className="font-body text-body-sm text-ink">
         Drafts you saved from{" "}
         <a href="/my/assistant" className="text-navy underline">
-          Ask Vabrato
+          AI Assistant
         </a>
         . Only you can see them; your agent doesn&apos;t. Each is deleted 30 days after your last edit. You send them yourself: nothing is sent for you.
       </p>
@@ -59,7 +59,7 @@ export default async function DraftsPage() {
       ) : (
         <Panel title="No saved drafts">
           <p className="font-body text-body text-ink">
-            When Ask Vabrato writes a draft for you, choose &ldquo;Save to My drafts&rdquo; to keep it here for 30 days.
+            When the AI Assistant writes a draft for you, choose &ldquo;Save to My drafts&rdquo; to keep it here for 30 days.
           </p>
         </Panel>
       )}

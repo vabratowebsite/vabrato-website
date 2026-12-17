@@ -1,4 +1,4 @@
-// Ask Vabrato (S5b): what the page shows. No model code; safe for client
+// AI Assistant (S5b): what the page shows. No model code; safe for client
 // components. Answers live only in the page's memory (owner decision
 // 2026-11-13); a draft is stored only if the member saves it (2026-11-14).
 
@@ -205,7 +205,7 @@ export function sendToAgentHref(draftKind: DraftKind, about: string | null, subj
   const intro =
     draftKind === "cover_letter"
       ? `Here's a cover letter for my offer${about ? ` on ${about}` : ""}. Could you review it?`
-      : `Here's a draft I wrote with Ask Vabrato${subject.trim() ? ` (${subject.trim()})` : ""}:`;
+      : `Here's a draft I wrote with the AI Assistant${subject.trim() ? ` (${subject.trim()})` : ""}:`;
   const text = `${intro}\n\n${body.trim()}`;
   if (!body.trim() || text.length > 4000) return null;
   const href = `/my/messages?draft=${encodeURIComponent(text)}#message-body`;
@@ -214,6 +214,6 @@ export function sendToAgentHref(draftKind: DraftKind, about: string | null, subj
 
 /** A message to the member's agent, prefilled from a question (the member still presses Send). */
 export function askMyAgentHref(question: string): string {
-  const text = `I asked Ask Vabrato: "${question.trim()}" Could you help me with this?`.slice(0, 4000);
+  const text = `I asked the AI Assistant: "${question.trim()}" Could you help me with this?`.slice(0, 4000);
   return `/my/messages?draft=${encodeURIComponent(text)}#message-body`;
 }

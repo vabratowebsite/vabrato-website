@@ -3,8 +3,8 @@ import { memberAiStatus } from "@/member/ai-status";
 import { apiMember, json, unauthorized } from "@/member/api";
 import { buys, isMemberRole } from "@/member/roles";
 
-// Which listing modes of Ask Vabrato a signed-in member can use right now
-// (S5b PR 4), for the "Ask Vabrato about this home" button on listing pages.
+// Which listing modes of the AI Assistant a signed-in member can use right now
+// (S5b PR 4), for the "Ask the AI Assistant about this home" button on listing pages.
 // Public pages stay free of AI: the button only links to /my/assistant.
 export const dynamic = "force-dynamic";
 

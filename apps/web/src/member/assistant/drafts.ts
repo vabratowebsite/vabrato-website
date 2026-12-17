@@ -19,7 +19,7 @@ import {
   type Recipient,
 } from "./kinds";
 
-// Ask Vabrato's drafts (S5b PR 3), server side. Our code picks the facts:
+// AI Assistant's drafts (S5b PR 3), server side. Our code picks the facts:
 // the home's address, and a sale's closing date, nothing else (no price,
 // escrow number, names or contact details). The member's notes go in as
 // their words; contact details in them are replaced first. After the answer:
@@ -177,11 +177,11 @@ export function personalDetails(text: string): string[] {
 }
 
 export const DRAFT_MESSAGES = {
-  noNotes: "Tell Ask Vabrato what the message should say.",
-  noLetterNotes: "Tell Ask Vabrato what makes your offer strong.",
+  noNotes: "Tell the AI Assistant what the message should say.",
+  noLetterNotes: "Tell the AI Assistant what makes your offer strong.",
   home: "That home isn't one of yours. Pick one from the list.",
   payment:
-    "Leave out bank, account or wiring details. Ask Vabrato never writes those, and you should always call your escrow officer to verify wiring instructions.",
+    "Leave out bank, account or wiring details. The AI Assistant never writes those, and you should always call your escrow officer to verify wiring instructions.",
   personal:
     "Cover letters here are about your offer only: leave out anything about you or your family, background, faith, age or health, and photos. Fair Housing rules mean a seller shouldn't choose a buyer on those. Try again with the offer's strengths (price, timing, flexibility, preapproval).",
   personalOutput:

@@ -8,7 +8,7 @@ import { fmtLong } from "@vabrato/lib";
 export const metadata = { title: "My to-dos" };
 
 // "My to-dos" (S5b PR 2; owner answers 2026-11-13): to-dos the member added
-// from Ask Vabrato's suggestions. Each waits for their agent's approval, then
+// from the AI Assistant's suggestions. Each waits for their agent's approval, then
 // is theirs to tick off. The sale's own schedule stays on My sale.
 
 export default async function TodosPage() {
@@ -36,7 +36,7 @@ export default async function TodosPage() {
   return (
     <MemberShell member={member} role={member.role} current="todos" eyebrow="Assistant" title="My to-dos">
       <p className="font-body text-body-sm text-ink">
-        To-dos you added from Ask Vabrato&apos;s suggestions. Your agent sees them and approves each one first. Your sale&apos;s own schedule stays on My sale.
+        To-dos you added from the AI Assistant&apos;s suggestions. Your agent sees them and approves each one first. Your sale&apos;s own schedule stays on My sale.
       </p>
 
       <Panel title="To do">
@@ -72,7 +72,7 @@ export default async function TodosPage() {
           <p className="font-body text-body text-ink">
             Nothing waiting. Summarize a document with{" "}
             <a href="/my/assistant" className="text-navy underline">
-              Ask Vabrato
+              AI Assistant
             </a>{" "}
             to get suggested to-dos.
           </p>
@@ -98,7 +98,7 @@ export default async function TodosPage() {
       <Panel title="Your assistant data">
         <div className="space-y-3 font-body text-body-sm text-ink">
           <p>
-            Ask Vabrato doesn&apos;t keep your questions or summaries. It stores only the to-dos above, the drafts you save (
+            The AI Assistant doesn&apos;t keep your questions or summaries. It stores only the to-dos above, the drafts you save (
             <a href="/my/drafts" className="text-navy underline">
               My drafts
             </a>

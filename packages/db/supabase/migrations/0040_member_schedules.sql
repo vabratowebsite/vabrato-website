@@ -13,9 +13,9 @@
 --   deadlines stay in the schedule engine and are never changed here.
 
 insert into public.feature_flags (key, description) values
-  ('ai_member_moving', 'Ask Vabrato: a moving plan for a member, anchored on their sale''s closing date from the schedule engine, or a move date a buyer types. The member adds items to their to-dos; their agent approves them.'),
-  ('ai_member_prelisting', 'Ask Vabrato: a pre-listing checklist for a seller, counted back from a list date they type. Items go to their to-dos for their agent''s approval.'),
-  ('ai_member_tour', 'Ask Vabrato: a tour-day plan. Our code orders the member''s chosen homes; the assistant adds what to look at in each from the listing. Needs ai_mls_approved.')
+  ('ai_member_moving', 'AI Assistant: a moving plan for a member, anchored on their sale''s closing date from the schedule engine, or a move date a buyer types. The member adds items to their to-dos; their agent approves them.'),
+  ('ai_member_prelisting', 'AI Assistant: a pre-listing checklist for a seller, counted back from a list date they type. Items go to their to-dos for their agent''s approval.'),
+  ('ai_member_tour', 'AI Assistant: a tour-day plan. Our code orders the member''s chosen homes; the assistant adds what to look at in each from the listing. Needs ai_mls_approved.')
 on conflict (key) do nothing;
 
 -- The MLSListings approval now also covers the tour-day switch.

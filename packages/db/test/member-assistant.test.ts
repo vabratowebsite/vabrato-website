@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, createUser, type TestDb } from "./harness";
 
-// S5b PR 1 (0036): the two Ask Vabrato switches. Members (buyers, sellers,
+// S5b PR 1 (0036): the two the AI Assistant switches. Members (buyers, sellers,
 // both) may run member features within the member limits; staff may not;
 // only admins switch them; a member never sees anyone's usage rows.
 // Fictional people; no model is called.
@@ -23,7 +23,7 @@ interface Begin {
   run_id?: string;
 }
 
-describe("Ask Vabrato switches (0036)", () => {
+describe("AI Assistant switches (0036)", () => {
   let t: TestDb;
   const act = async <T>(who: Who | "anon", sql: string, params: unknown[] = []) => {
     await t.query(`select set_config('request.jwt.claim.sub', $1, false)`, [who === "anon" ? "" : U[who]]);

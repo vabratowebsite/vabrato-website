@@ -254,7 +254,7 @@ export default async function AssistantPage() {
       )}
 
       {isAdmin && (
-        <Panel title="Member assistant (Ask Vabrato)">
+        <Panel title="Member AI Assistant">
           <p className={`${mutedCls} mb-4`}>
             For buyers and sellers in their portal on the website (/my). Each runs only while the master switch is also on, within the member limits below. Members&apos; questions and answers aren&apos;t kept.
           </p>

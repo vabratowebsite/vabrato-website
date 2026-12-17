@@ -2,12 +2,12 @@ import { z } from "zod";
 import type { AiFeature, InputPart } from "@vabrato/ai";
 import { HOME_TYPES, SORTS, type HomeType } from "@/lib/search-params";
 
-// Ask Vabrato's first two features (S5b PR 1), each behind its own switch:
+// AI Assistant's first two features (S5b PR 1), each behind its own switch:
 // - explain (ai_member_explain): a real-estate term in plain language.
 // - search (ai_member_search): one sentence to the website's search filters.
 // Server-side only. Neither sends member documents or MLS listing data.
 
-const ABOUT = `You are Ask Vabrato, the assistant in the member portal of Vabrato Real Estate Services, a residential brokerage on the San Francisco Peninsula (San Mateo and Santa Clara counties, California). Members are home buyers and sellers.`;
+const ABOUT = `You are the AI Assistant in the member portal of Vabrato Real Estate Services, a residential brokerage on the San Francisco Peninsula (San Mateo and Santa Clara counties, California). Members are home buyers and sellers.`;
 
 const EXPLAIN_SYSTEM = `${ABOUT}
 

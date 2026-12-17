@@ -19,7 +19,7 @@ Design reference for the Vabrato website, member portal, agent console and app. 
 | 08-mobile-app.jpg | Mobile app | Map search, listing, buyer tracker, seller countdown, push alerts |
 | 09-agent-mark-martinho.jpg | /team/mark-martinho | Today's profile layout and copy plus live stats, Book a call, video, listings and sales by agent ID, reviews, Ask-the-agent FAQ |
 | 10-agent-viv-kelvin.jpg | /team/viv-kelvin | Same template |
-| 11-ai-assistant-seller.jpg | /my "Ask Vabrato" | Member AI assistant under SPEC `<ai_rules>`: document summary with page refs, suggested to-dos, member-sent drafts, labeled AI concepts |
+| 11-ai-assistant-seller.jpg | /my "AI Assistant" | Member AI assistant under SPEC `<ai_rules>`: document summary with page refs, suggested to-dos, member-sent drafts, labeled AI concepts |
 | 12-menu.jpg | Portal and console frame | Five-item tab bar on a phone, More list, section row, console sidebar on a computer (redesign stage 1) |
 | 13-seller-home.jpg | /my/seller | Photo and countdown band, steps done, wiring banner, next step, to-dos, numbers (redesign stage 2) |
 | 14-buyer-home.jpg | /my/buyer | Greeting and four linked numbers, homes pursued as photo cards with the five-step bar, IDX mark and listing broker, Track a home (redesign stage 3) |

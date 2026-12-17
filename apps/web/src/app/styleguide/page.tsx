@@ -676,7 +676,7 @@ export default function StyleguidePage() {
                         </div>
                       </div>
                     </Panel>
-                    <Panel title="Ask Vabrato (labels only)">
+                    <Panel title="AI Assistant (labels only)">
                       <div className="space-y-4">
                         <div className="bg-soft p-4">
                           <AIDraftLabel />

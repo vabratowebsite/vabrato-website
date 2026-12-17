@@ -14,7 +14,7 @@ export function MessageForm({ defaultValue = "" }: { defaultValue?: string }) {
     // The conversation above shows the new message at once (redesign stage 5).
     void queries.invalidateQueries({ queryKey: ["my", "messages"] });
     form.current?.reset();
-    // A box prefilled from Ask Vabrato ("Ask my agent") would refill on reset: clear it, and the link.
+    // A box prefilled from the AI Assistant ("Ask my agent") would refill on reset: clear it, and the link.
     const box = form.current?.elements.namedItem("body");
     if (box instanceof HTMLTextAreaElement) box.value = "";
     if (window.location.search.includes("draft=")) window.history.replaceState(null, "", "/my/messages");

@@ -180,7 +180,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {(todos.data?.length ?? 0) > 0 && (
             <Panel title="Suggested to-dos">
               <p className={`${mutedCls} mb-3`}>
-                From the member&apos;s assistant (Ask Vabrato). The member added these; approving puts them on their to-do list in the portal. {todoCount("approved")} approved, {todoCount("declined")} declined so far.
+                From the member&apos;s AI Assistant. The member added these; approving puts them on their to-do list in the portal. {todoCount("approved")} approved, {todoCount("declined")} declined so far.
               </p>
               {pendingTodos.length ? (
                 <ul className="divide-y divide-line font-body text-body-sm text-ink">
@@ -218,7 +218,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {(promos.data?.length ?? 0) > 0 && (
             <Panel title="Flyers waiting">
               <p className={`${mutedCls} mb-3`}>
-                Open-house flyers and posts the member wrote with Ask Vabrato, from their own words. Approving attaches one of our listings: the flyer then shows its address, price, photo, the open house you pick and your card, from our records. {(promos.data ?? []).filter((p) => p.status === "approved").length} approved, {(promos.data ?? []).filter((p) => p.status === "declined").length} declined so far.
+                Open-house flyers and posts the member wrote with the AI Assistant, from their own words. Approving attaches one of our listings: the flyer then shows its address, price, photo, the open house you pick and your card, from our records. {(promos.data ?? []).filter((p) => p.status === "approved").length} approved, {(promos.data ?? []).filter((p) => p.status === "declined").length} declined so far.
               </p>
               {pendingPromos.length ? (
                 <ul className="divide-y divide-line font-body text-body-sm text-ink">

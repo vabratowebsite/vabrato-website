@@ -20,7 +20,7 @@ describe("memberFrame", () => {
     expect(f.bell).toBeNull();
     expect(f.homeHref).toBe("/my/seller");
   });
-  it("shows Ask Vabrato only while the assistant is on", () => {
+  it("shows the AI Assistant only while the assistant is on", () => {
     expect(memberFrame({ ...base, role: "buyer", current: "buyer" }).askVabrato).toBeNull();
     expect(memberFrame({ ...base, role: "buyer", current: "assistant", opts: { assistant: true } }).askVabrato).toEqual({ href: "/my/assistant", current: true });
   });

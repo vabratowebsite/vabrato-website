@@ -1,4 +1,4 @@
--- Ask Vabrato switches for the HOSTED project (0036). Run after applying
+-- AI Assistant switches for the HOSTED project (0036). Run after applying
 -- 0036: Supabase SQL editor, or the Supabase MCP execute_sql. No model is
 -- called and nothing is sent.
 --

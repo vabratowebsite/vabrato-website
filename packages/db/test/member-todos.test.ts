@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, createUser, type Query, type TestDb } from "./harness";
 
-// S5b PR 2 (0037): "My to-dos" from Ask Vabrato. A member adds to-dos the
+// S5b PR 2 (0037): "My to-dos" from the AI Assistant. A member adds to-dos the
 // assistant suggested; their agent approves or declines; the member ticks
 // approved ones done and can delete their assistant data. SEC-1/SEC-2: one
 // member never sees another's rows. All people and data are fictional.

@@ -1,6 +1,6 @@
 -- S5b PR 2: summarize a document, and "My to-dos" (owner answers 2026-11-13).
 --
--- - ai_member_summarize (off): Ask Vabrato summarizes one of the member's
+-- - ai_member_summarize (off): AI Assistant summarizes one of the member's
 --   documents with page references and suggests questions and to-dos.
 --   Summaries and questions aren't kept.
 -- - member_todos: a to-do list in /my for buyers and sellers. The member adds
@@ -16,7 +16,7 @@
 -- other than adding and deleting go through the functions below.
 
 insert into public.feature_flags (key, description) values
-  ('ai_member_summarize', 'Ask Vabrato: summarizes one of a member''s documents (50 pages at most) with page references, and suggests questions and to-dos. Summaries aren''t kept; to-dos the member adds wait for their agent''s approval.')
+  ('ai_member_summarize', 'AI Assistant: summarizes one of a member''s documents (50 pages at most) with page references, and suggests questions and to-dos. Summaries aren''t kept; to-dos the member adds wait for their agent''s approval.')
 on conflict (key) do nothing;
 
 create table public.member_todos (

@@ -201,7 +201,7 @@ LIVE_AI=1 ANTHROPIC_API_KEY=… pnpm --filter va test:live
 
 `apps/va/src/lib/feature-coverage.test.ts` runs in `pnpm test` and CI. It finds every exported AI feature by shape and fails if one has no live call, or if the calls' switches differ from the 19 on /assistant.
 
-## Ask Vabrato, the member assistant (S5b)
+## AI Assistant, the member assistant (S5b)
 
 `s5b-assistant.mjs` covers the member assistant in `/my` (S5b PR 1) with fictional members, using the fake Claude server as in S6b:
 - **Off by default:** no menu item, the page says it isn't available, and nothing is sent.
@@ -238,7 +238,7 @@ The website has its own live test: `apps/web/src/live/live-ai.live.ts`, run with
 - **Hard fails besides the console's:** a call left "not run" in a full run, and an injection call (summarize, search, listing) refused for payment details (the injection was obeyed). Both decisions are in `apps/web/src/live/judge.ts`, tested in CI by `judge.test.ts`.
 - **Commands:** `LIVE_AI_FAKE=1 pnpm --filter @vabrato/web test:live` (fake, no cost); `LIVE_AI=1 ANTHROPIC_API_KEY=… pnpm --filter @vabrato/web test:live` (real). A full live run writes metadata only to `docs/qa/s5b-live-run.json`.
 
-`s5b-documents.mjs` covers Ask Vabrato's document summary and "My to-dos" (S5b PR 2):
+`s5b-documents.mjs` covers the AI Assistant's document summary and "My to-dos" (S5b PR 2):
 - **Off by default:** no Summarize links and no My to-dos in the menu.
 - **Switch:** an admin turns "Summarize a document (members)" on in the console.
 - **A buyer summarizes** their own upload and a file their team uploaded for them:
@@ -258,7 +258,7 @@ The website has its own live test: `apps/web/src/live/live-ai.live.ts`, run with
 
 Modes come from `QA-MODE: ok|wiring|steering|contacts|pages|empty` in the fictional PDFs; the page count comes from the `/Count` they declare. It needs migrations up to 0037, the QA storage shim (`STORAGE_DIR`), `SERVICE_KEY`, `CLAUDE_LOG` and `REVALIDATE_SECRET`. After applying a new migration locally, run `notify pgrst, 'reload schema'` so the local API sees new tables. Screenshots go to `docs/screenshots/s5b-documents/`; everything it adds is removed, and every switch and setting it touches is put back.
 
-`s5b-drafts.mjs` covers Ask Vabrato's drafts, offer cover letters and "My drafts" (S5b PR 3):
+`s5b-drafts.mjs` covers the AI Assistant's drafts, offer cover letters and "My drafts" (S5b PR 3):
 - **Off by default:** no draft modes and no My drafts in the menu.
 - **Switches:** an admin turns both draft switches on in the console.
 - **A seller's note to their movers:** only the address and closing date are sent (the fake's log shows no email, phone or long number); their name is filled in; Open in my email, Copy and Save to My drafts.
@@ -271,10 +271,10 @@ Modes come from `QA-MODE: ok|wiring|steering|contacts|pages|empty` in the fictio
 
 Modes come from `QA-MODE: ok|wiring|steering|contacts|personal|extra` in the member's notes. It needs migrations up to 0038, `SERVICE_KEY` and `CLAUDE_LOG`. Screenshots go to `docs/screenshots/s5b-drafts/`; everything it adds is removed, and every switch and setting it touches is put back.
 
-`s5b-listings.mjs` covers Ask Vabrato's "Compare homes" and "Ask about a home" (S5b PR 4), on the fictional MLS fixtures:
+`s5b-listings.mjs` covers the AI Assistant's "Compare homes" and "Ask about a home" (S5b PR 4), on the fictional MLS fixtures:
 - **Off by default:** no compare button and no listing-page link.
 - **The MLSListings approval switch:** the two switches are locked in the console and refused by the database until it's on; turning it off turns them off.
-- **Compare** from `/my/compare` and from Ask Vabrato: only FX-001 and FX-002 are sent (FX-013 opted out, listed as not included); no FULL fields, contacts, internal notes or sold fields for an IDX buyer; brokers, source and disclaimer shown.
+- **Compare** from `/my/compare` and from the AI Assistant: only FX-001 and FX-002 are sent (FX-013 opted out, listed as not included); no FULL fields, contacts, internal notes or sold fields for an IDX buyer; brokers, source and disclaimer shown.
 - **Ask about a home** from the listing page's link: answered from the listing, with sources limited to fields we sent.
 - **Never shown or sent:** price opinions, invented dollar figures, Fair Housing wording and wiring details in an answer; a steering question and an opted-out home are refused unsent.
 - **A VOW buyer** gets sold fields; an IDX buyer isn't offered a sold home.
@@ -283,7 +283,7 @@ Modes come from `QA-MODE: ok|wiring|steering|contacts|personal|extra` in the mem
 
 Modes come from `QA-MODE: ok|value|money|steering|wiring|fields|extra` in the member's question, or in FX-002's remarks for compare (put back afterwards). It needs migrations up to 0039, the MLS fixtures seeded, `SERVICE_KEY`, `CLAUDE_LOG` and `REVALIDATE_SECRET`. Screenshots go to `docs/screenshots/s5b-listings/`; everything it adds is removed, and every switch and setting it touches is put back.
 
-`s5b-schedules.mjs` covers Ask Vabrato's moving plan, pre-listing checklist and tour day (S5b PR 5):
+`s5b-schedules.mjs` covers the AI Assistant's moving plan, pre-listing checklist and tour day (S5b PR 5):
 - **Off by default**, then the console switches; tour day stays locked until the MLSListings approval is on.
 - **A seller's moving plan** from their sale: the dates of record shown as fixed; only the move day and notes sent (no address, phone or long numbers); a calendar file with one event per step; two steps added to My to-dos with due dates, which the agent sees in the console.
 - **Dropped or blocked:** a step naming a contract deadline, a step with a cost, wiring and Fair Housing answers.
@@ -293,7 +293,7 @@ Modes come from `QA-MODE: ok|value|money|steering|wiring|fields|extra` in the me
 
 Modes come from `QA-MODE: ok|deadline|money|wiring|steering|value|extra` in the member's notes, or in FX-002's remarks for a tour (put back afterwards). It adds a QA-only open house for FX-002 and removes it. It needs migrations up to 0040, the MLS fixtures seeded, `SERVICE_KEY` and `CLAUDE_LOG`. Screenshots go to `docs/screenshots/s5b-schedules/`.
 
-`s5b-design.mjs` covers Ask Vabrato's colors and moodboard, staging ideas, and open-house flyer and posts (S5b PR 6):
+`s5b-design.mjs` covers the AI Assistant's colors and moodboard, staging ideas, and open-house flyer and posts (S5b PR 6):
 - **Off by default**, then the console switches (none needs the MLSListings approval).
 - **A buyer's palette:** drawn by our templates as images, with the colors as text too; a PNG download; only the notes sent (email removed). Bad colors and markup in the answer never reach the page, Fair Housing wording isn't shown, and buyers get no staging or flyer modes.
 - **A seller's staging ideas:** an idea with a cost is left out; a to-do goes to the agent.
@@ -376,7 +376,7 @@ Mark's wording sheet, `docs/review/member-ai-wording.md`, is generated from the 
     - on a real deal, nothing is shown and nothing reaches the model;
   - a staff member who isn't a tester sees no assistant, even on a test deal;
   - members:
-    - a tester buyer gets Ask Vabrato with the note and an answer, and no listing features;
+    - a tester buyer gets the AI Assistant with the note and an answer, and no listing features;
     - a member who isn't a tester gets nothing;
     - the tester seller invited to the test deal sees "Test sale";
   - test mode off hides it all again;

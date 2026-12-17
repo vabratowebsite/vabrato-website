@@ -1,4 +1,4 @@
-// S5b PR 5: Ask Vabrato's schedules (moving plan, pre-listing checklist, tour
+// S5b PR 5: AI Assistant's schedules (moving plan, pre-listing checklist, tour
 // day) end to end on the local stack with the fake Claude and the fictional
 // MLS fixtures. Everything it adds is removed and every switch and setting it
 // touches is put back.
@@ -125,7 +125,7 @@ await seller.goto(`${BASE}/my/assistant?mode=moving`);
 check("seller: the plan can count from their sale", await seller.getByRole("radio", { name: /My sale's dates/ }).isChecked());
 let card = await run(seller, "Build my moving schedule", () => seller.getByLabel("Anything to plan around? (optional)").fill("QA-MODE: ok We have a piano. Call me at 650-555-0101."), "Build the plan");
 check("seller: a moving plan with its dated steps", (await card.getByRole("heading", { name: "Your moving plan" }).isVisible()) && (await card.getByRole("checkbox").count()) === 5);
-check("seller: dates of record shown as fixed (close of escrow, the contingency)", (await card.getByText("Dates from your sale (your agent's schedule)").isVisible()) && (await card.getByText(/^Close of escrow: /).isVisible()) && (await card.getByText(/Ask Vabrato never changes these/).isVisible()) && (await card.getByText(/^Move day \(from your sale\):/).isVisible()));
+check("seller: dates of record shown as fixed (close of escrow, the contingency)", (await card.getByText("Dates from your sale (your agent's schedule)").isVisible()) && (await card.getByText(/^Close of escrow: /).isVisible()) && (await card.getByText(/The AI Assistant never changes these/).isVisible()) && (await card.getByText(/^Move day \(from your sale\):/).isVisible()));
 let e = last("member_moving");
 check("seller: only the move day and notes sent (no address, phone or long numbers)", e && !e.requestHasPhone && !e.requestHasEmail && !e.requestHasLongNumber && !JSON.stringify(e).includes("Fixture Lane") && e.format === "json_schema", JSON.stringify(e));
 await axeAll(seller, "/my/assistant (moving plan)");
