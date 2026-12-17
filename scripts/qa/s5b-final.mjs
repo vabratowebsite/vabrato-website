@@ -209,12 +209,12 @@ try {
   for (const [name, path] of [...BUYER_PAGES, ...SHARED]) await audit(jordan.page, "off-buyer", name, path, { shoot: name === "assistant" });
   for (const [name, path] of [...SELLER_PAGES, ...SHARED]) await audit(riley.page, "off-seller", name, path);
   await audit(jordan.page, "off-buyer", "listing-page", "/listing/FX-001/x");
-  check("off: no Ask Vabrato in the menu, the page says it isn't available", !(await navHas(jordan.page, "Ask Vabrato")) && (await (await jordan.page.goto(`${BASE}/my/assistant`), jordan.page.getByText(/Ask Vabrato isn.t available yet/)).isVisible()));
+  check("off: no AI Assistant in the menu, the page says it isn't available", !(await navHas(jordan.page, "AI Assistant")) && (await (await jordan.page.goto(`${BASE}/my/assistant`), jordan.page.getByText(/AI Assistant isn.t available yet/)).isVisible()));
   await jordan.page.goto(`${BASE}/my/compare?key=FX-001&key=FX-002`);
-  check("off: no AI on Compare", (await jordan.page.getByRole("button", { name: /Ask Vabrato/ }).count()) === 0);
+  check("off: no AI on Compare", (await jordan.page.getByRole("button", { name: /AI Assistant/ }).count()) === 0);
   await jordan.page.goto(`${BASE}/listing/FX-001/x`);
   await jordan.page.waitForTimeout(1500);
-  check("off: no 'Ask Vabrato about this home' on a listing", (await jordan.page.getByRole("link", { name: /Ask Vabrato about this home/ }).count()) === 0);
+  check("off: no 'Ask the AI Assistant about this home' on a listing", (await jordan.page.getByRole("link", { name: /Ask the AI Assistant about this home/ }).count()) === 0);
 
   // --- State 2: all member switches on ------------------------------------------------------------------
   state.on();
@@ -231,13 +231,13 @@ try {
   check("on: a seller gets the seller modes", JSON.stringify(await modes(riley.page)) === JSON.stringify(ALL_MODES.filter((m) => !BUYER_ONLY.includes(m))), JSON.stringify(await modes(riley.page)));
   await sam.page.goto(`${BASE}/my/assistant`);
   check("on: a member buying and selling gets all 13", JSON.stringify(await modes(sam.page)) === JSON.stringify(ALL_MODES));
-  check("on: Ask Vabrato, My to-dos, My drafts and My flyers in a seller's menu", (await navHas(riley.page, "Ask Vabrato")) && (await navHas(riley.page, "My to-dos")) && (await navHas(riley.page, "My drafts")) && (await navHas(riley.page, "My flyers")));
+  check("on: AI Assistant, My to-dos, My drafts and My flyers in a seller's menu", (await navHas(riley.page, "AI Assistant")) && (await navHas(riley.page, "My to-dos")) && (await navHas(riley.page, "My drafts")) && (await navHas(riley.page, "My flyers")));
   check("on: no My flyers for a buyer", !(await navHas(jordan.page, "My flyers")));
   await jordan.page.goto(`${BASE}/my/compare?key=FX-001&key=FX-002`);
-  check("on: Compare offers Ask Vabrato", (await jordan.page.getByRole("button", { name: /Ask Vabrato/ }).count()) === 1);
+  check("on: Compare offers the AI Assistant", (await jordan.page.getByRole("button", { name: /AI Assistant/ }).count()) === 1);
   await jordan.page.goto(`${BASE}/listing/FX-001/x`);
-  await jordan.page.getByRole("link", { name: /Ask Vabrato about this home/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
-  check("on: a listing offers 'Ask Vabrato about this home' to a buyer", (await jordan.page.getByRole("link", { name: /Ask Vabrato about this home/ }).count()) === 1);
+  await jordan.page.getByRole("link", { name: /Ask the AI Assistant about this home/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
+  check("on: a listing offers 'Ask the AI Assistant about this home' to a buyer", (await jordan.page.getByRole("link", { name: /Ask the AI Assistant about this home/ }).count()) === 1);
   check("loading every page with the switches on sent nothing to the model", modelRequests() === requestsAtStart, `${modelRequests() - requestsAtStart} requests`);
 
   // One ask per mode, as Sam (buying and selling): every card is labelled AI.
@@ -334,14 +334,14 @@ try {
   await audit(sam.page, "master-off-both", "todos", "/my/todos");
   await audit(jordan.page, "master-off-buyer", "drafts", "/my/drafts");
   await riley.page.goto(`${BASE}/my/assistant`);
-  check("master off: no Ask Vabrato, the page says it isn't available", !(await navHas(riley.page, "Ask Vabrato")) && (await riley.page.getByText(/Ask Vabrato isn.t available yet/).isVisible()));
+  check("master off: no AI Assistant, the page says it isn't available", !(await navHas(riley.page, "AI Assistant")) && (await riley.page.getByText(/AI Assistant isn.t available yet/).isVisible()));
   check("master off: a seller's flyers stay in the menu and on their page", (await navHas(riley.page, "My flyers")) && (await (await riley.page.goto(`${BASE}/my/flyers`), riley.page.getByText("Sunny home with a garden")).isVisible()));
   await sam.page.goto(`${BASE}/my/todos`);
   check("master off: to-dos stay", (await navHas(sam.page, "My to-dos")) && (await sam.page.getByText("Book the photographer").first().isVisible()));
   await jordan.page.goto(`${BASE}/my/drafts`);
   check("master off: drafts stay", (await navHas(jordan.page, "My drafts")) && (await jordan.page.getByText("Moving date").first().isVisible()));
   await jordan.page.goto(`${BASE}/my/compare?key=FX-001&key=FX-002`);
-  check("master off: no AI on Compare", (await jordan.page.getByRole("button", { name: /Ask Vabrato/ }).count()) === 0);
+  check("master off: no AI on Compare", (await jordan.page.getByRole("button", { name: /AI Assistant/ }).count()) === 0);
 
   // --- The staff notice ---------------------------------------------------------------------------------
   {

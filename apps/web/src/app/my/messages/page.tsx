@@ -22,7 +22,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function MessagesPage({ searchParams }: Props) {
   const member = await requirePortalMember("/my/messages");
-  // "Ask my agent" (Ask Vabrato) fills the box; the member still presses Send.
+  // "Ask my agent" (AI Assistant) fills the box; the member still presses Send.
   const draftParam = (await searchParams).draft;
   const draft = typeof draftParam === "string" ? draftParam.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").slice(0, 4000) : "";
   const { supabase, profile } = member;

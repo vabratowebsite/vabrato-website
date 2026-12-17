@@ -103,7 +103,7 @@ export function TabBar({
 
 /**
  * The same links across the top bar, from md up (members). From md to lg the
- * bar also holds the logo, Ask Vabrato, the bell and the avatar in under
+ * bar also holds the logo, AI Assistant, the bell and the avatar in under
  * 1024 px, so the links take less side padding there.
  */
 export function TopNav({ items, label, LinkComponent: L = "a" }: NavProps) {

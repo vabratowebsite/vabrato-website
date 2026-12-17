@@ -1,6 +1,6 @@
 -- S5b PR 3: member drafts (owner answers 2026-11-14).
 --
--- - ai_member_draft (off): Ask Vabrato drafts an email or message for a
+-- - ai_member_draft (off): AI Assistant drafts an email or message for a
 --   buyer or seller (movers, a contractor, the lender, their agent, someone
 --   else). The member edits and sends it themselves; AI never sends.
 -- - ai_member_cover_letter (off): a buyer's offer cover letter about the
@@ -11,8 +11,8 @@
 --   member. "Delete my assistant data" removes them all.
 
 insert into public.feature_flags (key, description) values
-  ('ai_member_draft', 'Ask Vabrato: drafts an email or message for a member (movers, contractor, lender, their agent). The member edits and sends it; AI never sends. Saved drafts are private and deleted 30 days after the last edit.'),
-  ('ai_member_cover_letter', 'Ask Vabrato: a buyer''s offer cover letter about the offer''s terms only (no personal or family details). It goes to the agent only.')
+  ('ai_member_draft', 'AI Assistant: drafts an email or message for a member (movers, contractor, lender, their agent). The member edits and sends it; AI never sends. Saved drafts are private and deleted 30 days after the last edit.'),
+  ('ai_member_cover_letter', 'AI Assistant: a buyer''s offer cover letter about the offer''s terms only (no personal or family details). It goes to the agent only.')
 on conflict (key) do nothing;
 
 create table public.member_drafts (

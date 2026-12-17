@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, createUser, type Query, type TestDb } from "./harness";
 
-// S5b PR 3 (0038): drafts a member saves from Ask Vabrato. Private to the
+// S5b PR 3 (0038): drafts a member saves from the AI Assistant. Private to the
 // member (their agent and admins see nothing), deleted 30 days after the last
 // edit, and removed by "Delete my assistant data". All data is fictional.
 

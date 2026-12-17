@@ -1,7 +1,7 @@
 import { MEMBER_AI_FEATURES, type MemberAiFeature, type SupabaseDb } from "@vabrato/lib";
 import type { Member } from "./session";
 
-// Ask Vabrato's switches (S5b), for the menu and the page. No model code, so
+// AI Assistant's switches (S5b), for the menu and the page. No model code, so
 // every /my page can use it.
 
 export type MemberAiFlag = MemberAiFeature["flag"];

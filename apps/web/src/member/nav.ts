@@ -52,8 +52,8 @@ const ACTIVITY: MemberNavEntry = { key: "seller-performance", label: "Listing ac
 // The public request forms; signed-in requests are linked to the account.
 const HOME_VALUE: MemberNavEntry = { key: "home-value", label: "Home value", href: "/sell", description: "See what your home could sell for" };
 const PRE_SALE: MemberNavEntry = { key: "pre-sale", label: "Pre-sale projects", href: "/transform", description: "Repairs and updates before you list" };
-const ASK: MemberNavEntry = { key: "assistant", label: "Ask Vabrato", href: "/my/assistant", description: "Ask about a term, a document or a home" };
-const TODOS: MemberNavEntry = { key: "todos", label: "My to-dos", href: "/my/todos", description: "To-dos you added from Ask Vabrato" };
+const ASK: MemberNavEntry = { key: "assistant", label: "AI Assistant", href: "/my/assistant", description: "Ask about a term, a document or a home" };
+const TODOS: MemberNavEntry = { key: "todos", label: "My to-dos", href: "/my/todos", description: "To-dos you added from the AI Assistant" };
 const DRAFTS: MemberNavEntry = { key: "drafts", label: "My drafts", href: "/my/drafts", description: "Drafts you saved" };
 const FLYERS: MemberNavEntry = { key: "flyers", label: "My flyers", href: "/my/flyers", description: "Flyers for your listing" };
 const ACCOUNT: MemberNavEntry = { key: "account", label: "Account and alerts", href: "/my/account", description: "Your details and alert emails" };
@@ -118,7 +118,7 @@ export function memberSections(role: MemberRole, current: PortalPage, opts: NavO
 
 /** Name of the section a page belongs to, for the row's accessible name. */
 export function memberSectionLabel(current: PortalPage): string {
-  return SAVED_SECTION.some((s) => s.key === current) ? "Saved" : "Ask Vabrato";
+  return SAVED_SECTION.some((s) => s.key === current) ? "Saved" : "AI Assistant";
 }
 
 /** Every href reachable from the bar, More and the section rows. */

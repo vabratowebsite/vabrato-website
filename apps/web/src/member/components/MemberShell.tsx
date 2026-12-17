@@ -13,7 +13,7 @@ import { type Member } from "../session";
 
 // Portal frame for every /my page (redesign stage 1): five items by role in
 // a bottom bar on a phone and across the top on a computer, a section row
-// where pages belong together, the Ask Vabrato entry, the bell and the
+// where pages belong together, the AI Assistant entry, the bell and the
 // avatar, then the agent card (photo and Message, stage 2) and the broker disclosure + Equal Housing line
 // that every vabrato.com page carries (S4 review item 2).
 
@@ -64,14 +64,14 @@ export async function MemberShell({
             {askVabrato && (
               <Link
                 href={askVabrato.href}
-                aria-label="Ask Vabrato"
+                aria-label="AI Assistant"
                 aria-current={askVabrato.current ? "page" : undefined}
                 className={cx("flex min-h-[44px] flex-none items-center gap-1.5 rounded-pill border border-navy px-3 font-body text-body-sm font-medium text-navy hover:bg-navy-50", focusLight)}
               >
                 <SparkleIcon size={18} />
                 {/* Short wherever the bar is tight: phones, and tablets where the menu shares the bar (md to lg). */}
-                <span className="sm:hidden md:inline lg:hidden">Ask</span>
-                <span className="hidden sm:inline md:hidden lg:inline">Ask Vabrato</span>
+                <span className="sm:hidden md:inline lg:hidden">AI</span>
+                <span className="hidden sm:inline md:hidden lg:inline">AI Assistant</span>
               </Link>
             )}
             {bell && (
@@ -92,7 +92,7 @@ export async function MemberShell({
         <div id="main" tabIndex={-1} className="space-y-6 outline-none">
           {aiTestMode && (
             <p role="note" className="border border-gold bg-gold-50 px-4 py-3 font-body text-body-sm text-gold-ink">
-              Ask Vabrato test mode: use only made-up details. It works on test homes, on your own typed text and uploads and, before launch, on the made-up practice listings.
+              AI Assistant test mode: use only made-up details. It works on test homes, on your own typed text and uploads and, before launch, on the made-up practice listings.
             </p>
           )}
           <MemberQueryProvider>{children}</MemberQueryProvider>

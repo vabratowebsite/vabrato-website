@@ -6,7 +6,7 @@ import type { SummaryAnswer } from "./features";
 import { FILE_MESSAGES, MEMBER_PAGE_LIMIT, UNCOUNTED_PDF_MAX_BYTES, checkFileBytes, parseDocRef, type MemberFile } from "./files";
 import { cleanLine, summaryView, validPages } from "./summary";
 
-// Ask Vabrato's document summary (S5b PR 2) without the network: file checks,
+// AI Assistant's document summary (S5b PR 2) without the network: file checks,
 // the answer's cleanup, and the pipeline with a fake model. Fictional files.
 
 const UUID = "a2000000-0000-4000-8000-0000000037a1";

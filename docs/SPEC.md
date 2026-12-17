@@ -169,7 +169,7 @@ Add:
   - Messages with their agent
   - Seller timeline from the schedule engine in `packages/lib`
   - Listing performance: from our own data (site views, saves, tour requests, open house sign-ins) plus the seller's own listing at VOW level. Never FULL data.
-  - The "Ask Vabrato" AI assistant (see ai_rules)
+  - The "AI Assistant" (see ai_rules)
 
 </goal>
 
@@ -181,7 +181,7 @@ Uses the same account as the website. IDX when signed out; VOW after sign-in and
 - Sold prices and price history (VOW, signed in)
 - Seller timeline
 - Push alerts
-- The "Ask Vabrato" AI assistant (see ai_rules)
+- The "AI Assistant" (see ai_rules)
 
 </goal>
 
@@ -367,7 +367,7 @@ Work proceeds in these segments, in order, one Claude Code session each. A segme
 | S3 | MLS package (mock first) | 2 | Client, mock server, fixtures, migrations, incremental + nightly sync, photos, health log; live feed syncs 7 days with no failed runs once credentials arrive |
 | S4 | Public website | 3 | All G1 pages on staging; Lighthouse mobile ≥ 90; structured data validates |
 | S5 | Membership portal | 4 | G3 complete; RLS tests pass for every table; a test buyer gets an alert within 30 minutes of a feed change |
-| S5b | Member AI assistant (Ask Vabrato) | 4 | Ask Vabrato features in `/my`, each behind its own flag, server-side via `packages/ai`; guardrail tests (field allowlist, Fair Housing, prompt-injection fixtures, usage caps) pass |
+| S5b | Member AI Assistant | 4 | AI Assistant features in `/my`, each behind its own flag, server-side via `packages/ai`; guardrail tests (field allowlist, Fair Housing, prompt-injection fixtures, usage caps) pass |
 | S6 | Staff console & automations | 5 | G5 complete; every web lead reaches Mark within 1 minute |
 | S6b | Staff AI assistant (the VA assistant) | 5 | Staff features of `<ai_rules>` in the agent console, each behind its own flag, server-side via `packages/ai`; the same guardrail tests pass. Built before S5b (owner decision 2026-11-12); both share one foundation |
 | S7 | Mobile app | 6 | G4 complete; TestFlight and Play internal testing |

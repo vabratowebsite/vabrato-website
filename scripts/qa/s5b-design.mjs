@@ -1,4 +1,4 @@
-// S5b PR 6: Ask Vabrato's design features (colors and moodboard, staging
+// S5b PR 6: AI Assistant's design features (colors and moodboard, staging
 // ideas, open-house flyer and posts) end to end on the local stack with the
 // fake Claude and the fictional MLS fixtures. Everything it adds is removed and
 // every switch and setting it touches is put back.

@@ -3020,6 +3020,12 @@ So the team can click through every part of the product before launch. Owner ans
 - **Not live yet.** Merge part 1 first, then this one; each deploys both production sites and waits for the owner's OK.
 - **The redesign's set-aside list is now empty.** Still open from the design: the owner questions on Ask Vabrato's place, the `both` role's third item, the wiring banner's wording and the fan panel before the MLS feed (defaults in use).
 
+### Member assistant renamed "AI Assistant" (2026-12-17; branch `chore/ai-assistant-name`; not live until merged)
+- **Owner's request (2026-12-17):** everything on the draft site that says "Ask Vabrato" for the AI assistant now says "AI Assistant".
+- **What changes:** the top-bar entry ("AI Assistant"; "AI" where the bar is tight), the menu, the page title and heading, every message and note members see, the "Ask the AI Assistant about this home" button, "Compare with the AI Assistant", the console's "Member AI Assistant" panel and the member page notes, and how the assistant introduces itself to the model ("You are the AI Assistant in the member portal…"). Sentences read "The AI Assistant can't…", "Tell the AI Assistant…". `docs/SPEC.md`, the mockups README, the QA scripts and the wording sheet for Mark (`docs/review/member-ai-wording.md`, regenerated) follow. Earlier entries in this file, the plans and the specs keep the old name as history. Internal code names (`AskVabrato.tsx`) are unchanged.
+- **Checked:** `pnpm typecheck`, `pnpm lint` and `pnpm test` pass (1,930 tests).
+- **Mark:** the wording sheet changed only by the name; nothing else in his review is new.
+
 ### Not started
 
 - Inbound email parsing for the buyer tracker (deterministic per-source per

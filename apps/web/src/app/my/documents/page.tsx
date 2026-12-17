@@ -17,7 +17,7 @@ export default async function DocumentsPage() {
   const member = await requirePortalMember("/my/documents");
   const { profile } = member;
   const [{ uploads: docs, deals: dealDocs }, ai] = await Promise.all([listMemberDocuments(member), memberAiStatus(member.supabase)]);
-  // Ask Vabrato can summarize a file (S5b PR 2): not iPhone photos (HEIC), which it can't read.
+  // The AI Assistant can summarize a file (S5b PR 2): not iPhone photos (HEIC), which it can't read.
   const canSummarize = ai.on.includes("ai_member_summarize");
   const summarizeLink = (ref: string, name: string) => (
     <a href={`/my/assistant?doc=${encodeURIComponent(ref)}`} className="inline-flex min-h-[44px] items-center px-2 text-body-sm text-navy underline">

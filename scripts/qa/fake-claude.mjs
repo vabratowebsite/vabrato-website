@@ -120,7 +120,7 @@ const FILE_FEATURES = [
   ["receipt_reader", /You read a receipt or invoice/],
   ["inspection_items", /List the repair items the report raises/],
   ["counter_changes", /see what a counter offer or addendum changes/],
-  // S5b PR 2: Ask Vabrato's document summary (modes from the file's bytes).
+  // S5b PR 2: AI Assistant's document summary (modes from the file's bytes).
   ["member_summarize", /A member shares one of their own documents/],
 ];
 // S6b PR 7b: the response's opening and closing; the mode comes from the
@@ -166,7 +166,7 @@ const APPT_ANSWER = (mode, texts) => {
     body: "Hi Dana,\n\nJust confirming our final walkthrough on [when] at the property. It should take about 45 minutes.\n\nAvery",
   };
 };
-// S5b PR 1: Ask Vabrato's member features; the mode comes from the member's
+// S5b PR 1: AI Assistant's member features; the mode comes from the member's
 // own words ("QA-MODE: wiring|steering|refusal|extra|elsewhere").
 const MEMBER_EXPLAIN = /explain it in plain, friendly language/i;
 const MEMBER_SEARCH = /Turn it into the website's search filters/;
@@ -198,7 +198,7 @@ const SEARCH_ANSWER = (mode, texts) => {
   };
   return { text: JSON.stringify(mode === "extra" ? { ...answer, household: "no kids" } : answer) };
 };
-// S5b PR 3: Ask Vabrato's drafts. The mode comes from the member's notes
+// S5b PR 3: AI Assistant's drafts. The mode comes from the member's notes
 // ("QA-MODE: wiring|steering|contacts|extra|personal"). The answer echoes the
 // home's address from the request's facts, so QA can see what was sent.
 const MEMBER_DRAFT = /draft an email or message they will send themselves/;

@@ -2,7 +2,7 @@ import type { InputPart } from "@vabrato/ai";
 import { countPdfPages, type SupabaseDb } from "@vabrato/lib";
 import { DEAL_DOC_PATH, MAX_DOCUMENT_BYTES, sniffDocumentType } from "../documents";
 
-// Ask Vabrato's file loading (S5b PR 2). A member's document is read with the
+// AI Assistant's file loading (S5b PR 2). A member's document is read with the
 // member's own client, so RLS and the storage policies decide: another
 // member's id or path simply isn't found. Every check runs before the
 // pipeline's ai_begin, so a refused file doesn't use up a request.
@@ -32,11 +32,11 @@ export function parseDocRef(value: unknown): DocRef | null {
 
 export const FILE_MESSAGES = {
   notFound: "We couldn't find that document. It may have been removed.",
-  heic: "Ask Vabrato can't read iPhone photos (HEIC). Upload it as a PDF or JPG, or ask your agent.",
-  unreadable: "Ask Vabrato reads PDFs, JPGs, PNGs and WebP images only.",
-  tooBig: "This file is larger than 20 MB, so Ask Vabrato can't read it. Your agent can help with it.",
-  tooLong: (pages: number) => `This document has ${pages} pages. Ask Vabrato reads up to ${MEMBER_PAGE_LIMIT}; your agent can help with longer ones.`,
-  uncounted: `We couldn't check how long this PDF is, and it's large. Ask Vabrato reads up to ${MEMBER_PAGE_LIMIT} pages; your agent can help with it.`,
+  heic: "The AI Assistant can't read iPhone photos (HEIC). Upload it as a PDF or JPG, or ask your agent.",
+  unreadable: "The AI Assistant reads PDFs, JPGs, PNGs and WebP images only.",
+  tooBig: "This file is larger than 20 MB, so the AI Assistant can't read it. Your agent can help with it.",
+  tooLong: (pages: number) => `This document has ${pages} pages. The AI Assistant reads up to ${MEMBER_PAGE_LIMIT}; your agent can help with longer ones.`,
+  uncounted: `We couldn't check how long this PDF is, and it's large. The AI Assistant reads up to ${MEMBER_PAGE_LIMIT} pages; your agent can help with it.`,
 } as const;
 
 export interface MemberFile {

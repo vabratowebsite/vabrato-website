@@ -1,6 +1,6 @@
-# Ask Vabrato: member wording for Mark's review
+# AI Assistant: member wording for Mark's review
 
-Every message, label and note members see from Ask Vabrato, the assistant in /my, grouped by where it shows. Generated from the code (`apps/web/src/review/wording-sheet.ts`), so it matches what members see. Answers themselves are written by the model and checked by our code; they aren't listed here. No AI feature is switched on yet.
+Every message, label and note members see from the AI Assistant, the assistant in /my, grouped by where it shows. Generated from the code (`apps/web/src/review/wording-sheet.ts`), so it matches what members see. Answers themselves are written by the model and checked by our code; they aren't listed here. No AI feature is switched on yet.
 
 For each group, tick "keep" or write the change. Pending items from the staff assistant (S6b) are at the end.
 
@@ -17,9 +17,9 @@ Mark: ☐ keep as is  ☐ change (note below)
 
 | Where | Wording |
 | --- | --- |
-| Ask Vabrato page (top) | Answers are written by AI and can be wrong. Check anything important with your agent. / Nothing you type is kept unless you save a draft, add a to-do or send a flyer: leaving this page clears the rest. Your agent doesn't see your questions or drafts, only to-dos you add, flyers you send and messages you send them. / It never gives legal, tax or wiring advice. Always call your escrow officer to verify wiring instructions. |
-| Ask Vabrato page, switched off | Ask Vabrato, our assistant, isn't switched on yet. Your agent is happy to help in the meantime: |
-| Ask Vabrato page, daily limit 0 | Ask Vabrato isn't available on your account right now. |
+| AI Assistant page (top) | Answers are written by AI and can be wrong. Check anything important with your agent. / Nothing you type is kept unless you save a draft, add a to-do or send a flyer: leaving this page clears the rest. Your agent doesn't see your questions or drafts, only to-dos you add, flyers you send and messages you send them. / It never gives legal, tax or wiring advice. Always call your escrow officer to verify wiring instructions. |
+| AI Assistant page, switched off | The AI Assistant isn't switched on yet. Your agent is happy to help in the meantime: |
+| AI Assistant page, daily limit 0 | The AI Assistant isn't available on your account right now. |
 | Explain a term (answer) | Written by AI and can be wrong. Not legal or tax advice: ask your agent about your own situation. |
 | Search by sentence (answer) | Check the filters before you run it. Nothing is saved: to get alerts, use "Save search" on the results. |
 | Summarize a document (answer) | Written by AI from your document and can be wrong. Not legal, engineering or tax advice. Your agent sees to-dos you add, not this summary. |
@@ -28,7 +28,7 @@ Mark: ☐ keep as is  ☐ change (note below)
 | Compare homes and Ask about a home (answer) | Written by AI from the listing and can be wrong. Not legal or tax advice, and not an appraisal or price opinion: ask your agent. |
 | Compare page | Uses only these homes' listing facts. Nothing is saved. |
 | Moving plan and pre-listing checklist (answer) | Written by AI and can be wrong. Not legal or tax advice. Dates from your sale come from your agent's schedule; confirm anything important with your agent. |
-| Moving plan (dates of record) | Ask Vabrato never changes these. Confirm them with your agent. |
+| Moving plan (dates of record) | The AI Assistant never changes these. Confirm them with your agent. |
 | Moving plan and pre-listing checklist (dropped steps) | Some suggestions were left out because they named contract dates, costs or price opinions. Your agent handles those. |
 | Plan a tour day (answer) | Order worked out by our code from open-house times and straight-line distance. Listing data: MLSListings. |
 | Colors and moodboard (answer) | AI concept for planning only. Screen colors vary: test a sample on the wall first. Listing photos must always show the real home. |
@@ -37,7 +37,7 @@ Mark: ☐ keep as is  ☐ change (note below)
 | Open-house flyer and posts (card) | Written by AI from your words and can be wrong. Nothing is posted for you: once approved, you copy the posts and print the flyer yourself. |
 | Open-house flyer and posts (sent) | Sent to your agent. They approve it and add your listing, the open-house time and their details. |
 | My flyers (approved flyer, posts) | Approved by your agent. The brokerage line is added at the end. Post them yourself, with your own photos of the home. |
-| Test mode note (every /my page, testers only, 0044, 0046) | Ask Vabrato test mode: use only made-up details. It works on test homes, on your own typed text and uploads and, before launch, on the made-up practice listings. |
+| Test mode note (every /my page, testers only, 0044, 0046) | AI Assistant test mode: use only made-up details. It works on test homes, on your own typed text and uploads and, before launch, on the made-up practice listings. |
 | Seller portal, test sale (testers only, 0044) | Made-up details, for trying the portal. Nothing here is a real sale. |
 | Delete my assistant data (confirmation) | Delete your assistant data? Your saved drafts, your flyers, and to-dos waiting for your agent or declined are removed. Approved to-dos stay. |
 
@@ -56,31 +56,31 @@ Mark: ☐ keep as is  ☐ change (note below)
 | Ask about a home | Your question | For example: How big is the lot? Answers come from the listing only. |
 | Build my moving schedule | Anything to plan around? (optional) | For example: a piano, two cats, a storage unit. Only the move day and these notes are sent. |
 | Pre-listing checklist | Notes on the home (optional) | For example: old carpet in the den, a dripping faucet. No costs or prices are given. |
-| Plan a tour day | Homes to see | Pick 2 to 6 saved homes. Our code puts them in order (open houses first, then distance); Ask Vabrato adds what to look at. |
+| Plan a tour day | Homes to see | Pick 2 to 6 saved homes. Our code puts them in order (open houses first, then distance); The AI Assistant adds what to look at. |
 | Colors and moodboard | The room or the look you want | For example: a north-facing living room with oak floors; we want it warmer and calmer. Only these notes are sent. |
 | Staging ideas | Describe the room | Size, light, furniture, what bothers you. No photos are sent; ideas are for planning only. |
 | Open-house flyer and posts | What do you love about your home? | Light, updates, the yard, the layout. Only your words are sent: your agent adds the address, price, photo and open-house time when they approve it. |
 
 Mark: ☐ keep as is  ☐ change (note below)
 
-## 4. When Ask Vabrato can't answer
+## 4. When the AI Assistant can't answer
 
 General (any mode):
 
 | Key | Wording |
 | --- | --- |
-| `off` | Ask Vabrato isn't switched on right now. |
-| `test_only` | Ask Vabrato is in test mode: it works only on test homes and your own typed text. |
-| `daily_requests` | You've reached today's limit for Ask Vabrato. It resets at midnight Pacific time. |
-| `daily_tokens` | You've reached today's limit for Ask Vabrato. It resets at midnight Pacific time. |
-| `monthly_budget` | Ask Vabrato isn't available for the rest of this month. Your agent is happy to help: send them a message. |
+| `off` | The AI Assistant isn't switched on right now. |
+| `test_only` | The AI Assistant is in test mode: it works only on test homes and your own typed text. |
+| `daily_requests` | You've reached today's limit for the AI Assistant. It resets at midnight Pacific time. |
+| `daily_tokens` | You've reached today's limit for the AI Assistant. It resets at midnight Pacific time. |
+| `monthly_budget` | The AI Assistant isn't available for the rest of this month. Your agent is happy to help: send them a message. |
 | `fair_housing_input` | We can't search for, describe or rate homes or areas by who lives there, or rate areas as safe or good (Fair Housing). Ask about the home itself, distances, transit or parks. For schools, see the school district's own website or the California Department of Education; for fair housing, see hud.gov. |
 | `fair_housing_output` | The answer used wording we can't use under Fair Housing rules, so it isn't shown. Try asking another way. |
-| `payment_instructions` | The answer isn't shown because it mentioned payment or wiring details. Ask Vabrato never gives those. Always call your escrow officer to verify wiring instructions. |
-| `refused` | Ask Vabrato couldn't help with that. Try asking another way, or ask your agent. |
+| `payment_instructions` | The answer isn't shown because it mentioned payment or wiring details. The AI Assistant never gives those. Always call your escrow officer to verify wiring instructions. |
+| `refused` | The AI Assistant couldn't help with that. Try asking another way, or ask your agent. |
 | `invalid_output` | The answer didn't come through properly. Please try again. |
-| `busy` | Ask Vabrato is busy right now. Please try again in a minute. |
-| `too_large` | That's too long for Ask Vabrato. Try a shorter question. |
+| `busy` | The AI Assistant is busy right now. Please try again in a minute. |
+| `too_large` | That's too long for the AI Assistant. Try a shorter question. |
 | `error` | Something went wrong. Please try again. |
 
 Documents:
@@ -88,20 +88,20 @@ Documents:
 | Key | Wording |
 | --- | --- |
 | `notFound` | We couldn't find that document. It may have been removed. |
-| `heic` | Ask Vabrato can't read iPhone photos (HEIC). Upload it as a PDF or JPG, or ask your agent. |
-| `unreadable` | Ask Vabrato reads PDFs, JPGs, PNGs and WebP images only. |
-| `tooBig` | This file is larger than 20 MB, so Ask Vabrato can't read it. Your agent can help with it. |
-| `tooLong` | This document has 72 pages. Ask Vabrato reads up to 50; your agent can help with longer ones. (example: 72) |
-| `uncounted` | We couldn't check how long this PDF is, and it's large. Ask Vabrato reads up to 50 pages; your agent can help with it. |
+| `heic` | The AI Assistant can't read iPhone photos (HEIC). Upload it as a PDF or JPG, or ask your agent. |
+| `unreadable` | The AI Assistant reads PDFs, JPGs, PNGs and WebP images only. |
+| `tooBig` | This file is larger than 20 MB, so the AI Assistant can't read it. Your agent can help with it. |
+| `tooLong` | This document has 72 pages. The AI Assistant reads up to 50; your agent can help with longer ones. (example: 72) |
+| `uncounted` | We couldn't check how long this PDF is, and it's large. The AI Assistant reads up to 50 pages; your agent can help with it. |
 
 Drafts and cover letters:
 
 | Key | Wording |
 | --- | --- |
-| `noNotes` | Tell Ask Vabrato what the message should say. |
-| `noLetterNotes` | Tell Ask Vabrato what makes your offer strong. |
+| `noNotes` | Tell the AI Assistant what the message should say. |
+| `noLetterNotes` | Tell the AI Assistant what makes your offer strong. |
 | `home` | That home isn't one of yours. Pick one from the list. |
-| `payment` | Leave out bank, account or wiring details. Ask Vabrato never writes those, and you should always call your escrow officer to verify wiring instructions. |
+| `payment` | Leave out bank, account or wiring details. The AI Assistant never writes those, and you should always call your escrow officer to verify wiring instructions. |
 | `personal` | Cover letters here are about your offer only: leave out anything about you or your family, background, faith, age or health, and photos. Fair Housing rules mean a seller shouldn't choose a buyer on those. Try again with the offer's strengths (price, timing, flexibility, preapproval). |
 | `personalOutput` | The letter mentioned personal details we leave out of cover letters, so it isn't shown. Please try again. |
 | `empty` | The draft didn't come through properly. Please try again. |
@@ -111,11 +111,11 @@ Compare and listing questions:
 
 | Key | Wording |
 | --- | --- |
-| `value` | Ask Vabrato doesn't give price or value opinions. Your agent can prepare a market analysis for you. |
+| `value` | The AI Assistant doesn't give price or value opinions. Your agent can prepare a market analysis for you. |
 | `money` | The answer used a figure that isn't in the listing, so it isn't shown. Please try again, or ask your agent. |
 | `tooFew` | Pick at least two homes to compare. |
-| `noneSent` | None of these homes can be compared by Ask Vabrato: their sellers asked that listings not be used this way. Your agent can compare them with you. |
-| `optedOut` | The seller asked that this listing not be used by AI tools, so Ask Vabrato can't answer about it. Your agent can help. |
+| `noneSent` | None of these homes can be compared by the AI Assistant: their sellers asked that listings not be used this way. Your agent can compare them with you. |
+| `optedOut` | The seller asked that this listing not be used by AI tools, so the AI Assistant can't answer about it. Your agent can help. |
 | `notFound` | That home isn't available to you. Pick one of your saved or tracked homes. |
 | `noQuestion` | Type your question about the home. |
 | `empty` | The answer didn't come through properly. Please try again. |
@@ -128,11 +128,11 @@ Moving plans, checklists and tour days:
 | `pastDate` | Pick a date from today on. |
 | `farDate` | Pick a date within the next year. |
 | `noSale` | There's no open sale on your account to plan from. Type your move date instead. |
-| `payment` | Leave out bank, account or wiring details. Ask Vabrato never writes those, and you should always call your escrow officer to verify wiring instructions. |
+| `payment` | Leave out bank, account or wiring details. The AI Assistant never writes those, and you should always call your escrow officer to verify wiring instructions. |
 | `empty` | The plan didn't come through properly. Please try again. |
 | `tooFew` | Pick 2 to 6 of your saved homes. |
-| `noneSent` | None of these homes can be planned by Ask Vabrato: their sellers asked that listings not be used this way. The order is below; your agent can help. |
-| `value` | Ask Vabrato doesn't give price or value opinions. Your agent can help with that. |
+| `noneSent` | None of these homes can be planned by the AI Assistant: their sellers asked that listings not be used this way. The order is below; your agent can help. |
+| `value` | The AI Assistant doesn't give price or value opinions. Your agent can help with that. |
 | `money` | The plan used a figure that isn't in the listings, so it isn't shown. Please try again. |
 | `tourDate` | Pick a tour date from today to 60 days out. |
 
@@ -140,12 +140,12 @@ Colors, staging, flyers:
 
 | Key | Wording |
 | --- | --- |
-| `noNotes` | Tell Ask Vabrato a little about the room or the look you want. |
-| `noFlyerNotes` | Tell Ask Vabrato what you love about your home: light, updates, the yard, the layout. |
-| `payment` | Leave out bank, account or wiring details. Ask Vabrato never writes those, and you should always call your escrow officer to verify wiring instructions. |
+| `noNotes` | Tell the AI Assistant a little about the room or the look you want. |
+| `noFlyerNotes` | Tell the AI Assistant what you love about your home: light, updates, the yard, the layout. |
+| `payment` | Leave out bank, account or wiring details. The AI Assistant never writes those, and you should always call your escrow officer to verify wiring instructions. |
 | `empty` | The answer didn't come through properly. Please try again. |
 | `tooFewColors` | The palette didn't come through properly. Please try again. |
-| `value` | Ask Vabrato doesn't give price or value opinions, and the flyer's price comes from your listing. Please try again. |
+| `value` | The AI Assistant doesn't give price or value opinions, and the flyer's price comes from your listing. Please try again. |
 | `sellersOnly` | This is for sellers. |
 
 Mark: ☐ keep as is  ☐ change (note below)

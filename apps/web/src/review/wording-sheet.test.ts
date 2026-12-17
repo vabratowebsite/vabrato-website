@@ -14,7 +14,7 @@ describe("Mark's wording sheet", () => {
     for (const [where, file, text] of PAGE_NOTES) expect(plain(readFileSync(resolve(REPO, file), "utf8")), `${where}: ${text}`).toContain(plain(text));
   });
 
-  it("lists every Ask Vabrato mode, and the repair wording waiting for Mark", () => {
+  it("lists every the AI Assistant mode, and the repair wording waiting for Mark", () => {
     expect(modeHints().map((m) => m.label)).toHaveLength(MEMBER_AI_FEATURES.length);
     expect(repairWording().map((r) => r.name)).toEqual(["FORM_GOVERNS", "REPAIR_WORDING"]);
   });

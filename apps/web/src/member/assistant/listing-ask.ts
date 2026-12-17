@@ -5,18 +5,18 @@ import { LISTING_QUESTION_MAX, type AskCard, type CardHome } from "./kinds";
 import { HOME_LETTERS, compareParts, computedFacts, listingParts, sentFieldNames, type AiHome, type HomesForAi } from "./listings";
 import { cleanLine } from "./summary";
 
-// Ask Vabrato's "Compare homes" and "Ask about a home" (S5b PR 4) end to end,
+// AI Assistant's "Compare homes" and "Ask about a home" (S5b PR 4) end to end,
 // given the pipeline's deps. Server-side only; nothing is stored. After the
 // pipeline's own checks (Fair Housing, payment details), our code refuses any
 // price or value opinion and any dollar figure we didn't send, keeps only
 // sources we sent, and removes contacts and links.
 
 export const LISTING_MESSAGES = {
-  value: "Ask Vabrato doesn't give price or value opinions. Your agent can prepare a market analysis for you.",
+  value: "The AI Assistant doesn't give price or value opinions. Your agent can prepare a market analysis for you.",
   money: "The answer used a figure that isn't in the listing, so it isn't shown. Please try again, or ask your agent.",
   tooFew: "Pick at least two homes to compare.",
-  noneSent: "None of these homes can be compared by Ask Vabrato: their sellers asked that listings not be used this way. Your agent can compare them with you.",
-  optedOut: "The seller asked that this listing not be used by AI tools, so Ask Vabrato can't answer about it. Your agent can help.",
+  noneSent: "None of these homes can be compared by the AI Assistant: their sellers asked that listings not be used this way. Your agent can compare them with you.",
+  optedOut: "The seller asked that this listing not be used by AI tools, so the AI Assistant can't answer about it. Your agent can help.",
   notFound: "That home isn't available to you. Pick one of your saved or tracked homes.",
   noQuestion: "Type your question about the home.",
   empty: "The answer didn't come through properly. Please try again.",

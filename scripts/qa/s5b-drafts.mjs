@@ -1,4 +1,4 @@
-// S5b PR 3: Ask Vabrato's drafts and "My drafts", end to end on the local
+// S5b PR 3: AI Assistant's drafts and "My drafts", end to end on the local
 // stack with the fake Claude (scripts/qa/fake-claude.mjs). Fictional members,
 // homes and messages only; everything it adds is removed and every switch and
 // setting it touches is put back.
@@ -166,7 +166,7 @@ const agentBody = await card.getByLabel("Message").inputValue();
 await card.getByRole("button", { name: "Send to my agent" }).click();
 await seller.waitForURL(/\/my\/messages\?draft=/, { timeout: 10000 });
 const filled = await seller.locator("#message-body").inputValue();
-check("send to my agent: Messages filled in, not sent", filled.startsWith("Here's a draft I wrote with Ask Vabrato") && filled.includes(agentBody.split("\n")[0]) && sql(`select count(*) from messages where member_id = '${sam}'`) === "0", filled.slice(0, 80));
+check("send to my agent: Messages filled in, not sent", filled.startsWith("Here's a draft I wrote with the AI Assistant") && filled.includes(agentBody.split("\n")[0]) && sql(`select count(*) from messages where member_id = '${sam}'`) === "0", filled.slice(0, 80));
 
 // --- 4. My drafts ------------------------------------------------------------------------------
 await seller.goto(`${BASE}/my/drafts`);

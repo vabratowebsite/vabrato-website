@@ -10,7 +10,7 @@
 //   draft work on the test deal and are absent on a real deal; no briefing,
 //   no "Ask about your work".
 // - A staff member who isn't a tester sees no assistant.
-// - Members: a tester buyer gets Ask Vabrato with the note and an answer; a
+// - Members: a tester buyer gets the AI Assistant with the note and an answer; a
 //   member who isn't a tester gets nothing; the tester seller invited to the
 //   test deal sees "Test sale".
 // - Test mode off: the assistant is gone again.
@@ -42,7 +42,7 @@ const before = logLines().length;
 const asked = () => logLines().slice(before).map((l) => JSON.parse(l));
 const errors = [];
 const NOTE_STAFF = /AI test mode: use only fictional data/;
-const NOTE_MEMBER = /Ask Vabrato test mode: use only made-up details/;
+const NOTE_MEMBER = /AI Assistant test mode: use only made-up details/;
 const pdf = (mode, title) => Buffer.from(`%PDF-1.4\n% ${title} (fictional QA file)\n% QA-MODE: ${mode}\n%%EOF\n`);
 
 async function account(first, role) {
@@ -229,7 +229,7 @@ try {
   // --- 5. Members --------------------------------------------------------------------------------
   const jp = jordan.page;
   await jp.goto(`${BASE}/my/assistant`);
-  check("tester buyer: Ask Vabrato in the menu, with the test-mode note", (await jp.getByRole("link", { name: "Ask Vabrato" }).isVisible()) && (await jp.getByText(NOTE_MEMBER).isVisible()));
+  check("tester buyer: AI Assistant in the menu, with the test-mode note", (await jp.getByRole("link", { name: "AI Assistant" }).isVisible()) && (await jp.getByText(NOTE_MEMBER).isVisible()));
   if (await jp.getByRole("radio").count()) await jp.getByText("Explain a term", { exact: true }).click();
   await jp.getByRole("textbox").first().fill("What is a contingency?");
   const memberBefore = asked().length;
@@ -243,7 +243,7 @@ try {
 
   const sp = sam.page;
   await sp.goto(`${BASE}/my/buyer`);
-  check("non-tester member: no Ask Vabrato, no note", (await sp.getByRole("link", { name: "Ask Vabrato" }).count()) === 0 && (await sp.getByText(NOTE_MEMBER).count()) === 0);
+  check("non-tester member: no AI Assistant, no note", (await sp.getByRole("link", { name: "AI Assistant" }).count()) === 0 && (await sp.getByText(NOTE_MEMBER).count()) === 0);
 
   const rp = riley.page;
   await rp.goto(`${BASE}/my/seller`);
@@ -293,7 +293,7 @@ try {
   await av.goto(`${VA}/deals/${testDeal}/documents`);
   check("off again: no Check this document on the test deal, no note", (await av.getByRole("button", { name: /^Check this document/ }).count()) === 0 && (await av.getByText(NOTE_STAFF).count()) === 0);
   await jp.goto(`${BASE}/my/buyer`);
-  check("off again: no Ask Vabrato for the tester buyer", (await jp.getByRole("link", { name: "Ask Vabrato" }).count()) === 0);
+  check("off again: no AI Assistant for the tester buyer", (await jp.getByRole("link", { name: "AI Assistant" }).count()) === 0);
   check("the test deal is still a test deal", sql(`select is_test from deals where id = '${testDeal}'`) === "t");
 
   check("no console errors", errors.length === 0, errors.slice(0, 5).join(" | "));

@@ -371,7 +371,7 @@ describe("portal frame guards (redesign stage 1)", () => {
   });
 
   it("the member shell puts a page's own topRight beside the title, not in the top bar", () => {
-    // Found at 320 px: logo, status pill, Ask Vabrato, bell and avatar do not fit in one bar.
+    // Found at 320 px: logo, status pill, AI Assistant, bell and avatar do not fit in one bar.
     const shell = readFileSync(join(SRC, "member/components/MemberShell.tsx"), "utf8");
     expect(shell).toMatch(/pageActions=\{topRight\}/);
     const topBar = shell.slice(shell.indexOf("topRight={"), shell.indexOf("</AppShell>"));
@@ -390,12 +390,12 @@ describe("portal frame guards (redesign stage 1)", () => {
     expect(chrome.indexOf("<LiveFooter />")).toBeGreaterThan(-1);
   });
 
-  it("Ask Vabrato keeps its short label wherever the top bar is tight: phones, and tablets up to lg", () => {
+  it("AI Assistant keeps its short label wherever the top bar is tight: phones, and tablets up to lg", () => {
     // Measured at 768 px with the menu across the top: the full label made the page scroll sideways.
     const shell = readFileSync(join(SRC, "member/components/MemberShell.tsx"), "utf8");
-    expect(shell).toMatch(/<span className="sm:hidden md:inline lg:hidden">Ask<\/span>/);
-    expect(shell).toMatch(/<span className="hidden sm:inline md:hidden lg:inline">Ask Vabrato<\/span>/);
-    expect(shell).toMatch(/aria-label="Ask Vabrato"/);
+    expect(shell).toMatch(/<span className="sm:hidden md:inline lg:hidden">AI<\/span>/);
+    expect(shell).toMatch(/<span className="hidden sm:inline md:hidden lg:inline">AI Assistant<\/span>/);
+    expect(shell).toMatch(/aria-label="AI Assistant"/);
   });
 
   it("a printed flyer is the flyer alone: its print rules drop the frame's title block too", () => {
@@ -407,7 +407,7 @@ describe("portal frame guards (redesign stage 1)", () => {
   });
 
   it("no portal page repeats a menu item as a button in the top bar", () => {
-    // The top bar has little room on a phone (logo, Ask Vabrato, bell, avatar).
+    // The top bar has little room on a phone (logo, AI Assistant, bell, avatar).
     // A page's own topRight is for that page's status or action, never a second
     // link to something already in the five-item menu.
     const MENU = ["/search", "/my/saved", "/my/messages", "/my/documents", "/my/more", "/my/seller", "/my/buyer"];

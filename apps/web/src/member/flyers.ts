@@ -4,7 +4,7 @@ import { resolveListingPhoto } from "@/lib/photos";
 import { PROMO_KINDS, isPromoKind, type PromoKind } from "./assistant/kinds";
 
 // A seller's flyers (S5b PR 6, 0041). The words are the seller's (edited from
-// Ask Vabrato's suggestion, frozen when sent); everything else on an approved
+// AI Assistant's suggestion, frozen when sent); everything else on an approved
 // flyer comes from our records when it's shown: the listing's facts and first
 // photo (our own listing only), the open-house time the agent picked, and the
 // agent's card. Read with the member's own client, so RLS applies.

@@ -11,7 +11,7 @@ import { CompareAnswer, ListingAnswer } from "./ListingAnswers";
 import { PlanAnswer, TourAnswer } from "./PlanAnswers";
 import { pagesLabel } from "../assistant/summary";
 
-// Ask Vabrato (mockup 11, S5b PRs 1-3). Answers stay in this page's memory
+// AI Assistant (mockup 11, S5b PRs 1-3). Answers stay in this page's memory
 // only: leaving the page clears them (owner decision 2026-11-13). A draft is
 // stored only if the member saves it (2026-11-14). No model code here; the
 // actions run on the server.
@@ -74,7 +74,7 @@ const MODES: Record<AskKind, { label: string; field: string; hint: string; butto
   tour: {
     label: "Plan a tour day",
     field: "Homes to see",
-    hint: "Pick 2 to 6 saved homes. Our code puts them in order (open houses first, then distance); Ask Vabrato adds what to look at.",
+    hint: "Pick 2 to 6 saved homes. Our code puts them in order (open houses first, then distance); The AI Assistant adds what to look at.",
     button: "Plan the day",
   },
   palette: {
@@ -304,7 +304,7 @@ export function AskVabrato({
               </select>
             ) : (
               <p className="mt-2 text-body-sm text-ink">
-                You don&apos;t have a document Ask Vabrato can read yet.{" "}
+                You don&apos;t have a document the AI Assistant can read yet.{" "}
                 <a href="/my/documents" className="text-navy underline">
                   Upload one in Documents
                 </a>
@@ -473,7 +473,7 @@ export function AskVabrato({
                   </select>
                 ) : (
                   <p className="mt-2 text-body-sm text-ink">
-                    Save a home first, or open one and choose &ldquo;Ask Vabrato about this home&rdquo;.
+                    Save a home first, or open one and choose &ldquo;Ask the AI Assistant about this home&rdquo;.
                   </p>
                 )}
               </div>
